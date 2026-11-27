@@ -11,6 +11,7 @@
 package org.twinlife.twinme.ui.shareActivity;
 
 import android.annotation.SuppressLint;
+import android.app.ActivityOptions;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
@@ -40,9 +41,11 @@ import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.pm.ShortcutManagerCompat;
+import androidx.lifecycle.Lifecycle;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -61,6 +64,7 @@ import org.twinlife.twinme.models.Contact;
 import org.twinlife.twinme.models.Group;
 import org.twinlife.twinme.models.Originator;
 import org.twinlife.twinme.models.Space;
+import org.twinlife.twinme.models.SpaceSettings;
 import org.twinlife.twinme.services.ShareService;
 import org.twinlife.twinme.skin.Design;
 import org.twinlife.twinme.skin.DisplayMode;
@@ -78,11 +82,13 @@ import org.twinlife.twinme.ui.baseItemActivity.PeerMessageItem;
 import org.twinlife.twinme.ui.baseItemActivity.PeerVideoItem;
 import org.twinlife.twinme.ui.baseItemActivity.VideoItem;
 import org.twinlife.twinme.ui.conversationActivity.ConversationActivity;
-import org.twinlife.twinme.ui.privacyActivity.LockScreenActivity;
 import org.twinlife.twinme.ui.spaces.CustomAppearance;
+import org.twinlife.twinme.ui.spaces.SpaceSettingProperty;
 import org.twinlife.twinme.ui.spaces.SpacesActivity;
+import org.twinlife.twinme.ui.conversationActivity.NamedFileProvider;
 import org.twinlife.twinme.ui.conversationActivity.PreviewFileActivity;
 import org.twinlife.twinme.ui.conversationActivity.UIPreviewFile;
+import org.twinlife.twinme.ui.mainActivity.MainActivity;
 import org.twinlife.twinme.ui.users.OnContactTouchListener;
 import org.twinlife.twinme.ui.users.UIContact;
 import org.twinlife.twinme.ui.users.UIContactListAdapter;
@@ -148,13 +154,20 @@ public class ShareActivity extends BaseItemActivity implements ShareService.Obse
     private final List<UISelectableContact> mUIContacts = new ArrayList<>();
     private final List<UISelectableContact> mUIGroups = new ArrayList<>();
     private final List<FileInfo> mSharedFiles = new ArrayList<>();
+    // The files shared by the incoming intent, computed once (building each FileInfo queries the
+    // content resolver and, for videos, uses MediaMetadataRetriever).
+    @Nullable
+    private List<FileInfo> mIncomingFiles;
     private final List<UIContact> mSelectedUIContact = new ArrayList<>();
 
     private CharSequence mMessageFromIntent;
     private String mDeferredMessage;
-    private boolean mDeferredAllowCopyText;
-    private boolean mDeferredAllowCopyFile;
-    private long mDeferredTimeout;
+    @Nullable
+    private Boolean mOverrideAllowCopyText;
+    @Nullable
+    private Boolean mOverrideAllowCopyFile;
+    @Nullable
+    private Long mOverrideExpireTimeout;
     private boolean mSendFileError = false;
 
     private ShareService mShareService;
@@ -173,7 +186,17 @@ public class ShareActivity extends BaseItemActivity implements ShareService.Obse
 
     private Manager<Item> mAsyncItemLoader;
 
-    private boolean mShareExternalContent = false;
+    // The contact or group of a direct share target, set once the preview is started.
+    @Nullable
+    private Originator mDirectShareSubject;
+    // Direct share: the preview must be started by the next onResume().
+    private boolean mStartPreviewOnResume = false;
+    // Direct share of a text: the conversation of this contact or group must be opened by the next onResume().
+    @Nullable
+    private Originator mDirectShareTextSubject;
+
+    // Set when the last onResume() has started the lock screen.
+    private boolean mWaitingUnlock = false;
 
     //
     // Override TwinmeActivityImpl methods
@@ -190,29 +213,146 @@ public class ShareActivity extends BaseItemActivity implements ShareService.Obse
         Intent incomingIntent = getIntent();
 
         if (incomingIntent.hasExtra(ShortcutManagerCompat.EXTRA_SHORTCUT_ID)) {
-            // set up the view and display the progress indicator, as copying large files might take a few seconds.
-            setActivityTheme(getTwinmeApplication());
-            setContentView(R.layout.share_activity);
-            mProgressBarView = findViewById(R.id.share_activity_progress_bar);
-            mProgressBarView.setIndeterminate(true);
-            showProgressIndicator();
-            getTwinmeContext().execute(() -> {
-                // We have a direct share target, open the conversation
-                // which will in turn open the preview activity.
-                Intent intent = new Intent(this, ConversationActivity.class);
-                intent.setAction(incomingIntent.getAction());
-                intent.putExtra(ShortcutManagerCompat.EXTRA_SHORTCUT_ID, incomingIntent.getStringExtra(ShortcutManagerCompat.EXTRA_SHORTCUT_ID));
-                intent.putExtra(Intent.EXTRA_TEXT, ShareUtils.getSharedText(incomingIntent));
-                intent.putParcelableArrayListExtra(Intents.INTENT_DIRECT_SHARE_FILES, importFiles(incomingIntent));
-                intent.addFlags(Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
-                runOnUiThread(() -> {
-                    hideProgressIndicator();
-                    startActivity(intent);
-                    overridePendingTransition(0, 0);
-                    finish();
-                });
-            });
+            if (savedInstanceState != null) {
+                // The process was killed during a direct share: the target and the preview result are lost.
+                finish();
+                return;
+            }
+
+            startDirectShare(incomingIntent);
             return;
+        }
+
+        initShareMode(incomingIntent);
+    }
+
+    /**
+     * Direct share to a contact or group: show the preview from this activity (no contact selection),
+     * send the files and only then open the conversation in the application task.
+     * The share sheet starts us with NEW_DOCUMENT|MULTIPLE_TASK in a dedicated task which is
+     * excluded from the recent apps and removed when we finish.
+     */
+    private void startDirectShare(@NonNull Intent incomingIntent) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "startDirectShare: incomingIntent=" + incomingIntent);
+        }
+
+        setActivityTheme(getTwinmeApplication());
+        setContentView(R.layout.share_activity);
+        mProgressBarView = findViewById(R.id.share_activity_progress_bar);
+        mProgressBarView.setIndeterminate(true);
+        showProgressIndicator();
+
+        mMessageFromIntent = ShareUtils.getSharedText(incomingIntent);
+
+        getDirectShareSubject(incomingIntent.getStringExtra(ShortcutManagerCompat.EXTRA_SHORTCUT_ID), (Originator subject) -> {
+            // Computed here as it queries the content resolver.
+            final List<FileInfo> sharedFiles = subject != null ? getIncomingFiles() : null;
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                hideProgressIndicator();
+
+                if (subject == null) {
+                    // Unknown share target (contact or group removed since the shortcut was published, or invalid ID): let the user choose.
+                    initShareMode(incomingIntent);
+                } else if (sharedFiles.isEmpty()) {
+                    // Text only: the conversation puts it in the draft.
+                    // Wait for onResume() if the lock screen is in front: opening the conversation now would
+                    // leave it in our task and start a second one in the application task.
+                    if (mWaitingUnlock || !getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED)) {
+                        mDirectShareTextSubject = subject;
+                    } else {
+                        openDirectShareConversation(subject, mMessageFromIntent);
+                    }
+                } else {
+                    mDirectShareSubject = subject;
+                    mShareService = new ShareService(this, getTwinmeContext(), this, null);
+
+                    // Wait for onResume() if we are not in front yet.
+                    if (mWaitingUnlock || !getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED)) {
+                        mStartPreviewOnResume = true;
+                    } else {
+                        startPreview();
+                    }
+                }
+            });
+        });
+    }
+
+    private void getDirectShareSubject(@Nullable String shortcutId, @NonNull TwinmeContext.Consumer<Originator> consumer) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "getDirectShareSubject: shortcutId=" + shortcutId);
+        }
+
+        final Originator.Type type;
+        final UUID id;
+        try {
+            final String[] parts = shortcutId != null ? shortcutId.split("_") : new String[0];
+            type = Originator.Type.valueOf(parts[0]);
+            id = UUID.fromString(parts[1]);
+        } catch (Exception exception) {
+            Log.w(LOG_TAG, "Invalid share target ID: " + shortcutId);
+            consumer.accept(null);
+            return;
+        }
+
+        if (type == Originator.Type.CONTACT) {
+            getTwinmeContext().getContact(id, (ErrorCode errorCode, Contact contact) -> consumer.accept(errorCode == ErrorCode.SUCCESS ? contact : null));
+        } else if (type == Originator.Type.GROUP) {
+            getTwinmeContext().getGroup(id, (ErrorCode errorCode, Group group) -> consumer.accept(errorCode == ErrorCode.SUCCESS ? group : null));
+        } else {
+            consumer.accept(null);
+        }
+    }
+
+    /**
+     * Open the conversation in the application task, on top of MainActivity (singleTask), and finish.
+     */
+    private void openDirectShareConversation(@NonNull Originator subject, @Nullable CharSequence sharedText) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "openDirectShareConversation: subject=" + subject);
+        }
+
+        Intent mainIntent = new Intent(this, MainActivity.class);
+        mainIntent.putExtra(Intents.INTENT_SHOW_SPLASHSCREEN, false);
+        mainIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
+
+        Intent intent = new Intent(this, ConversationActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
+        if (sharedText != null && sharedText.length() > 0) {
+            // Handled by ConversationActivity.handleShortcut() which puts the text in the draft.
+            intent.setAction(Intent.ACTION_SEND);
+            intent.putExtra(ShortcutManagerCompat.EXTRA_SHORTCUT_ID, subject.getShortcutId());
+            intent.putExtra(Intent.EXTRA_TEXT, sharedText);
+        } else {
+            intent.putExtra(subject.isGroup() ? Intents.INTENT_GROUP_ID : Intents.INTENT_CONTACT_ID, subject.getId().toString());
+        }
+
+        // The task switch animation is controlled by the launch options, not by overridePendingTransition().
+        startActivities(new Intent[]{mainIntent, intent}, ActivityOptions.makeCustomAnimation(this, 0, 0).toBundle());
+        finish();
+    }
+
+    /**
+     * The share is done: open the conversation for a direct share, return to the sharing application otherwise.
+     */
+    private void finishShare() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "finishShare");
+        }
+
+        if (mDirectShareSubject != null) {
+            openDirectShareConversation(mDirectShareSubject, null);
+        } else {
+            finish();
+        }
+    }
+
+    private void initShareMode(@NonNull Intent incomingIntent) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "initShareMode: incomingIntent=" + incomingIntent);
         }
 
         mForwardDescriptorId = DescriptorId.fromString(incomingIntent.getStringExtra(Intents.INTENT_DESCRIPTOR_ID));
@@ -220,10 +360,8 @@ public class ShareActivity extends BaseItemActivity implements ShareService.Obse
         final Serializable descriptorType = incomingIntent.getSerializableExtra(Intents.INTENT_DESCRIPTOR_TYPE);
         mForwardDescriptorType = descriptorType instanceof Descriptor.Type ? (Descriptor.Type) descriptorType : null;
         mIsPeerItem = incomingIntent.getBooleanExtra(Intents.INTENT_IS_PEER_ITEM, false);
+
         mMessageFromIntent = ShareUtils.getSharedText(incomingIntent);
-        mDeferredAllowCopyFile = getTwinmeApplication().fileCopyAllowed();
-        mDeferredAllowCopyText = getTwinmeApplication().messageCopyAllowed();
-        mDeferredTimeout = 0;
 
         initViews();
     }
@@ -250,11 +388,18 @@ public class ShareActivity extends BaseItemActivity implements ShareService.Obse
 
         super.onResume();
 
-        if (mShareExternalContent && getTwinmeApplication().screenLocked() && getTwinmeApplication().isInBackground()) {
-            mShareExternalContent = false;
-            Intent intent = new Intent();
-            intent.setClass(this, LockScreenActivity.class);
-            startActivity(intent);
+        // super.onResume() starts the lock screen when showLockScreen() is set.
+        mWaitingUnlock = getTwinmeApplication().showLockScreen() && mCanShowLockScreen;
+
+        if (!mWaitingUnlock && mStartPreviewOnResume) {
+            mStartPreviewOnResume = false;
+            startPreview();
+        }
+
+        final Originator textSubject = mDirectShareTextSubject;
+        if (!mWaitingUnlock && textSubject != null) {
+            mDirectShareTextSubject = null;
+            openDirectShareConversation(textSubject, mMessageFromIntent);
         }
     }
 
@@ -276,7 +421,9 @@ public class ShareActivity extends BaseItemActivity implements ShareService.Obse
             return true;
         }
 
-        if (mShareService.numberSpaces(false) <= 1) {
+        // The spaces are loaded asynchronously by the ShareService: the menu is created again
+        // from onGetSpace() when they were not yet known (cold start for a share).
+        if (mShareService == null || mShareService.numberSpaces(false) <= 1) {
             actionView.setVisibility(View.GONE);
             return false;
         }
@@ -390,63 +537,66 @@ public class ShareActivity extends BaseItemActivity implements ShareService.Obse
             if (value != null) {
                 mShareService.getSpace(UUID.fromString(value));
             }
-        } else if (requestCode == REQUEST_PREVIEW_FILE) {
+        } else if (resultCode == RESULT_OK && requestCode == REQUEST_PREVIEW_FILE) {
             List<FileInfo> fileInfos;
-            if (resultCode == RESULT_OK) {
-                mSharedFiles.clear();
+            mSharedFiles.clear();
 
-                String textMessage = intent.getStringExtra(Intents.INTENT_TEXT_MESSAGE);
-                boolean allowCopyFile = intent.getBooleanExtra(Intents.INTENT_ALLOW_COPY_FILE, true);
-                boolean allowCopyText = intent.getBooleanExtra(Intents.INTENT_ALLOW_COPY_TEXT, true);
-                long expireTimeout = intent.getIntExtra(Intents.INTENT_EXPIRE_TIMEOUT, 0);
+            String textMessage = intent.getStringExtra(Intents.INTENT_TEXT_MESSAGE);
+            if (intent.hasExtra(Intents.INTENT_ALLOW_COPY_FILE)) {
+                mOverrideAllowCopyFile = intent.getBooleanExtra(Intents.INTENT_ALLOW_COPY_FILE, true);
+            }
+            if (intent.hasExtra(Intents.INTENT_ALLOW_COPY_TEXT)) {
+                mOverrideAllowCopyText = intent.getBooleanExtra(Intents.INTENT_ALLOW_COPY_TEXT, true);
+            }
+            boolean allowEphemeral = intent.getBooleanExtra(Intents.INTENT_ALLOW_EPHEMERAL, false);
+            mOverrideExpireTimeout = allowEphemeral ? intent.getLongExtra(Intents.INTENT_EXPIRE_TIMEOUT, 0) : 0L;
 
-                try {
-                    if (intent.hasExtra(Intents.INTENT_SELECTED_FILES)) {
-                        fileInfos = intent.getParcelableArrayListExtra(Intents.INTENT_SELECTED_FILES);
+            try {
+                if (intent.hasExtra(Intents.INTENT_SELECTED_FILES)) {
+                    fileInfos = intent.getParcelableArrayListExtra(Intents.INTENT_SELECTED_FILES);
 
-                        if (fileInfos != null) {
-                            for (FileInfo fileInfo : fileInfos) {
+                    if (fileInfos != null) {
+                        for (FileInfo fileInfo : fileInfos) {
+                            final String filename = fileInfo.getFilename();
+                            if (filename != null) {
+                                mSharedFiles.add(fileInfo);
+                            }
+                        }
+                    }
+                }
+
+                if (intent.hasExtra(Intents.INTENT_CAPTURED_FILE)) {
+                    ArrayList<Parcelable> captureFiles = intent.getParcelableArrayListExtra(Intents.INTENT_CAPTURED_FILE);
+
+                    if (captureFiles != null) {
+                        for (Parcelable parcelable : captureFiles) {
+
+                            if (parcelable instanceof FileInfo) {
+                                FileInfo fileInfo = (FileInfo) parcelable;
                                 final String filename = fileInfo.getFilename();
                                 if (filename != null) {
                                     mSharedFiles.add(fileInfo);
                                 }
+                            } else if (parcelable instanceof UIPreviewFile) {
+                                UIPreviewFile previewFile = (UIPreviewFile) parcelable;
+                                FileInfo fileInfo = new FileInfo(getApplicationContext(), previewFile.getUri());
+                                mSharedFiles.add(fileInfo);
                             }
                         }
                     }
-
-                    if (intent.hasExtra(Intents.INTENT_CAPTURED_FILE)) {
-                        ArrayList<Parcelable> captureFiles = intent.getParcelableArrayListExtra(Intents.INTENT_CAPTURED_FILE);
-
-                        if (captureFiles != null) {
-                            for (Parcelable parcelable : captureFiles) {
-
-                                if (parcelable instanceof FileInfo) {
-                                    FileInfo fileInfo = (FileInfo) parcelable;
-                                    final String filename = fileInfo.getFilename();
-                                    if (filename != null) {
-                                        mSharedFiles.add(fileInfo);
-                                    }
-                                } else if (parcelable instanceof UIPreviewFile) {
-                                    UIPreviewFile previewFile = (UIPreviewFile) parcelable;
-                                    FileInfo fileInfo = new FileInfo(getApplicationContext(), previewFile.getUri());
-                                    mSharedFiles.add(fileInfo);
-                                }
-                            }
-                        }
-                    }
-
-                    if (textMessage != null && !textMessage.isEmpty()) {
-                        mDeferredMessage = textMessage;
-                    }
-
-                    mDeferredAllowCopyText = allowCopyText;
-                    mDeferredAllowCopyFile = allowCopyFile;
-                    mDeferredTimeout = expireTimeout;
-                    sendFilesFromPreview();
-                } catch (Exception exception) {
-                    Log.d(LOG_TAG, "exception=" + exception.getMessage());
                 }
+
+                if (textMessage != null && !textMessage.isEmpty()) {
+                    mDeferredMessage = textMessage;
+                }
+
+                sendFilesFromPreview();
+            } catch (Exception exception) {
+                Log.d(LOG_TAG, "exception=" + exception.getMessage());
             }
+        } else if (requestCode == REQUEST_PREVIEW_FILE && mDirectShareSubject != null) {
+            // Direct share cancelled from the preview: return to the sharing application.
+            finish();
         }
     }
 
@@ -463,7 +613,13 @@ public class ShareActivity extends BaseItemActivity implements ShareService.Obse
 
         mSpace = space;
 
-        updateSpace(mSpace);
+        if (mSpaceAvatarView == null) {
+            // The menu was created before the ShareService loaded the spaces: create it again
+            // to show the space selector, onCreateOptionsMenu() will then call updateSpace().
+            invalidateOptionsMenu();
+        } else {
+            updateSpace(mSpace);
+        }
     }
 
     @Override
@@ -481,6 +637,11 @@ public class ShareActivity extends BaseItemActivity implements ShareService.Obse
     public void onGetContacts(@NonNull List<Contact> contacts) {
         if (DEBUG) {
             Log.d(LOG_TAG, "onGetContacts: contacts=" + contacts);
+        }
+
+        // No contact list for a direct share.
+        if (!mUIInitialized) {
+            return;
         }
 
         mUIContacts.clear();
@@ -520,6 +681,10 @@ public class ShareActivity extends BaseItemActivity implements ShareService.Obse
             Log.d(LOG_TAG, "onDeleteContact: contactId=" + contactId);
         }
 
+        if (!mUIInitialized) {
+            return;
+        }
+
         mShareListAdapter.removeUIContact(contactId);
 
         notifyShareListChanged();
@@ -529,6 +694,10 @@ public class ShareActivity extends BaseItemActivity implements ShareService.Obse
     public void onGetGroups(@NonNull List<Group> groups) {
         if (DEBUG) {
             Log.d(LOG_TAG, "onGetGroups: groups=" + groups);
+        }
+
+        if (!mUIInitialized) {
+            return;
         }
 
         mUIGroups.clear();
@@ -559,6 +728,11 @@ public class ShareActivity extends BaseItemActivity implements ShareService.Obse
 
         mCurrentConversationId = conversation.getId();
 
+        SpaceSettings spaceSettings = getSpaceSettings();
+        boolean allowCopyFile = mOverrideAllowCopyFile != null ? mOverrideAllowCopyFile : spaceSettings.fileCopyAllowed();
+        boolean allowCopyText = mOverrideAllowCopyText != null ? mOverrideAllowCopyText : spaceSettings.messageCopyAllowed();
+        final long expireTimeout = mOverrideExpireTimeout != null ? mOverrideExpireTimeout : getExpireTimeout(spaceSettings);
+
         for (int i = 0; i < mSharedFiles.size(); i++) {
             FileInfo media = mSharedFiles.get(i);
             String filename = media.getFilename();
@@ -573,29 +747,29 @@ public class ShareActivity extends BaseItemActivity implements ShareService.Obse
             }
             final Uri uri = media.getUri();
             if (media.isImage()) {
-                sendFile(uri, filename, Descriptor.Type.IMAGE_DESCRIPTOR, mDeferredAllowCopyFile, mDeferredTimeout);
+                sendFile(uri, filename, Descriptor.Type.IMAGE_DESCRIPTOR, allowCopyFile, expireTimeout);
             } else if (media.isVideo()) {
-                sendFile(uri, filename, Descriptor.Type.VIDEO_DESCRIPTOR, mDeferredAllowCopyFile, mDeferredTimeout);
+                sendFile(uri, filename, Descriptor.Type.VIDEO_DESCRIPTOR, allowCopyFile, expireTimeout);
             } else if (media.isAudio()) {
-                sendFile(uri, filename, Descriptor.Type.AUDIO_DESCRIPTOR, mDeferredAllowCopyFile, mDeferredTimeout);
+                sendFile(uri, filename, Descriptor.Type.AUDIO_DESCRIPTOR, allowCopyFile, expireTimeout);
             } else {
-                sendFile(uri, filename, Descriptor.Type.NAMED_FILE_DESCRIPTOR, mDeferredAllowCopyFile, mDeferredTimeout);
+                sendFile(uri, filename, Descriptor.Type.NAMED_FILE_DESCRIPTOR, allowCopyFile, expireTimeout);
             }
         }
 
         if (mForwardDescriptorId != null) {
             boolean copyAllowed;
             if (mForwardDescriptorType == null || mForwardDescriptorType == Descriptor.Type.OBJECT_DESCRIPTOR) {
-                copyAllowed = getTwinmeApplication().messageCopyAllowed();
+                copyAllowed = allowCopyText;
             } else {
-                copyAllowed = getTwinmeApplication().fileCopyAllowed();
+                copyAllowed = allowCopyFile;
             }
             mShareService.forwardDescriptor(mForwardDescriptorId, copyAllowed);
         }
 
         if (mDeferredMessage != null && !mDeferredMessage.isEmpty()) {
             if (!mShareService.isSendingFiles()) {
-                mShareService.pushMessage(mDeferredMessage, mDeferredAllowCopyFile, mDeferredTimeout);
+                mShareService.pushMessage(mDeferredMessage, allowCopyText, expireTimeout);
             }
         }
 
@@ -603,7 +777,7 @@ public class ShareActivity extends BaseItemActivity implements ShareService.Obse
             UIContact uiContact = mSelectedUIContact.remove(0);
             mShareService.getConversation(uiContact.getContact());
         } else if (!mShareService.isSendingFiles()) {
-            finish();
+            finishShare();
         }
     }
 
@@ -672,15 +846,20 @@ public class ShareActivity extends BaseItemActivity implements ShareService.Obse
         }
 
         if (mDeferredMessage != null) {
-            mShareService.pushMessage(mDeferredMessage, mDeferredAllowCopyText, 0);
+            SpaceSettings spaceSettings = getSpaceSettings();
+            boolean allowCopyText = mOverrideAllowCopyText != null ? mOverrideAllowCopyText : spaceSettings.messageCopyAllowed();
+            final long expireTimeout = mOverrideExpireTimeout != null ? mOverrideExpireTimeout : getExpireTimeout(spaceSettings);
+
+            mShareService.pushMessage(mDeferredMessage, allowCopyText, expireTimeout);
             if (mSelectedUIContact.isEmpty()) {
                 mDeferredMessage = null;
-                mDeferredAllowCopyText = false;
+                mOverrideAllowCopyText = null;
             }
         }
 
-        if (!mSendFileError && mSelectedUIContact.isEmpty()) {
-            finish();
+        // For a direct share, open the conversation even after an error: it shows what was sent.
+        if (mSelectedUIContact.isEmpty() && (!mSendFileError || mDirectShareSubject != null)) {
+            finishShare();
         } else if (!mSelectedUIContact.isEmpty()) {
             mCurrentConversationId = null;
             UIContact uiContact = mSelectedUIContact.remove(0);
@@ -694,10 +873,8 @@ public class ShareActivity extends BaseItemActivity implements ShareService.Obse
             Log.d(LOG_TAG, "onError " + errorCode);
         }
 
-        if (errorCode == ErrorCode.FILE_NOT_FOUND || errorCode == ErrorCode.FILE_NOT_SUPPORTED) {
-            mSendFileError = true;
-        }
-
+        // Every error should be reported to inform the user.
+        mSendFileError = true;
         super.onError(errorCode, message, errorCallback);
     }
 
@@ -1135,7 +1312,7 @@ public class ShareActivity extends BaseItemActivity implements ShareService.Obse
             }
         });
 
-        List<FileInfo> sharedFiles = ShareUtils.getSharedFiles(getApplicationContext(), getIntent());
+        List<FileInfo> sharedFiles = getIncomingFiles();
         if (!sharedFiles.isEmpty()) {
             mEditText.setVisibility(View.GONE);
         }
@@ -1274,11 +1451,14 @@ public class ShareActivity extends BaseItemActivity implements ShareService.Obse
             return;
         }
 
+        // A new send is started by the user: forget the error of a previous attempt.
+        mSendFileError = false;
+
         if (mEditText.getVisibility() == View.VISIBLE && mEditText.getText() != null && !mEditText.getText().toString().isEmpty()) {
             mDeferredMessage = mEditText.getText().toString();
         }
 
-        List<FileInfo> sharedFiles = ShareUtils.getSharedFiles(getApplicationContext(), getIntent());
+        List<FileInfo> sharedFiles = getIncomingFiles();
         if (sharedFiles.isEmpty()) {
             // Get the first selected contact and remove it from the list immediately.
             UIContact uiContact = mSelectedUIContact.remove(0);
@@ -1288,13 +1468,25 @@ public class ShareActivity extends BaseItemActivity implements ShareService.Obse
         }
     }
 
+    @NonNull
+    private List<FileInfo> getIncomingFiles() {
+
+        if (mIncomingFiles == null) {
+            mIncomingFiles = ShareUtils.getSharedFiles(getApplicationContext(), getIntent(), this::isExportedSource);
+        }
+        return mIncomingFiles;
+    }
+
     private void startPreview() {
         if (DEBUG) {
             Log.d(LOG_TAG, "startPreview");
         }
 
-        List<FileInfo> sharedFiles = ShareUtils.getSharedFiles(getApplicationContext(), getIntent());
+        List<FileInfo> sharedFiles = getIncomingFiles();
 
+        // Rebuild the list from scratch: startPreview() can be called again after the preview was
+        // cancelled (mSharedFiles is only cleared on a RESULT_OK result).
+        mSharedFiles.clear();
         for (FileInfo media : sharedFiles) {
             if (media.getFilename() != null) {
                 // The file can be sent only when it has a filename.
@@ -1303,7 +1495,9 @@ public class ShareActivity extends BaseItemActivity implements ShareService.Obse
         }
 
         Intent intent = new Intent(this, PreviewFileActivity.class);
-        if (mSelectedUIContact.size() == 1) {
+        if (mDirectShareSubject != null) {
+            intent.putExtra(Intents.INTENT_CONTACT_ID, mDirectShareSubject.getId().toString());
+        } else if (mSelectedUIContact.size() == 1) {
             UUID contactId = mSelectedUIContact.get(0).getId();
             intent.putExtra(Intents.INTENT_CONTACT_ID, contactId.toString());
         } else {
@@ -1317,16 +1511,66 @@ public class ShareActivity extends BaseItemActivity implements ShareService.Obse
             intent.putExtra(Intents.INTENT_CONTACT_NAME, contactName.toString());
         }
 
+        final SpaceSettings spaceSettings = getSpaceSettings();
+        boolean allowEphemeral = spaceSettings.getBoolean(SpaceSettingProperty.PROPERTY_ALLOW_EPHEMERAL_MESSAGE, false);
+        final long expireTimeout = getExpireTimeout(spaceSettings);
         intent.putExtra(Intents.INTENT_PREVIEW_START_WITH_MEDIA, true);
         intent.putExtra(Intents.INTENT_SELECTED_FILES, new ArrayList<>(mSharedFiles));
-        intent.putExtra(Intents.INTENT_ALLOW_COPY_FILE, getTwinmeApplication().fileCopyAllowed());
+        intent.putExtra(Intents.INTENT_ALLOW_COPY_FILE, spaceSettings.fileCopyAllowed());
+        intent.putExtra(Intents.INTENT_ALLOW_EPHEMERAL, allowEphemeral);
+        intent.putExtra(Intents.INTENT_EXPIRE_TIMEOUT, expireTimeout);
+
+        // The comment field is hidden when files are shared: forward the shared text as the caption
+        // so a text shared together with the files is not lost.
+        if (mMessageFromIntent != null) {
+            intent.putExtra(Intents.INTENT_TEXT_MESSAGE, mMessageFromIntent.toString());
+        }
         startActivityForResult(intent, REQUEST_PREVIEW_FILE);
+    }
+
+    private static long getExpireTimeout(@NonNull SpaceSettings spaceSettings) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "getExpireTimeout spaceSettings=" + spaceSettings);
+        }
+
+        boolean allowEphemeral = spaceSettings.getBoolean(SpaceSettingProperty.PROPERTY_ALLOW_EPHEMERAL_MESSAGE, false);
+        long expireTimeout = Long.parseLong(spaceSettings.getString(SpaceSettingProperty.PROPERTY_TIMEOUT_EPHEMERAL_MESSAGE, SpaceSettingProperty.DEFAULT_TIMEOUT_MESSAGE + ""));
+        if (!allowEphemeral) {
+            expireTimeout = 0;
+        }
+        return expireTimeout;
     }
 
     private void sendFilesFromPreview() {
         if (DEBUG) {
             Log.d(LOG_TAG, "sendFilesFromPreview");
         }
+
+        if (mDirectShareSubject != null) {
+            // Ignore Back until the conversation is opened: finishing now would dispose the ShareService
+            // and drop the files not yet sent.
+            getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+                @Override
+                public void handleOnBackPressed() {
+                }
+            });
+
+            // Nothing else is displayed while the files are sent.
+            showProgressIndicator();
+
+            mSendFileError = false;
+            mShareService.getConversation(mDirectShareSubject);
+            return;
+        }
+
+        // The selection can be empty when the process was killed while the preview was in front.
+        if (mSelectedUIContact.isEmpty()) {
+            finish();
+            return;
+        }
+
+        // The send really starts now: forget the error of a previous attempt.
+        mSendFileError = false;
 
         // Get the first selected contact and remove it from the list immediately.
         UIContact uiContact = mSelectedUIContact.remove(0);
@@ -1395,6 +1639,26 @@ public class ShareActivity extends BaseItemActivity implements ShareService.Obse
         intent.setClass(this, SpacesActivity.class);
 
         startActivityForResult(intent, CHANGE_SPACE);
+    }
+
+    @NonNull
+    private SpaceSettings getSpaceSettings() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "getSpaceSettings");
+        }
+
+        // Direct share: use the space of the target, not the current space.
+        final Space space = mDirectShareSubject != null ? mDirectShareSubject.getSpace() : mSpace;
+        if (space == null) {
+            return getTwinmeContext().getDefaultSpaceSettings();
+        }
+
+        SpaceSettings spaceSettings = space.getSpaceSettings();
+        if (spaceSettings.getBoolean(SpaceSettingProperty.PROPERTY_DEFAULT_MESSAGE_SETTINGS, true)) {
+            spaceSettings = getTwinmeContext().getDefaultSpaceSettings();
+        }
+
+        return spaceSettings;
     }
 
     private void updateSpace(Space space) {
@@ -1466,25 +1730,15 @@ public class ShareActivity extends BaseItemActivity implements ShareService.Obse
         return descriptor;
     }
 
-    @NonNull
-    private ArrayList<FileInfo> importFiles(@NonNull Intent intent) {
+    /**
+     * Check whether the URI served by one of our own providers can be shared back to us: either a file
+     * that the user has exported with the NamedFileProvider or a conversation file (image, video, audio).
+     */
+    private boolean isExportedSource(@NonNull Uri uri) {
         if (DEBUG) {
-            Log.d(LOG_TAG, "importFiles");
+            Log.d(LOG_TAG, "isExportedSource uri=" + uri);
         }
 
-        ArrayList<FileInfo> res = new ArrayList<>();
-        for (FileInfo fileInfo : ShareUtils.getSharedFiles(getApplicationContext(), intent)) {
-            FileInfo copy;
-            if (fileInfo.isImage() || fileInfo.isVideo()) {
-                copy = fileInfo.saveMedia(getApplicationContext(), getTwinmeApplication().qualityMedia());
-            } else {
-                copy = fileInfo.saveFile(getApplicationContext());
-            }
-            if (copy != null) {
-                res.add(copy);
-            }
-        }
-
-        return res;
+        return NamedFileProvider.isExportedUri(uri) || ShareUtils.isConversationFile(getApplicationContext(), uri);
     }
 }

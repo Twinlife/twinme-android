@@ -40,11 +40,6 @@
     <string name="application_color">Color</string>
     <string name="application_configuration">Configuration</string>
     <string name="application_confirm_deletion">Confirm the deletion</string>
-    <string name="application_connected">Secure connection enabled.</string>
-    <string name="application_connection_status_no_network">No Internet access.</string>
-    <string name="application_connection_status_no_network_message">Check your network connection.</string>
-    <string name="application_connection_status_no_services">No access to the service.</string>
-    <string name="application_connection_status_no_services_message">Try using a VPN.</string>
     <string name="application_contact_not_found">This contact has deleted this relation with you and is no longer reachable.</string>
     <string name="application_continue_without_premium_services">Continue without premium services</string>
     <string name="application_create_group_no_profile">You must complete a profile that represents you in this group. Proceed?</string>
@@ -79,16 +74,7 @@
     <string name="application_name_hint">Name</string>
     <string name="application_network_connecting">Connecting to Skred service</string>
     <string name="application_network_connectivity">Network connectivity exists</string>
-    <string name="application_network_status_airplane_message">Airplane mode is activated.</string>
-    <string name="application_network_status_airplane_resolution">Please, disable Airplane mode and connect to a Wi-Fi or mobile network.</string>
     <string name="application_network_status_connected_no_internet">No network access to the Skred service.</string>
-    <string name="application_network_status_connected_resolution">Try to connect to another network.</string>
-    <string name="application_network_status_connection_timeout">Cannot establish the Internet connection.</string>
-    <string name="application_network_status_no_internet">No Internet connection.</string>
-    <string name="application_network_status_wifi_disabled">Wi-Fi is disabled.</string>
-    <string name="application_network_status_wifi_disabled_no_mobile">Wi-Fi is disabled and there is no mobile Internet connection.</string>
-    <string name="application_network_status_wifi_disabled_no_mobile_resolution">Please, turn on Wi-Fi.</string>
-    <string name="application_network_status_wifi_disabled_resolution">Please, turn on Wi-Fi or activate a mobile Internet connection.</string>
     <string name="application_new" translatable="false"> New! </string>
     <string name="application_new_feature">New!</string>
     <string name="application_no">No</string>
@@ -96,12 +82,10 @@
     <string name="application_no_service">No service</string>
     <string name="application_not_authorized_operation">Not authorized operation</string>
     <string name="application_not_authorized_operation_by_your_contact">Operation not authorized by your contact.</string>
-    <string name="application_not_connected">Secure connection in progress…</string>
     <string name="application_not_signed_in">Not connected to Skred service</string>
     <string name="application_now">Now</string>
     <string name="application_off" translatable="false">Off</string>
     <string name="application_on" translatable="false">On</string>
-    <string name="application_operation_failure">Operation failure</string>
     <string name="application_operation_irreversible">This operation is irreversible</string>
     <string name="application_permission_camera">Permission to access the camera is required to take a new photo or video.</string>
     <string name="application_permission_scan_code">Permission to access the camera is necessary to scan a QR code.</string>
@@ -334,6 +318,7 @@
     <string name="backup_view_content_info">Backups do not include conversations, notifications, and history.</string>
     <string name="backup_view_copy_clipboard">Copy to clipboard</string>
     <string name="backup_view_error_words">The words entered do not allow the backup to be decrypted.</string>
+    <string name="backup_view_empty_database_error">There is no data to back up.</string>
     <string name="backup_view_generate_key">Generate a new encryption key</string>
     <string name="backup_view_generate_word">Generate</string>
     <string name="backup_view_last_backup">Last backup on %1$s</string>
@@ -365,7 +350,9 @@
     <string name="calls_view_all_call_segmented_control">All</string>
     <string name="calls_view_call_again_message">Do you want to call back %1$s?</string>
     <string name="calls_view_call_again_title">Call back</string>
-    <string name="calls_view_create_link">Create a \"click-to-call\"</string>
+    <string name="calls_view_create_call_link_title">Create call links</string>
+    <string name="calls_view_create_call_link_subtitle">Receive external calls or transfer a call to a browser.</string>
+    <string name="calls_view_create_link">Create a \"click-to-call\" link</string>
     <string name="calls_view_incoming_call">Incoming call</string>
     <string name="calls_view_missed_call">Missed call</string>
     <string name="calls_view_missed_call_segmented_control">Missed</string>
@@ -502,7 +489,6 @@
     <string name="contacts_view_add_contact_subtitle">Invite someone to scan your invitation code, or else, scan theirs…</string>
     <string name="contacts_view_invite_contact_title">Invite a contact</string>
     <string name="contacts_view_scan_contact_title">Scan or enter an invitation code</string>
-    <string name="contacts_view_title">Contacts</string>
 
     <!-- ContactSpaceActivity -->
     <string name="contact_space_view_move_message">Are you sure you want to move this contact?</string>
@@ -544,7 +530,6 @@
     <string name="conversation_view_menu_item_view_copy_title">Copy</string>
     <string name="conversation_view_menu_item_view_delete_title">Delete</string>
     <string name="conversation_view_menu_item_view_forward_title">Forward</string>
-    <string name="conversation_view_menu_item_view_info_title">Info</string>
     <string name="conversation_view_menu_item_view_operation_not_allowed">Operation not allowed by the sender</string>
     <string name="conversation_view_menu_item_view_reply_title">Reply</string>
     <string name="conversation_view_menu_item_view_save_message">Saved!</string>
@@ -553,6 +538,7 @@
     <string name="conversation_view_message">Type a message</string>
     <string name="conversation_view_photo_camera">Photo camera</string>
     <string name="conversation_view_record_confirm_send_record">Press again to send</string>
+    <string name="conversation_view_record_micro_already_in_use">Recording not possible; the microphone is already in use by another service or application.</string>
     <string name="conversation_view_record_start_record">Press and hold to record</string>
     <string name="conversation_view_record_title">Record</string>
     <string name="conversation_view_reduce_menu_lower">Standard</string>
@@ -601,6 +587,8 @@
     <string name="conversations_view_no_conversation_message">End-to-end encrypted messages are exchanged in peer-to-peer, directly from device to device, without an intermediate distribution server = no traces in the cloud.</string>
     <string name="conversations_view_no_result_found">No results found for ’%1$s’.</string>
     <string name="conversations_view_start">Start a conversation</string>
+    <string name="conversations_view_start_subtitle">Start a conversation with one of your contacts or create a group.</string>
+    <string name="conversations_view_start_title">Start a conversation</string>
     <string name="conversations_view_title">Conversations</string>
     <string name="conversations_view_you">You</string>
 
@@ -771,6 +759,7 @@
 
     <!-- FatalErrorActivity -->
     <string name="fatal_error_view_error_code_message">Fatal error, code %1$d.\nPlease restart the application, and report the issue via a feedback message, if you can. Sorry for the inconvenience.</string>
+    <string name="fatal_error_view_error_database_downgrade">You must update the application to access its data, as this version does not support it.</string>
     <string name="fatal_error_view_error_message">Fatal error: %1$s&lt;br /&gt;
         You must close the application.</string>
 
@@ -1015,6 +1004,7 @@
     <string name="notifications_view_title">Notifications</string>
 
     <!-- PersonalizationActivity -->
+    <string name="personalization_view_customization">Customization</string>
     <string name="personalization_view_font">Character fonts</string>
     <string name="personalization_view_font_extra_large">Extra large</string>
     <string name="personalization_view_font_large">Large</string>
@@ -1154,6 +1144,7 @@
     <string name="restore_view_content_contact_deleted_message">Data deleted after backup cannot be restored.</string>
     <string name="restore_view_content_profile_reset">Invitation code changed.</string>
     <string name="restore_view_content_profile_reset_message">The invitation code associated with the backed-up profile is invalid. A new invitation code will be generated during the restore process.</string>
+    <string name="restore_view_empty_database_error">The backup is empty and therefore cannot be restored.</string>
     <string name="restore_view_enter_words">Enter the series of 12 words allowing to decrypt the backup.</string>
     <string name="restore_view_error_message">Error restoring backup.</string>
     <string name="restore_view_error_message_verify_backup">Error verifying backup.</string>
@@ -1260,6 +1251,7 @@
     <string name="settings_view_sound_effects_title">Sound effects</string>
     <string name="settings_view_sound_enabled_title">SOUND NOTIFICATIONS</string>
     <string name="settings_view_sound_vibrations_title">Sounds and Vibrations</string>
+    <string name="settings_view_sounds_and_effects_title">Sounds &amp; effects</string>
     <string name="settings_view_system_notifications_title">System notifications</string>
     <string name="settings_view_system_settings_title">System settings</string>
     <string name="settings_view_turn_off_notification_sounds">Turn off notification sounds</string>
@@ -1341,9 +1333,7 @@
     <string name="show_contact_view_identity_title">Knows me as</string>
     <string name="show_contact_view_last_calls">Last calls</string>
     <string name="show_contact_view_cleanup">Cleaning</string>
-    <string name="show_contact_view_pending">Pending</string>
     <string name="show_contact_view_pending_message">This relation is being established. Please wait.</string>
-    <string name="show_contact_view_revoked">Deleted</string>
     <string name="show_contact_view_settings_coach_mark">Define what your contact is allowed to do in this relation with you.</string>
     <string name="show_contact_view_share_contact">Share this contact</string>
     <string name="show_contact_view_space">Space:</string>

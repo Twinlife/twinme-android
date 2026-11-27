@@ -173,6 +173,22 @@ public class AnnotationAdapter extends RecyclerView.Adapter<AnnotationViewHolder
                         drawable = ResourcesCompat.getDrawable(mActivity.getResources(), R.drawable.reaction_fire, mActivity.getTheme());
                         break;
 
+                    case THANKS:
+                        drawable = ResourcesCompat.getDrawable(mActivity.getResources(), R.drawable.reaction_thanks, mActivity.getTheme());
+                        break;
+
+                    case ANGRY:
+                        drawable = ResourcesCompat.getDrawable(mActivity.getResources(), R.drawable.reaction_angry, mActivity.getTheme());
+                        break;
+
+                    case CELEBRATION:
+                        drawable = ResourcesCompat.getDrawable(mActivity.getResources(), R.drawable.reaction_celebration, mActivity.getTheme());
+                        break;
+
+                    case APPLAUSE:
+                        drawable = ResourcesCompat.getDrawable(mActivity.getResources(), R.drawable.reaction_applause, mActivity.getTheme());
+                        break;
+
                     default:
                         drawable = ResourcesCompat.getDrawable(mActivity.getResources(), R.drawable.reaction_like, mActivity.getTheme());
                         break;

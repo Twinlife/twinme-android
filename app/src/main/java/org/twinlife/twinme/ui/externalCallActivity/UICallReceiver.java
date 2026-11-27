@@ -48,4 +48,14 @@ public class UICallReceiver extends UIOriginator {
         return false;
     }
 
+    public boolean isTransfer() {
+
+        if (getContact() instanceof CallReceiver) {
+            CallReceiver callReceiver = (CallReceiver) getContact();
+            return callReceiver.isTransfer();
+        }
+
+        return false;
+    }
+
 }

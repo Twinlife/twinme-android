@@ -24,7 +24,6 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
-import android.view.Window;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -38,14 +37,15 @@ import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinlife.ConversationService.GroupConversation;
 import org.twinlife.twinme.calls.CallStatus;
 import org.twinlife.twinlife.Permission;
+import org.twinlife.twinme.calls.CallStatus;
 import org.twinlife.twinme.models.Contact;
 import org.twinlife.twinme.models.Group;
 import org.twinlife.twinme.models.GroupMember;
 import org.twinlife.twinme.models.Space;
+import org.twinlife.twinme.models.schedule.TimeRange;
 import org.twinlife.twinme.models.schedule.DateTime;
 import org.twinlife.twinme.models.schedule.DateTimeRange;
 import org.twinlife.twinme.models.schedule.Schedule;
-import org.twinlife.twinme.models.schedule.TimeRange;
 import org.twinlife.twinme.services.GroupService;
 import org.twinlife.twinme.skin.CircularImageDescriptor;
 import org.twinlife.twinme.skin.Design;
@@ -1076,7 +1076,7 @@ public class ShowGroupActivity extends AbstractGroupActivity {
         ViewGroup viewGroup = findViewById(R.id.show_group_activity_layout);
 
         PremiumFeatureConfirmView premiumFeatureConfirmView = new PremiumFeatureConfirmView(this, null);
-        premiumFeatureConfirmView.initWithPremiumFeature(new UIPremiumFeature(this, UIPremiumFeature.FeatureType.GROUP_CALL));
+        premiumFeatureConfirmView.initWithPremiumFeature(new UIPremiumFeature(this, UIPremiumFeature.FeatureType.GROUP_CALL), getTwinmeApplication());
 
         AbstractBottomSheetView.Observer observer = new AbstractBottomSheetView.Observer() {
             @Override
@@ -1107,8 +1107,7 @@ public class ShowGroupActivity extends AbstractGroupActivity {
         viewGroup.addView(premiumFeatureConfirmView);
         premiumFeatureConfirmView.show();
 
-        Window window = getWindow();
-        window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+        setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void updateAvatarSize(float deltaY) {

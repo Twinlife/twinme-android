@@ -100,6 +100,7 @@ public class BackupActivity extends AbstractTwinmeActivity {
 
     private BackupServiceReceiver mBackupServiceReceiver;
     private boolean mConfirmBackup = false;
+    private boolean mBackupInProgress = false;
 
     //
     // Override TwinmeActivityImpl methods
@@ -146,10 +147,13 @@ public class BackupActivity extends AbstractTwinmeActivity {
             window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         });
 
-        Intent intent = new Intent();
-        intent.setClass(this, BackupService.class);
-        intent.setAction(BackupService.ACTION_STOP);
-        startService(intent);
+        // When a backup is running, the service stops itself when the backup terminates.
+        if (!mBackupInProgress) {
+            Intent intent = new Intent();
+            intent.setClass(this, BackupService.class);
+            intent.setAction(BackupService.ACTION_STOP);
+            startService(intent);
+        }
 
         unregisterReceiver(mBackupServiceReceiver);
     }
@@ -228,6 +232,7 @@ public class BackupActivity extends AbstractTwinmeActivity {
                     break;
 
                 case TERMINATED: {
+                    mBackupInProgress = false;
                     mBackupFilePath = intent.getStringExtra(BackupService.BACKUP_SERVICE_FILE_PATH);
 
                     mOverlayView.setVisibility(View.GONE);
@@ -252,6 +257,7 @@ public class BackupActivity extends AbstractTwinmeActivity {
         org.twinlife.twinlife.BackupService.ErrorCode errorCode = (org.twinlife.twinlife.BackupService.ErrorCode) intent.getSerializableExtra(BackupService.BACKUP_SERVICE_ERROR_CODE);
         ErrorCode baseErrorCode = (ErrorCode) intent.getSerializableExtra(BackupService.BACKUP_SERVICE_BASE_ERROR_CODE);
 
+        mBackupInProgress = false;
         mOverlayView.setVisibility(View.GONE);
         mProgressBarView.setVisibility(View.GONE);
 
@@ -308,6 +314,7 @@ public class BackupActivity extends AbstractTwinmeActivity {
             intent.setClass(this, BackupService.class);
             intent.setAction(BackupService.ACTION_START_BACKUP);
 
+            mBackupInProgress = true;
             startService(intent);
         }
     }
@@ -355,7 +362,7 @@ public class BackupActivity extends AbstractTwinmeActivity {
         backupContentConfirmView.show();
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void onBackupSuccess() {
@@ -405,9 +412,11 @@ public class BackupActivity extends AbstractTwinmeActivity {
         String message;
         if (errorCode == org.twinlife.twinlife.BackupService.ErrorCode.NO_SPACE_LEFT) {
             message = getString(R.string.application_error_no_storage_space);
+        } else if (errorCode == org.twinlife.twinlife.BackupService.ErrorCode.EMPTY_DATABASE) {
+            message = getString(R.string.backup_view_empty_database_error);
         } else if (errorCode == org.twinlife.twinlife.BackupService.ErrorCode.KEY_GEN_FAILED && baseErrorCode == ErrorCode.TWINLIFE_OFFLINE) {
-            message = getString(R.string.application_connection_status_no_network_message);
-        } else {
+            message = getString(org.twinlife.twinme.android.R.string.application_connection_status_no_network_message);
+        }  else {
             message = getString(R.string.cleanup_view_error);
         }
 

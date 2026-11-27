@@ -10,8 +10,7 @@
         android:label="@string/application_name"
         android:logo="@drawable/launcher"
         android:supportsRtl="true"
-        android:theme="@style/TwinmeTheme"
-        tools:targetApi="34" >
+        android:theme="@style/TwinmeTheme">
 
         <activity
             android:name="org.twinlife.twinme.ui.DebugAccountActivity"

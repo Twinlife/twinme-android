@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2025 twinlife SA.
+ *  Copyright (c) 2025-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -19,25 +19,25 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.res.ResourcesCompat;
-import androidx.recyclerview.widget.RecyclerView;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 
 import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinme.skin.Design;
 import org.twinlife.twinme.utils.UIAppInfo;
 
-public class ConnexionStatusViewHolder extends RecyclerView.ViewHolder {
+public class ConnexionStatusViewHolder extends AbstractViewHolder {
 
     private final TextView mTitleView;
     private final ImageView mStatusImageView;
 
     public ConnexionStatusViewHolder(@NonNull View view) {
 
-        super(view);
+        super(view, R.id.connexion_status_item_container_view, R.id.connexion_status_item_separator_view);
 
         ViewGroup.LayoutParams layoutParams = view.getLayoutParams();
         layoutParams.height = Design.SECTION_HEIGHT;
         view.setLayoutParams(layoutParams);
-        view.setBackgroundColor(Design.WHITE_COLOR);
+        setContainerBackgroundColor(Design.WHITE_COLOR);
 
         mTitleView = view.findViewById(R.id.connexion_status_item_title_view);
         mTitleView.setTypeface(Design.FONT_REGULAR32.typeface);
@@ -65,7 +65,7 @@ public class ConnexionStatusViewHolder extends RecyclerView.ViewHolder {
 
             mStatusImageView.setImageDrawable(ResourcesCompat.getDrawable(itemView.getResources(), uiAppInfo.getImageId(), null));
         } else {
-            mTitleView.setText(itemView.getContext().getString(R.string.application_connection_status_no_services));
+            mTitleView.setText(itemView.getContext().getString(org.twinlife.twinme.android.R.string.application_connection_status_no_services));
             mStatusImageView.setImageDrawable(ResourcesCompat.getDrawable(itemView.getResources(), R.drawable.no_access_services, null));
         }
 
@@ -81,6 +81,6 @@ public class ConnexionStatusViewHolder extends RecyclerView.ViewHolder {
 
     private void updateColor() {
 
-        itemView.setBackgroundColor(Design.WHITE_COLOR);
+        setContainerBackgroundColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 }

@@ -32,7 +32,6 @@ import android.view.View;
 import android.view.View.OnClickListener;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
-import android.view.Window;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.ImageView;
@@ -731,8 +730,7 @@ public class EditGroupActivity extends AbstractGroupActivity {
         viewGroup.addView(deleteConfirmView);
         deleteConfirmView.show();
 
-        Window window = getWindow();
-        window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+        setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void updateGroup() {
@@ -893,8 +891,7 @@ public class EditGroupActivity extends AbstractGroupActivity {
 
                 viewGroup.removeView(menuPhotoView);
 
-                Window window = getWindow();
-                window.setNavigationBarColor(Design.WHITE_COLOR);
+                setNavigationBarColor(Design.WHITE_COLOR);
             }
         };
 
@@ -907,8 +904,7 @@ public class EditGroupActivity extends AbstractGroupActivity {
         menuPhotoView.setActions(actions, this);
         menuPhotoView.openMenu(true);
 
-        Window window = getWindow();
-        window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+        setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void hideKeyboard() {

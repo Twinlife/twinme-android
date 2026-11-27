@@ -29,7 +29,7 @@ public class BackupContentViewHolder extends RecyclerView.ViewHolder {
     private static final boolean DEBUG = false;
 
     private static final float DESIGN_ITEM_VIEW_HEIGHT = 100;
-    private static final float DESIGN_ICON_HEIGHT = 42;
+    private static final float DESIGN_ICON_SIZE = 42;
     private static final float DESIGN_MARGIN = 32;
     private static final int ITEM_VIEW_HEIGHT;
 
@@ -53,7 +53,8 @@ public class BackupContentViewHolder extends RecyclerView.ViewHolder {
         mIconView = view.findViewById(R.id.create_backup_activity_content_item_image_view);
 
         layoutParams = mIconView.getLayoutParams();
-        layoutParams.height = (int) (DESIGN_ICON_HEIGHT * Design.HEIGHT_RATIO);
+        layoutParams.width = (int) (DESIGN_ICON_SIZE * Design.HEIGHT_RATIO);
+        layoutParams.height = (int) (DESIGN_ICON_SIZE * Design.HEIGHT_RATIO);
 
         ViewGroup.MarginLayoutParams marginLayoutParams = (ViewGroup.MarginLayoutParams) mIconView.getLayoutParams();
         marginLayoutParams.leftMargin = (int) (DESIGN_MARGIN * Design.WIDTH_RATIO);
@@ -83,7 +84,7 @@ public class BackupContentViewHolder extends RecyclerView.ViewHolder {
             Log.d(LOG_TAG, "onBind: " + backupContent);
         }
 
-        itemView.setBackgroundColor(Design.POPUP_BACKGROUND_COLOR);
+        itemView.setBackgroundColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
 
         mIconView.setImageDrawable(ResourcesCompat.getDrawable(itemView.getResources(), backupContent.getIcon(itemView.getContext()), null));
         mIconView.setColorFilter(Design.SHOW_ICON_COLOR);

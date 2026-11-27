@@ -200,7 +200,7 @@ public class UITemplateExternalCall extends UITemplateItem {
             case JOB:
                 mName = context.getString(R.string.template_click_to_call_view_template_job);
                 mPlaceholder = context.getString(R.string.template_click_to_call_view_template_job_placeholder);
-                mMessage = context.getString(R.string.template_click_to_call_view_template_help_description);
+                mMessage = context.getString(R.string.template_click_to_call_view_template_job_description);
                 mAvatarId = R.drawable.click_to_call_sample_job;
                 mAvatarUrl = "https://twin.me/download/click_to_call_sample_job_2026.jpg";
                 mTypeCall = ConfigExternalCallTypeCall.CALL_DIRECT;

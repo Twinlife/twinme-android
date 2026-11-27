@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="56dp">
 
-    <androidx.percentlayout.widget.PercentRelativeLayout
+    <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="56dp">
 
@@ -20,6 +20,6 @@
             android:layout_height="match_parent"
             android:visibility="invisible" />
 
-    </androidx.percentlayout.widget.PercentRelativeLayout>
+    </RelativeLayout>
 
 </RelativeLayout>

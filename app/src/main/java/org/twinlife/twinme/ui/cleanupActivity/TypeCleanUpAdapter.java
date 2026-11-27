@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2023 twinlife SA.
+ *  Copyright (c) 2023-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -20,6 +20,11 @@ import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinme.skin.Design;
 import org.twinlife.twinme.ui.rooms.InformationViewHolder;
 import org.twinlife.twinme.ui.settingsActivity.SettingSectionViewHolder;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
+import org.twinlife.twinme.ui.viewHolders.SeparatorViewHolder;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class TypeCleanUpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     private static final String LOG_TAG = "TypeCleanUpAdapter";
@@ -38,23 +43,18 @@ public class TypeCleanUpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
 
     private final OnTypeCleanupClickListener mOnTypeCleanupClickListener;
 
-    private static final int ITEM_COUNT = 6;
-
-    private static final int POSITION_LOCAL_CLEANUP = 0;
-    private static final int POSITION_LOCAL_CLEANUP_INFORMATION = 1;
-    private static final int POSITION_BOTH_CLEANUP = 2;
-    private static final int POSITION_BOTH_CLEANUP_INFORMATION = 3;
-    private static final int POSITION_RESET_CONVERSATION = 4;
-    private static final int POSITION_RESET_CONVERSATION_INFORMATION = 5;
-
     private static final int INFO = 0;
     private static final int SUBSECTION = 1;
+    private static final int SEPARATOR = 2;
 
-    public TypeCleanUpAdapter(TypeCleanUpActivity listActivity, OnTypeCleanupClickListener onTypeCleanupClickListener) {
+    @NonNull
+    private final List<UITypeCleanUpItem> mItems = new ArrayList<>();
+
+    public TypeCleanUpAdapter(@NonNull final TypeCleanUpActivity listActivity, @NonNull final OnTypeCleanupClickListener onTypeCleanupClickListener) {
 
         mCleanupActivity = listActivity;
         mOnTypeCleanupClickListener = onTypeCleanupClickListener;
-        setHasStableIds(true);
+        initItems();
     }
 
     @Override
@@ -63,11 +63,7 @@ public class TypeCleanUpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             Log.d(LOG_TAG, "getItemCount");
         }
 
-        if (mCleanupActivity.showResetConversation()) {
-            return ITEM_COUNT - 2;
-        }
-
-        return ITEM_COUNT;
+        return mItems.size();
     }
 
     @Override
@@ -76,10 +72,19 @@ public class TypeCleanUpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             Log.d(LOG_TAG, "getItemViewType: " + position);
         }
 
-        if (position == POSITION_BOTH_CLEANUP || position == POSITION_LOCAL_CLEANUP || position == POSITION_RESET_CONVERSATION) {
-            return SUBSECTION;
-        } else {
-            return INFO;
+        UITypeCleanUpItem item = mItems.get(position);
+
+        switch (item.getType()) {
+            case LOCAL_CLEANUP:
+            case BOTH_CLEANUP:
+            case RESET_CONVERSATION:
+                return SUBSECTION;
+
+            case SEPARATOR:
+                return SEPARATOR;
+
+            default:
+                return INFO;
         }
     }
 
@@ -89,29 +94,25 @@ public class TypeCleanUpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             Log.d(LOG_TAG, "onBindViewHolder: viewHolder=" + viewHolder + " position=" + position);
         }
 
+        UITypeCleanUpItem item = mItems.get(position);
         int viewType = getItemViewType(position);
 
         if (viewType == INFO && viewHolder instanceof InformationViewHolder) {
             InformationViewHolder informationViewHolder = (InformationViewHolder) viewHolder;
-            if (position == POSITION_LOCAL_CLEANUP_INFORMATION) {
-                informationViewHolder.onBind(mCleanupActivity.getString(R.string.cleanup_view_info), true);
-            } else if (position == POSITION_BOTH_CLEANUP_INFORMATION) {
-                informationViewHolder.onBind(mCleanupActivity.getString(R.string.cleanup_view_info_both), true);
-            } else if (position == POSITION_RESET_CONVERSATION_INFORMATION) {
-                informationViewHolder.onBind(mCleanupActivity.getString(R.string.cleanup_view_reset_conversation_message), true);
-            }
+            informationViewHolder.onBind(item.getText(), true);
         } else if (viewType == SUBSECTION && viewHolder instanceof SettingSectionViewHolder) {
             SettingSectionViewHolder settingSectionViewHolder = (SettingSectionViewHolder) viewHolder;
-            if (position == POSITION_LOCAL_CLEANUP) {
+            if (item.getType() == UITypeCleanUpItem.TypeCleanupItemType.LOCAL_CLEANUP) {
                 settingSectionViewHolder.itemView.setOnClickListener(view -> mOnTypeCleanupClickListener.onLocalCleanUpClick());
-                settingSectionViewHolder.onBind(mCleanupActivity.getString(R.string.cleanup_view_local_cleanup));
-            } else if (position == POSITION_BOTH_CLEANUP) {
+                settingSectionViewHolder.onBind(item.getText(), true);
+            } else if (item.getType() == UITypeCleanUpItem.TypeCleanupItemType.BOTH_CLEANUP) {
                 settingSectionViewHolder.itemView.setOnClickListener(view -> mOnTypeCleanupClickListener.onBothCleanUpClick());
-                settingSectionViewHolder.onBind(mCleanupActivity.getString(R.string.cleanup_view_both_clean));
-            } else if (position == POSITION_RESET_CONVERSATION) {
+                settingSectionViewHolder.onBind(item.getText(), true);
+            } else if (item.getType() == UITypeCleanUpItem.TypeCleanupItemType.RESET_CONVERSATION) {
                 settingSectionViewHolder.itemView.setOnClickListener(view -> mOnTypeCleanupClickListener.onResetConversationClick());
-                settingSectionViewHolder.onBind(mCleanupActivity.getString(R.string.main_view_reset_conversation_title), Design.DELETE_COLOR_RED, true);
+                settingSectionViewHolder.onBind(item.getText(), Design.DELETE_COLOR_RED, true);
             }
+            settingSectionViewHolder.configureContainer(Design.BOTTOM_SHEET_BACKGROUND_COLOR, AbstractViewHolder.DisplayMode.INSET, false, false);
         }
     }
 
@@ -128,6 +129,9 @@ public class TypeCleanUpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
         if (viewType == INFO) {
             convertView = inflater.inflate(R.layout.settings_room_activity_information_item, parent, false);
             return new InformationViewHolder(convertView);
+        } else if (viewType == SEPARATOR) {
+            convertView = inflater.inflate(org.twinlife.twinme.android.R.layout.separator_item, parent, false);
+            return new SeparatorViewHolder(convertView, false);
         } else {
             convertView = inflater.inflate(R.layout.settings_activity_item_section, parent, false);
             return new SettingSectionViewHolder(convertView);
@@ -140,5 +144,24 @@ public class TypeCleanUpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             Log.d(LOG_TAG, "onViewRecycled: viewHolder=" + viewHolder);
         }
 
+    }
+
+    private void initItems() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "initItems");
+        }
+
+        mItems.add(new UITypeCleanUpItem(UITypeCleanUpItem.TypeCleanupItemType.SEPARATOR, ""));
+        mItems.add(new UITypeCleanUpItem(UITypeCleanUpItem.TypeCleanupItemType.LOCAL_CLEANUP, mCleanupActivity.getString(R.string.cleanup_view_local_cleanup)));
+        mItems.add(new UITypeCleanUpItem(UITypeCleanUpItem.TypeCleanupItemType.LOCAL_CLEANUP_INFORMATION, mCleanupActivity.getString(R.string.cleanup_view_info)));
+        mItems.add(new UITypeCleanUpItem(UITypeCleanUpItem.TypeCleanupItemType.SEPARATOR, ""));
+        mItems.add(new UITypeCleanUpItem(UITypeCleanUpItem.TypeCleanupItemType.BOTH_CLEANUP, mCleanupActivity.getString(R.string.cleanup_view_both_clean)));
+        mItems.add(new UITypeCleanUpItem(UITypeCleanUpItem.TypeCleanupItemType.BOTH_CLEANUP_INFORMATION, mCleanupActivity.getString(R.string.cleanup_view_info_both)));
+
+        if (mCleanupActivity.showResetConversation()) {
+            mItems.add(new UITypeCleanUpItem(UITypeCleanUpItem.TypeCleanupItemType.SEPARATOR, ""));
+            mItems.add(new UITypeCleanUpItem(UITypeCleanUpItem.TypeCleanupItemType.RESET_CONVERSATION, mCleanupActivity.getString(R.string.main_view_reset_conversation_title)));
+            mItems.add(new UITypeCleanUpItem(UITypeCleanUpItem.TypeCleanupItemType.RESET_CONVERSATION_INFORMATION, mCleanupActivity.getString(R.string.cleanup_view_reset_conversation_message)));
+        }
     }
 }

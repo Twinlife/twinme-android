@@ -211,6 +211,9 @@ public class EditProfileActivity extends AbstractEditActivity implements EditIde
         }
 
         mEditIdentityService.dispose();
+        if (mEditableView != null) {
+            mEditableView.onDestroy();
+        }
 
         // Cleanup capture and cropped images.
         if (mEditableView != null) {
@@ -1022,7 +1025,7 @@ public class EditProfileActivity extends AbstractEditActivity implements EditIde
         defaultConfirmView.show();
 
         Window window = getWindow();
-        window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+        window.setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void showInfo() {
@@ -1085,7 +1088,7 @@ public class EditProfileActivity extends AbstractEditActivity implements EditIde
         onboardingConfirmView.show();
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void openMenuSelectValue() {
@@ -1104,8 +1107,7 @@ public class EditProfileActivity extends AbstractEditActivity implements EditIde
 
                 viewGroup.removeView(menuSelectValueView);
 
-                Window window = getWindow();
-                window.setNavigationBarColor(Design.WHITE_COLOR);
+                setNavigationBarColor(Design.WHITE_COLOR);
             }
 
             @Override
@@ -1126,8 +1128,7 @@ public class EditProfileActivity extends AbstractEditActivity implements EditIde
         viewGroup.addView(menuSelectValueView);
         menuSelectValueView.openMenu(MenuSelectValueView.MenuType.PROFILE_UPDATE_MODE, getTwinmeApplication().updateProfileMode());
 
-        Window window = getWindow();
-        window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+        setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void openMenuPhoto() {
@@ -1161,8 +1162,7 @@ public class EditProfileActivity extends AbstractEditActivity implements EditIde
 
                 viewGroup.removeView(menuPhotoView);
 
-                Window window = getWindow();
-                window.setNavigationBarColor(Design.WHITE_COLOR);
+                setNavigationBarColor(Design.WHITE_COLOR);
             }
         };
 
@@ -1175,8 +1175,7 @@ public class EditProfileActivity extends AbstractEditActivity implements EditIde
         menuPhotoView.setActions(actions, this);
         menuPhotoView.openMenu(false);
 
-        Window window = getWindow();
-        window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+        setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void showFirstOnboarding() {

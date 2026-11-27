@@ -859,7 +859,7 @@ public class EditSpaceActivity extends AbstractEditActivity implements EditSpace
         deleteSpaceConfirmView.show();
 
         Window window = getWindow();
-        window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+        window.setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     @Override
@@ -925,7 +925,7 @@ public class EditSpaceActivity extends AbstractEditActivity implements EditSpace
         menuPhotoView.openMenu(true);
 
         Window window = getWindow();
-        window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+        window.setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void saveSpace() {

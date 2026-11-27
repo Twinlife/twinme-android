@@ -188,6 +188,14 @@ public class MessageSettingsSpaceActivity extends AbstractSpaceActivity implemen
 
     }
 
+    public boolean isAllowEphemeral() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "isAllowEphemeral");
+        }
+
+        return mAllowEphemeral;
+    }
+
     private void initViews() {
         if (DEBUG) {
             Log.d(LOG_TAG, "initViews");
@@ -242,6 +250,8 @@ public class MessageSettingsSpaceActivity extends AbstractSpaceActivity implemen
             mAllowEphemeral = mSpace.getSpaceSettings().getBoolean(SpaceSettingProperty.PROPERTY_ALLOW_EPHEMERAL_MESSAGE, false);
             mExpireTimeout = Long.parseLong(mSpace.getSpaceSettings().getString(SpaceSettingProperty.PROPERTY_TIMEOUT_EPHEMERAL_MESSAGE, SpaceSettingProperty.DEFAULT_TIMEOUT_MESSAGE + ""));
         }
+
+        mMessageSettingsSpaceAdapter.refresh();
     }
 
     public void onSettingsSpaceChangeValue(String spaceSettingProperty, boolean value) {
@@ -299,7 +309,7 @@ public class MessageSettingsSpaceActivity extends AbstractSpaceActivity implemen
             mMenuTimeoutView.setSelectedValue((int) mExpireTimeout);
             mMenuTimeoutView.openMenu(MenuSelectValueView.MenuType.EPHEMERAL_MESSAGE, -1);
             int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-            setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+            setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         }
     }
 

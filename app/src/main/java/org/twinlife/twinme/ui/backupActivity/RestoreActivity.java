@@ -223,8 +223,17 @@ public class RestoreActivity extends AbstractTwinmeActivity {
 
         Intent intent = new Intent();
         intent.setClass(this, BackupService.class);
-        intent.setAction(BackupService.ACTION_STOP);
-        startService(intent);
+        if (mRestoreState == null || mRestoreState == RestoreState.TERMINATED) {
+            // Nothing is running.
+            intent.setAction(BackupService.ACTION_STOP);
+            startService(intent);
+        } else if (!mVerifyBackupMode && mRestoreState.isCancelable() && mRestoreState != RestoreState.CANCEL) {
+            // Don't leave a restore waiting for a confirmation with the database in restore mode.
+            intent.setAction(BackupService.ACTION_CANCEL_RESTORE);
+            startService(intent);
+        }
+        // Otherwise the restore is being committed or canceled, or a verify is running:
+        // the service stops itself when the operation terminates.
 
         unregisterReceiver(mRestoreServiceReceiver);
     }
@@ -556,7 +565,7 @@ public class RestoreActivity extends AbstractTwinmeActivity {
             defaultConfirmView.show();
 
             int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-            setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+            setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         }
     }
 
@@ -659,8 +668,8 @@ public class RestoreActivity extends AbstractTwinmeActivity {
                     return;
                 }
 
-                if (mRestoreState == RestoreState.TERMINATED || mRestoreState == RestoreState.CANCEL) {
-                    if (mVerifyBackupMode) {
+                if (mRestoreState == null || mRestoreState == RestoreState.TERMINATED || mRestoreState == RestoreState.CANCEL) {
+                    if (mVerifyBackupMode || mRestoreState == null) {
                         finish();
                     } else {
                         terminateActivity();
@@ -786,7 +795,6 @@ public class RestoreActivity extends AbstractTwinmeActivity {
 
         if (mRestoreState == RestoreState.STARTING) {
             showBackButton(false);
-            mCancelView.setVisibility(View.VISIBLE);
         } else if (mRestoreState == RestoreState.WAIT_CONFIRM) {
             if (!mVerifyBackupMode) {
                 confirmRestore();
@@ -796,9 +804,11 @@ public class RestoreActivity extends AbstractTwinmeActivity {
                 mIsVerifyBackupTerminated = true;
                 showBackButton(true);
             }
-
-            mCancelView.setVisibility(View.INVISIBLE);
         }
+
+        boolean showCancel = mRestoreState != null && mRestoreState.isCancelable()
+                && mRestoreState != RestoreState.WAIT_CONFIRM && mRestoreState != RestoreState.CANCEL;
+        mCancelView.setVisibility(showCancel ? View.VISIBLE : View.INVISIBLE);
 
         mRestoreAdapter.refreshContent();
     }
@@ -809,7 +819,7 @@ public class RestoreActivity extends AbstractTwinmeActivity {
         }
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
 
         String message;
         Runnable runnable = () -> {
@@ -824,6 +834,8 @@ public class RestoreActivity extends AbstractTwinmeActivity {
 
         if (errorCode == org.twinlife.twinlife.BackupService.ErrorCode.NO_SPACE_LEFT) {
             message = getString(R.string.application_error_no_storage_space);
+        } else if (errorCode == org.twinlife.twinlife.BackupService.ErrorCode.EMPTY_DATABASE) {
+            message = getString(R.string.restore_view_empty_database_error);
         } else if (errorCode == org.twinlife.twinlife.BackupService.ErrorCode.INVALID_KEY) {
             message = getString(R.string.backup_view_error_words);
         } else if (errorCode == org.twinlife.twinlife.BackupService.ErrorCode.DIFFERENT_ACCOUNT) {
@@ -892,6 +904,8 @@ public class RestoreActivity extends AbstractTwinmeActivity {
             Log.d(LOG_TAG, "startRestore");
         }
 
+        // Set STARTING early to make sure the system's Back button/gesture cancels the restore.
+        mRestoreState = RestoreState.STARTING;
         mTerminateReason = null;
 
         Intent intent = new Intent();
@@ -981,7 +995,7 @@ public class RestoreActivity extends AbstractTwinmeActivity {
         backupContentConfirmView.show();
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void showBackupHeaderInfoError() {
@@ -990,7 +1004,7 @@ public class RestoreActivity extends AbstractTwinmeActivity {
         }
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         showAlertMessageView(R.id.restore_activity_layout, getString(org.twinlife.twinme.android.R.string.deleted_account_view_warning), getString(R.string.restore_view_application_error), false, this::rollbackRestore);
     }
 

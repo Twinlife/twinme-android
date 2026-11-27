@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2018-2020 twinlife SA.
+ *  Copyright (c) 2018-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -29,6 +29,8 @@ import org.twinlife.twinme.skin.Design;
 import org.twinlife.twinme.ui.AbstractTwinmeActivity;
 import org.twinlife.twinme.ui.calls.SectionCallViewHolder;
 import org.twinlife.twinme.ui.contacts.AddContactViewHolder;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
+import org.twinlife.twinme.ui.viewHolders.SeparatorViewHolder;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -67,6 +69,7 @@ public abstract class UIOriginatorListAdapter<E extends UIOriginator, C extends 
     private static final int ADD_CONTACT = 0;
     private static final int TITLE = 1;
     private static final int CONTACT = 2;
+    private static final int SEPARATOR = 3;
 
     UIOriginatorListAdapter(@NonNull AbstractTwinmeActivity listActivity, @NonNull AbstractTwinmeService service, int itemHeight,
                             @NonNull List<E> contacts, @LayoutRes int resource, @IdRes int nameId, @IdRes int avatarId,
@@ -91,13 +94,12 @@ public abstract class UIOriginatorListAdapter<E extends UIOriginator, C extends 
             Log.d(LOG_TAG, "UIContactListAdapter.getItemCount");
         }
 
-
         if (mUIContacts == null) {
             return mAddContact ? 1 : 0;
         }
 
         if (mAddContact) {
-            return !mUIContacts.isEmpty() ? mUIContacts.size() + 2 : 1;
+            return !mUIContacts.isEmpty() ? mUIContacts.size() + 3 : 1;
         }
 
         return  !mUIContacts.isEmpty() ? mUIContacts.size() : 0;
@@ -109,12 +111,12 @@ public abstract class UIOriginatorListAdapter<E extends UIOriginator, C extends 
             Log.d(LOG_TAG, "UIContactListAdapter.getItemId: position=" + position);
         }
 
-        if ((mAddContact && position < 2) || mUIContacts == null) {
+        if ((mAddContact && position < 3) || mUIContacts == null) {
             return -1;
         }
 
-        if (mAddContact && mUIContacts.size() > position - 2) {
-            return mUIContacts.get(position - 2).getItemId();
+        if (mAddContact && mUIContacts.size() > position - 3) {
+            return mUIContacts.get(position - 3).getItemId();
         }
 
         if (mUIContacts.size() > position) {
@@ -135,8 +137,10 @@ public abstract class UIOriginatorListAdapter<E extends UIOriginator, C extends 
         }
 
         if (position == 0) {
-            return ADD_CONTACT;
+            return SEPARATOR;
         } else if (position == 1) {
+            return ADD_CONTACT;
+        } else if (position == 2) {
             return TITLE;
         } else {
             return CONTACT;
@@ -156,15 +160,16 @@ public abstract class UIOriginatorListAdapter<E extends UIOriginator, C extends 
             //noinspection rawtypes
             UIContactViewHolder contactViewHolder = (UIContactViewHolder) viewHolder;
             if (mAddContact) {
-                position = position - 2;
+                position = position - 3;
             }
             boolean hideSeparator = position + 1 == mUIContacts.size();
             contactViewHolder.onBind(mListActivity, mUIContacts.get(position), hideSeparator);
         } else if (viewType == TITLE && viewHolder instanceof SectionCallViewHolder) {
             SectionCallViewHolder sectionCallViewHolder = (SectionCallViewHolder) viewHolder;
-            sectionCallViewHolder.onBind(mListActivity.getString(R.string.contacts_view_title), false, false);
+            sectionCallViewHolder.onBind(mListActivity.getString(org.twinlife.twinme.android.R.string.contacts_view_title), false, false, true);
         } else if (viewType == ADD_CONTACT && viewHolder instanceof AddContactViewHolder) {
             AddContactViewHolder addContactViewHolder = (AddContactViewHolder) viewHolder;
+            addContactViewHolder.configureContainer(Design.ADD_CONTAINER_BACKGROUND_COLOR, AbstractViewHolder.DisplayMode.INSET, false, false);
             addContactViewHolder.onBind(mListActivity.getString(R.string.main_view_add_contact), mListActivity.getString(R.string.contacts_view_add_contact_subtitle), R.drawable.add_contact, 0);
         }
     }
@@ -191,6 +196,9 @@ public abstract class UIOriginatorListAdapter<E extends UIOriginator, C extends 
         } else if (viewType == TITLE) {
             View convertView = inflater.inflate(R.layout.calls_fragment_section_call_item, parent, false);
             return new SectionCallViewHolder(convertView, null);
+        } else if (viewType == SEPARATOR) {
+            View convertView = inflater.inflate(org.twinlife.twinme.android.R.layout.separator_item, parent, false);
+            return new SeparatorViewHolder(convertView, false);
         } else {
             View convertView = inflater.inflate(R.layout.contact_fragment_add_contact_item, parent, false);
             return new AddContactViewHolder(convertView);
@@ -229,7 +237,8 @@ public abstract class UIOriginatorListAdapter<E extends UIOriginator, C extends 
      */
     public UIContactViewHolder<E> createUIContactViewHolder(View convertView) {
 
-        return new UIContactViewHolder<>(mService, convertView, mNameId, mAvatarId, mTagId, mTagTitleId, 0, 0, mCertifiedId, mSeparatorId, Design.FONT_REGULAR34);
+        final int containerId = mResource == org.twinlife.twinme.android.R.layout.contacts_fragment_contact_item ? org.twinlife.twinme.android.R.id.contacts_fragment_contact_item_container_view : 0;
+        return new UIContactViewHolder<>(mService, convertView, containerId, mNameId, mAvatarId, mTagId, mTagTitleId, 0, 0, mCertifiedId, mSeparatorId, Design.FONT_REGULAR34);
     }
 
     /**

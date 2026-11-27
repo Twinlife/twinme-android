@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2022 twinlife SA.
+ *  Copyright (c) 2022-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -14,13 +14,13 @@ import android.view.ViewGroup;
 import android.widget.CompoundButton;
 
 import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
 
 import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinme.skin.Design;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 import org.twinlife.twinme.utils.SwitchView;
 
-public class SettingSpaceViewHolder extends RecyclerView.ViewHolder {
+public class SettingSpaceViewHolder extends AbstractViewHolder {
 
     public interface Observer {
 
@@ -47,14 +47,14 @@ public class SettingSpaceViewHolder extends RecyclerView.ViewHolder {
 
     public SettingSpaceViewHolder(@NonNull View view, Observer observer) {
 
-        super(view);
+        super(view, R.id.settings_activity_item_container_view, R.id.settings_activity_item_separator_view);
 
         mObserver = observer;
 
         ViewGroup.LayoutParams layoutParams = view.getLayoutParams();
         layoutParams.height = ITEM_VIEW_HEIGHT;
         view.setLayoutParams(layoutParams);
-        view.setBackgroundColor(Design.WHITE_COLOR);
+        setContainerBackgroundColor(Design.WHITE_COLOR);
 
         mSwitchView = view.findViewById(R.id.settings_activity_item_checkbox);
         mSwitchView.setTypeface(Design.FONT_REGULAR32.typeface);
@@ -97,7 +97,7 @@ public class SettingSpaceViewHolder extends RecyclerView.ViewHolder {
 
     private void updateColor() {
 
-        itemView.setBackgroundColor(Design.WHITE_COLOR);
+        setContainerBackgroundColor(Design.WHITE_COLOR);
         mSwitchView.setTextColor(Design.FONT_COLOR_DEFAULT);
     }
 }

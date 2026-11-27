@@ -89,7 +89,7 @@ public class AnnotationViewHolder extends RecyclerView.ViewHolder {
         float radius = ICON_HEIGHT * 0.5f * Resources.getSystem().getDisplayMetrics().density;
         float[] outerRadii = new float[]{radius, radius, radius, radius, radius, radius, radius, radius};
         ShapeDrawable containerViewBackground = new ShapeDrawable(new RoundRectShape(outerRadii, null, null));
-        containerViewBackground.getPaint().setColor(Design.POPUP_BACKGROUND_COLOR);
+        containerViewBackground.getPaint().setColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         mContainerView.setBackground(containerViewBackground);
 
         mImageView = view.findViewById(R.id.base_item_activity_annotation_item_image_view);
@@ -153,6 +153,7 @@ public class AnnotationViewHolder extends RecyclerView.ViewHolder {
         }
 
         layoutParams = mImageView.getLayoutParams();
+        layoutParams.width = ICON_HEIGHT;
         layoutParams.height = ICON_HEIGHT;
 
         mImageView.setImageDrawable(image);
@@ -172,6 +173,12 @@ public class AnnotationViewHolder extends RecyclerView.ViewHolder {
         containerLayoutParams.width = CONTAINER_WIDTH;
         mContainerView.setLayoutParams(containerLayoutParams);
 
+        if (!isPeerItem) {
+            RelativeLayout.LayoutParams relativeLayoutParams = (RelativeLayout.LayoutParams) mContainerView.getLayoutParams();
+            relativeLayoutParams.addRule(RelativeLayout.ALIGN_PARENT_END);
+            relativeLayoutParams.addRule(RelativeLayout.ALIGN_PARENT_RIGHT);
+        }
+
         int margin = (int) ((CONTAINER_WIDTH - ICON_FORWARDED_HEIGHT) * 0.5);
         ViewGroup.MarginLayoutParams marginLayoutParams = (ViewGroup.MarginLayoutParams) mImageView.getLayoutParams();
         marginLayoutParams.leftMargin = margin;
@@ -180,6 +187,7 @@ public class AnnotationViewHolder extends RecyclerView.ViewHolder {
         marginLayoutParams.setMarginEnd(margin);
 
         layoutParams = mImageView.getLayoutParams();
+        layoutParams.width = ICON_FORWARDED_HEIGHT;
         layoutParams.height = ICON_FORWARDED_HEIGHT;
 
         image.setColorFilter(Design.BLACK_COLOR, PorterDuff.Mode.SRC_IN);

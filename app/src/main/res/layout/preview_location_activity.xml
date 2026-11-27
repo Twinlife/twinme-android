@@ -77,6 +77,15 @@
                 android:layout_centerVertical="true" />
 
             <ImageView
+                android:id="@+id/preview_activity_multiple_contact_icon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:src="@drawable/groups_icon"
+                android:layout_centerVertical="true"
+                android:layout_toStartOf="@+id/preview_activity_name_view"
+                android:visibility="gone" />
+
+            <ImageView
                 android:id="@+id/preview_activity_certified_view"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

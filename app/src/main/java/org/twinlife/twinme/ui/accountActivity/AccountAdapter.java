@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2024 twinlife SA.
+ *  Copyright (c) 2024-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -19,6 +19,8 @@ import androidx.recyclerview.widget.RecyclerView;
 import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinme.skin.Design;
 import org.twinlife.twinme.ui.rooms.InformationViewHolder;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
+import org.twinlife.twinme.ui.viewHolders.SettingIconViewHolder;
 import org.twinlife.twinme.utils.SectionTitleViewHolder;
 import org.twinlife.twinme.utils.Utils;
 
@@ -87,18 +89,13 @@ public class AccountAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         if (viewType == TITLE && viewHolder instanceof SectionTitleViewHolder) {
             SectionTitleViewHolder sectionTitleViewHolder = (SectionTitleViewHolder) viewHolder;
             if (item.getType() == UIAccountItem.AccountItemType.SECTION_BACKUP) {
-                sectionTitleViewHolder.onBind(item.getText(), false, mAccountActivity.getString(R.string.application_new), mAccountActivity::onBetaInfoClick);
+                sectionTitleViewHolder.onBind(item.getText(), true, mAccountActivity.getString(R.string.application_new), mAccountActivity::onBetaInfoClick);
             } else {
-                sectionTitleViewHolder.onBind(item.getText(), false);
+                sectionTitleViewHolder.onBind(item.getText(), true);
             }
         } else if (viewType == SUBSECTION && viewHolder instanceof SettingIconViewHolder) {
             SettingIconViewHolder settingIconViewHolder = (SettingIconViewHolder) viewHolder;
-            settingIconViewHolder.itemView.setOnClickListener(view -> {
-                if (item.getOnClickListener() != null) {
-                    item.getOnClickListener().run();
-                }
-            });
-            settingIconViewHolder.onBind(item.getText(), item.getTextColor(), item.getIcon(), item.getIconColor(), false);
+            configureContainer(settingIconViewHolder, item, position);
         } else if (viewType == INFO && viewHolder instanceof InformationViewHolder) {
             InformationViewHolder informationViewHolder = (InformationViewHolder) viewHolder;
             if (mAccountActivity.getTwinmeApplication().getLastBackupDate() > 0) {
@@ -109,6 +106,33 @@ public class AccountAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                 informationViewHolder.onBind("", false);
             }
         }
+    }
+
+    private void configureContainer(@NonNull SettingIconViewHolder settingIconViewHolder, @NonNull UIAccountItem item, int position) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "configureContainer: position=" + position);
+        }
+
+        settingIconViewHolder.itemView.setOnClickListener(view -> {
+            if (item.getOnClickListener() != null) {
+                item.getOnClickListener().run();
+            }
+        });
+
+        settingIconViewHolder.onBind(item.getText(), item.getTextColor(), item.getIcon(), item.getIconColor(), false);
+
+        final boolean hasPrevious = position > 0 && isContainerItem(position - 1);
+        final boolean hasNext = position + 1 < mItems.size() && isContainerItem(position + 1);
+        settingIconViewHolder.configureContainer(Design.BOTTOM_SHEET_BACKGROUND_COLOR, AbstractViewHolder.DisplayMode.INSET, hasPrevious, hasNext);
+    }
+
+    private boolean isContainerItem(int position) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "isContainerItem: position=" + position);
+        }
+
+        final int viewType = getItemViewType(position);
+        return viewType == SUBSECTION;
     }
 
     @Override
@@ -128,7 +152,7 @@ public class AccountAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             convertView = inflater.inflate(R.layout.settings_room_activity_information_item, parent, false);
             return new InformationViewHolder(convertView);
         } else  {
-            convertView = inflater.inflate(R.layout.setting_icon_item, parent, false);
+            convertView = inflater.inflate(org.twinlife.twinme.android.R.layout.setting_icon_item, parent, false);
             return new SettingIconViewHolder(convertView);
         }
     }
@@ -140,25 +164,20 @@ public class AccountAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         }
 
         int position = viewHolder.getBindingAdapterPosition();
-        int viewType = getItemViewType(position);
-        if (position != -1) {
+        if (position >= 0 && position < mItems.size()) {
+            int viewType = getItemViewType(position);
             UIAccountItem item = mItems.get(position);
             if (viewType == TITLE && viewHolder instanceof SectionTitleViewHolder) {
                 SectionTitleViewHolder sectionTitleViewHolder = (SectionTitleViewHolder) viewHolder;
                 if (item.getType() == UIAccountItem.AccountItemType.SECTION_BACKUP) {
-                    sectionTitleViewHolder.onBind(item.getText(), false, mAccountActivity.getString(R.string.application_new), mAccountActivity::onBetaInfoClick);
+                    sectionTitleViewHolder.onBind(item.getText(), true, mAccountActivity.getString(R.string.application_new), mAccountActivity::onBetaInfoClick);
                 } else {
-                    sectionTitleViewHolder.onBind(item.getText(), false);
+                    sectionTitleViewHolder.onBind(item.getText(), true);
                 }
             }
             if (viewType == SUBSECTION && viewHolder instanceof SettingIconViewHolder) {
                 SettingIconViewHolder settingIconViewHolder = (SettingIconViewHolder) viewHolder;
-                settingIconViewHolder.itemView.setOnClickListener(view -> {
-                    if (item.getOnClickListener() != null) {
-                        item.getOnClickListener().run();
-                    }
-                });
-                settingIconViewHolder.onBind(item.getText(), item.getTextColor(), item.getIcon(), item.getIconColor(), false);
+                configureContainer(settingIconViewHolder, item, position);
             }
         }
     }

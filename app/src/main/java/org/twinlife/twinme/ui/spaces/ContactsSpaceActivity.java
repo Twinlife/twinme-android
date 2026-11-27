@@ -324,7 +324,7 @@ public class ContactsSpaceActivity extends AbstractSpaceActivity implements OnCo
         setToolBar(R.id.contacts_space_activity_tool_bar);
         showToolBar(true);
         showBackButton(true);
-        setTitle(getString(R.string.contacts_view_title));
+        setTitle(getString(org.twinlife.twinme.android.R.string.contacts_view_title));
 
         applyInsets(R.id.contacts_space_activity_layout, R.id.contacts_space_activity_tool_bar, R.id.contacts_space_activity_layout_save_view, Design.TOOLBAR_COLOR, false);
 
@@ -485,7 +485,7 @@ public class ContactsSpaceActivity extends AbstractSpaceActivity implements OnCo
             spaceActionConfirmView.show();
 
             int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-            setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+            setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         });
     }
 

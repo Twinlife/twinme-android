@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2025 twinlife SA.
+ *  Copyright (c) 2025-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -14,13 +14,13 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 
 import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinme.skin.Design;
 import org.twinlife.twinme.utils.faq.UIFAQItem;
 
-public class FAQViewHolder extends RecyclerView.ViewHolder {
+public class FAQViewHolder extends AbstractViewHolder {
 
     private final static int DESIGN_HORIZONTAL_MARGIN = 34;
 
@@ -29,12 +29,12 @@ public class FAQViewHolder extends RecyclerView.ViewHolder {
 
     public FAQViewHolder(@NonNull View view) {
 
-        super(view);
+        super(view, R.id.faq_item_container_view, R.id.faq_item_separator_view);
 
         ViewGroup.LayoutParams layoutParams = view.getLayoutParams();
         layoutParams.height = Design.SECTION_HEIGHT;
         view.setLayoutParams(layoutParams);
-        view.setBackgroundColor(Design.WHITE_COLOR);
+        setContainerBackgroundColor(Design.WHITE_COLOR);
 
         mFAQView = view.findViewById(R.id.faq_item_question_view);
         mFAQView.setTypeface(Design.FONT_REGULAR32.typeface);
@@ -72,6 +72,6 @@ public class FAQViewHolder extends RecyclerView.ViewHolder {
     private void updateColor() {
 
         mFAQView.setTextColor(Design.FONT_COLOR_DEFAULT);
-        itemView.setBackgroundColor(Design.WHITE_COLOR);
+        setContainerBackgroundColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 }

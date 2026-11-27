@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2022-2025 twinlife SA.
+ *  Copyright (c) 2022-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -47,6 +47,7 @@ import java.util.List;
 public class PremiumServicesActivity extends AbstractTwinmeActivity {
     private static final String LOG_TAG = "PremiumServicesActivity";
     private static final boolean DEBUG = false;
+    public static final String INTENT_INFORMATION_ONLY = "org.twinlife.twinme.premium.INFORMATION_ONLY";
 
     private static final float DESIGN_UPDATE_MARGIN = 56f;
     private static final float DESIGN_UPDATE_HEIGHT = 82f;
@@ -63,6 +64,7 @@ public class PremiumServicesActivity extends AbstractTwinmeActivity {
     private boolean mHasConversations;
     private boolean mUpgradeFromSplashscreen;
     private boolean mFromSideMenu;
+    private boolean mInformationOnly;
 
     private DotsAdapter mDotsAdapter;
 
@@ -86,6 +88,12 @@ public class PremiumServicesActivity extends AbstractTwinmeActivity {
         context.startActivity(intent);
     }
 
+    public static void redirectToInAppSubscription(@NonNull Context context) {
+
+        Intent intent = new Intent(context, InAppSubscriptionActivity.class);
+        context.startActivity(intent);
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         if (DEBUG) {
@@ -97,6 +105,7 @@ public class PremiumServicesActivity extends AbstractTwinmeActivity {
         mHasConversations = getIntent().getBooleanExtra(Intents.INTENT_HAS_CONVERSATIONS, false);
         mUpgradeFromSplashscreen = getIntent().getBooleanExtra(Intents.INTENT_UPGRADE_FROM_SPLASHSCREEN, false);
         mFromSideMenu = getIntent().getBooleanExtra(Intents.INTENT_FROM_SIDE_MENU, false);
+        mInformationOnly = getIntent().getBooleanExtra(INTENT_INFORMATION_ONLY, false);
 
         initViews();
     }
@@ -144,7 +153,7 @@ public class PremiumServicesActivity extends AbstractTwinmeActivity {
         setStatusBarColor(Color.BLACK);
 
         Window window = getWindow();
-        window.setNavigationBarColor(Color.BLACK);
+        setNavigationBarColor(Color.BLACK);
         window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
         window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
 
@@ -191,6 +200,9 @@ public class PremiumServicesActivity extends AbstractTwinmeActivity {
         dotsRecyclerView.setLayoutParams(layoutParams);
 
         View bottomView = findViewById(R.id.premium_services_activity_bottom_view);
+        if (mInformationOnly) {
+            bottomView.setVisibility(View.GONE);
+        }
         layoutParams = bottomView.getLayoutParams();
         layoutParams.height = (int) (DESIGN_BOTTOM_HEIGHT * Design.HEIGHT_RATIO);
 

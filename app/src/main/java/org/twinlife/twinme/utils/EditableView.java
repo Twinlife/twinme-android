@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2014-2025 twinlife SA.
+ *  Copyright (c) 2014-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -30,6 +30,7 @@ import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.WorkerThread;
 import androidx.core.content.FileProvider;
 
 import com.theartofdev.edmodo.cropper.CropImage;
@@ -47,6 +48,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 public class EditableView {
     private static final String LOG_TAG = "EditableView";
@@ -57,6 +59,8 @@ public class EditableView {
 
     private static final String DEFAULT_PREFIX_ID = "org.twinlife.device.android.twinme.util.EditableView.";
     private static final String CAPTURE_URI_ID = "CaptureUriId";
+    private static final String CAPTURE_FILE_ID = "CaptureFileId";
+    private static final String SOURCE_URI_ID = "SourceUriId";
     private static final String CROPPED_URI_ID = "CroppedUriId";
     private static final String FROM_MEDIA_PICKER = "FromMediaPicker";
 
@@ -64,7 +68,15 @@ public class EditableView {
     private final String mPrefixId;
     private final int mRequestId;
 
+    // The temporary file given to the camera application, it is the only capture file we delete.
+    @Nullable
+    private File mCaptureFile;
+    // The FileProvider URI of mCaptureFile, granted to the camera applications.
+    @Nullable
     private Uri mCaptureUri;
+    // The image to crop: either mCaptureUri or an image returned by the gallery or the media picker.
+    @Nullable
+    private Uri mSourceUri;
     private Uri mCroppedUri;
 
     private boolean mPreserveFiles;
@@ -179,7 +191,13 @@ public class EditableView {
             Log.d(LOG_TAG, "EditableView.onPickMediaInGallery: uri = " + uri);
         }
 
-        mCaptureUri = uri;
+        if (!isAcceptableSource(uri)) {
+            mMediaPickFromGallery = false;
+            onInvalidSource(uri);
+            return;
+        }
+
+        mSourceUri = uri;
         mActivity.runOnTwinlifeThread(this::cropImage);
     }
 
@@ -196,10 +214,8 @@ public class EditableView {
 
         boolean cameraGranted = false;
         for (Permission grantedPermission : grantedPermissions) {
-            switch (grantedPermission) {
-                case CAMERA:
-                    cameraGranted = true;
-                    break;
+            if (Objects.requireNonNull(grantedPermission) == Permission.CAMERA) {
+                cameraGranted = true;
             }
         }
         if (cameraGranted) {
@@ -235,7 +251,9 @@ public class EditableView {
                 return false;
             }
 
+            mCaptureFile = captureFile;
             mCaptureUri = FileProvider.getUriForFile(mActivity, BuildConfig.APPLICATION_ID + ".fileprovider", captureFile);
+            mSourceUri = null;
             cameraIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
             List<ResolveInfo> resolvedIntentActivities = mActivity.getPackageManager().queryIntentActivities(cameraIntent, PackageManager.MATCH_DEFAULT_ONLY);
             for (ResolveInfo resolvedIntentInfo : resolvedIntentActivities) {
@@ -293,7 +311,9 @@ public class EditableView {
                 return false;
             }
 
+            mCaptureFile = captureFile;
             mCaptureUri = FileProvider.getUriForFile(mActivity, BuildConfig.APPLICATION_ID + ".fileprovider", captureFile);
+            mSourceUri = null;
             cameraIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
             List<ResolveInfo> resolvedIntentActivities = mActivity.getPackageManager().queryIntentActivities(cameraIntent, PackageManager.MATCH_DEFAULT_ONLY);
             for (ResolveInfo resolvedIntentInfo : resolvedIntentActivities) {
@@ -366,6 +386,17 @@ public class EditableView {
             mCaptureUri = Uri.parse(value);
         }
 
+        // Only the file name is saved: the capture file is always in our temporary directory.
+        value = savedInstanceState.getString(mPrefixId + CAPTURE_FILE_ID);
+        if (value != null && value.indexOf(File.separatorChar) < 0) {
+            mCaptureFile = new File(new File(mActivity.getFilesDir(), Twinlife.TMP_DIR), value);
+        }
+
+        value = savedInstanceState.getString(mPrefixId + SOURCE_URI_ID);
+        if (value != null) {
+            mSourceUri = Uri.parse(value);
+        }
+
         value = savedInstanceState.getString(mPrefixId + CROPPED_URI_ID);
         if (value != null) {
             mCroppedUri = Uri.parse(value);
@@ -383,6 +414,16 @@ public class EditableView {
         // When doing so, the CropImage will not be able to access the file!
         if (mCaptureUri != null) {
             outState.putString(mPrefixId + CAPTURE_URI_ID, mCaptureUri.toString());
+            mPreserveFiles = true;
+        }
+
+        if (mCaptureFile != null) {
+            outState.putString(mPrefixId + CAPTURE_FILE_ID, mCaptureFile.getName());
+            mPreserveFiles = true;
+        }
+
+        if (mSourceUri != null) {
+            outState.putString(mPrefixId + SOURCE_URI_ID, mSourceUri.toString());
             mPreserveFiles = true;
         }
 
@@ -407,14 +448,14 @@ public class EditableView {
         }
 
         if (requestCode == mRequestId) {
-            if (data != null && data.getData() != null) {
-                mCaptureUri = data.getData();
-            }
-            mActivity.runOnTwinlifeThread(this::cropImage);
+            final Uri resultUri = data != null ? data.getData() : null;
+
+            // Check the capture file from the twinlife thread to avoid a disk access on the UI thread.
+            mActivity.runOnTwinlifeThread(() -> onSelectResult(resultUri));
             return null;
         }
 
-        if (requestCode == CropImage.CROP_IMAGE_ACTIVITY_REQUEST_CODE && mCaptureUri != null) {
+        if (requestCode == CropImage.CROP_IMAGE_ACTIVITY_REQUEST_CODE && mSourceUri != null) {
 
             CropImage.ActivityResult result = CropImage.getActivityResult(data);
 
@@ -461,13 +502,17 @@ public class EditableView {
             });
         }
 
-        if (mCaptureUri != null && mCaptureUri.getPath() != null && !mPreserveFiles) {
-            mActivity.runOnTwinlifeThread(() -> {
-                File file = new File(mActivity.getFilesDir(), mCaptureUri.getPath());
-                if (file.exists() && !file.delete()) {
-                    Log.w(LOG_TAG, "Cannot remove capture image");
-                }
-            });
+        if (!mPreserveFiles) {
+            // The activity is destroyed without a result: revoke the camera permission and remove our capture file.
+            revokeCapturePermission(mCaptureUri);
+            final File captureFile = mCaptureFile;
+            if (captureFile != null) {
+                mActivity.runOnTwinlifeThread(() -> {
+                    if (captureFile.exists() && !captureFile.delete()) {
+                        Log.w(LOG_TAG, "Cannot remove capture image");
+                    }
+                });
+            }
         }
     }
 
@@ -504,7 +549,7 @@ public class EditableView {
     //
     // Private Methods
     //
-
+    @WorkerThread
     private void cropImage() {
         if (DEBUG) {
             Log.d(LOG_TAG, "cropImpage");
@@ -514,7 +559,12 @@ public class EditableView {
         BitmapFactory.Options bmOptions = new BitmapFactory.Options();
         bmOptions.inJustDecodeBounds = true;
 
-        try (InputStream is = mActivity.getContentResolver().openInputStream(mCaptureUri)) {
+        final Uri sourceUri = mSourceUri;
+        if (sourceUri == null) {
+            return;
+        }
+
+        try (InputStream is = mActivity.getContentResolver().openInputStream(sourceUri)) {
 
             BitmapFactory.decodeStream(is, null, bmOptions);
 
@@ -522,7 +572,7 @@ public class EditableView {
             Log.e(LOG_TAG, "Error " + ex);
         }
 
-        CropImage.ActivityBuilder activityBuilder = CropImage.activity(mCaptureUri);
+        CropImage.ActivityBuilder activityBuilder = CropImage.activity(sourceUri);
 
         if (mEditableAvatar) {
             activityBuilder.setCropShape(CropImageView.CropShape.RECTANGLE);
@@ -549,23 +599,96 @@ public class EditableView {
         }
 
         final Uri captureUri = mCaptureUri;
+        final File captureFile = mCaptureFile;
+        mCaptureUri = null;
+        mCaptureFile = null;
+        mSourceUri = null;
+        mPreserveFiles = false;
+        revokeCapturePermission(captureUri);
+
+        // Only delete our own capture file (never a file derived from a URI given by another application).
+        // Delete the file from the executor's thread to avoid blocking the UI.
+        if (captureFile != null) {
+            mActivity.runOnTwinlifeThread(() -> {
+                if (captureFile.exists() && !captureFile.delete()) {
+                    Log.w(LOG_TAG, "Cannot remove capture file");
+                }
+            });
+        }
+    }
+
+    private void revokeCapturePermission(@Nullable Uri captureUri) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "revokeCapturePermission: captureUri=" + captureUri);
+        }
+
         if (captureUri != null) {
-            mCaptureUri = null;
-            mPreserveFiles = false;
             try {
                 mActivity.revokeUriPermission(captureUri, Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
             } catch (Exception ignore) {
             }
-
-            // Delete the file from the executor's thread to avoid blocking the UI.
-            if (captureUri.getPath() != null) {
-                mActivity.runOnTwinlifeThread(() -> {
-                    File captureFile = new File(mActivity.getFilesDir(), captureUri.getPath());
-                    if (captureFile.exists() && !captureFile.delete()) {
-                        Log.w(LOG_TAG, "Cannot remove capture file");
-                    }
-                });
-            }
         }
+    }
+
+    /**
+     * Choose the image to crop after the camera or the gallery returned.  When the camera wrote the photo
+     * in our capture file, it is used and the URI returned by the application is ignored.  Otherwise, the
+     * URI returned by the gallery is used only when it is acceptable.  Called from the twinlife thread.
+     *
+     * @param resultUri the URI returned by the application.
+     */
+    @WorkerThread
+    private void onSelectResult(@Nullable Uri resultUri) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "onSelectResult: resultUri=" + resultUri);
+        }
+
+        final File captureFile = mCaptureFile;
+        if (captureFile != null && mCaptureUri != null && captureFile.length() > 0) {
+            mSourceUri = mCaptureUri;
+        } else if (resultUri != null && isAcceptableSource(resultUri)) {
+            mSourceUri = resultUri;
+        } else {
+            mActivity.runOnUiThread(() -> {
+                onInvalidSource(resultUri);
+                dispose();
+            });
+            return;
+        }
+        cropImage();
+    }
+
+    /**
+     * Check that an image URI returned by another application can be read: it must be a content URI
+     * that is not served by one of our own providers (they give access to our private files).
+     *
+     * @param uri the URI returned by the application.
+     * @return true if the URI can be used as source image.
+     */
+    private static boolean isAcceptableSource(@NonNull Uri uri) {
+
+        String authority = uri.getAuthority();
+        if (authority == null || !"content".equals(uri.getScheme())) {
+            return false;
+        }
+
+        // The ContentResolver removes the user id prefix ("0@authority") before looking for the provider:
+        // do the same otherwise "0@<applicationId>.fileprovider" is accepted and resolves to our provider.
+        final int userIdEnd = authority.lastIndexOf('@');
+        if (userIdEnd >= 0) {
+            authority = authority.substring(userIdEnd + 1);
+        }
+
+        return !authority.isEmpty()
+                && !authority.equals(BuildConfig.APPLICATION_ID) && !authority.startsWith(BuildConfig.APPLICATION_ID + ".");
+    }
+
+    private void onInvalidSource(@Nullable Uri uri) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "onInvalidSource: uri=" + uri);
+        }
+
+        Log.w(LOG_TAG, "Rejected image source " + uri);
+        mActivity.toast(mActivity.getString(org.twinlife.twinme.android.R.string.application_operation_failure));
     }
 }

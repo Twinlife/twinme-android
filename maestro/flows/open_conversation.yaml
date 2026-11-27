@@ -1,0 +1,13 @@
+# Restart the app and open the conversation with PEER_NAME (as shown in the chat list).
+appId: org.twinlife.device.android.twinme.debug
+---
+- launchApp
+- tapOn:
+    id: ".*:id/navigation_chat"
+- tapOn:
+    id: ".*:id/conversations_fragment_conversation_item_name_view"
+    text: ${PEER_NAME}
+- extendedWaitUntil:
+    visible:
+      id: ".*:id/conversation_activity_edit_text"
+    timeout: 15000

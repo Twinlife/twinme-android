@@ -15,19 +15,24 @@ import static org.twinlife.twinme.utils.Utils.getScaledAvatar;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.Application;
 import android.content.Context;
 import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.Environment;
 import android.os.StrictMode;
+import android.os.SystemClock;
+import android.os.strictmode.Violation;
 import android.provider.DocumentsContract;
 import android.provider.MediaStore;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.RequiresApi;
 
 import com.bumptech.glide.Glide;
 
@@ -58,11 +63,11 @@ import org.twinlife.twinme.models.SpaceSettings;
 import org.twinlife.twinme.notificationCenter.NotificationCenterImpl;
 import org.twinlife.twinme.services.AdminService;
 import org.twinlife.twinme.services.PeerService;
-import org.twinlife.twinme.skin.Design;
 import org.twinlife.twinme.skin.DisplayMode;
 import org.twinlife.twinme.skin.EmojiSize;
 import org.twinlife.twinme.skin.FontSize;
 import org.twinlife.twinme.ui.spaces.SpaceSettingProperty;
+import org.twinlife.twinme.ui.conversationActivity.UIReaction;
 import org.twinlife.twinme.utils.AppStateInfo;
 import org.twinlife.twinme.utils.FileInfo;
 import org.twinlife.twinme.utils.InCallInfo;
@@ -76,9 +81,11 @@ import org.twinlife.twinme.utils.update.LastVersionImpl;
 import java.io.File;
 import java.io.InputStream;
 import java.lang.ref.WeakReference;
-import java.util.Calendar;
+
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.UUID;
+import java.util.List;
 
 public class TwinmeApplicationImpl extends org.twinlife.twinme.TwinmeApplicationImpl implements TwinmeApplication, JobService.Observer {
     private static final String LOG_TAG = "TwinmeApplicationImpl";
@@ -94,6 +101,10 @@ public class TwinmeApplicationImpl extends org.twinlife.twinme.TwinmeApplication
     private static final float AUDIO_PLAYER_SPEED_NORMAL = 1.0f;
     private static final float AUDIO_PLAYER_SPEED_FAST= 1.5f;
     private static final float AUDIO_PLAYER_SPEED_VERY_FAST = 2.0f;
+
+    // Grace period before locking, so that a quick switch out and back (task switcher, system dialog) does not lock.
+    // Matches the previous behavior, inherited from LifecycleCallbacksImpl.ENTER_BACKGROUND_DELAY.
+    private static final long LOCK_BACKGROUND_DELAY = 700; // ms
 
     private Bitmap mAnonymousAvatar;
     private Bitmap mDefaultAvatar;
@@ -112,11 +123,13 @@ public class TwinmeApplicationImpl extends org.twinlife.twinme.TwinmeApplication
     private volatile JobService mJobService;
     private CoachMarkManager mCoachMarkManager;
     private boolean mShowConnectedMessage = true;
-    private Date mAppBackgroundDate;
     private boolean mIsInBackground = true;
     private WeakReference<TwinmeActivityImpl> mCurrentActivity;
 
-    private boolean mShowLockScreen = false;
+    // Lock screen state, only accessed from the main thread.
+    private boolean mLocked = false;
+    private int mStartedActivityCount = 0;
+    private long mBackgroundStartTime = 0; // SystemClock.elapsedRealtime() when the last activity stopped, 0 if never
 
     private static WeakReference<TwinmeApplicationImpl> sInstance;
 
@@ -261,7 +274,7 @@ public class TwinmeApplicationImpl extends org.twinlife.twinme.TwinmeApplication
                 
             case SERVICE_UNAVAILABLE:
             case TWINLIFE_OFFLINE:
-                message = R.string.application_not_connected;
+                message = org.twinlife.twinme.android.R.string.application_not_connected;
                 break;
 
             case WEBRTC_ERROR:
@@ -288,8 +301,12 @@ public class TwinmeApplicationImpl extends org.twinlife.twinme.TwinmeApplication
                 message = R.string.application_account_deleted;
                 break;
 
+            case DATABASE_DOWNGRADE_ERROR:
+                message = R.string.fatal_error_view_error_database_downgrade;
+                break;
+
             default:
-                message = R.string.application_operation_failure;
+                message = org.twinlife.twinme.android.R.string.application_operation_failure;
                 break;
         }
 
@@ -313,19 +330,19 @@ public class TwinmeApplicationImpl extends org.twinlife.twinme.TwinmeApplication
         int message;
         switch (errorCode) {
             case BAD_REQUEST:
-                message = R.string.application_operation_failure;
+                message = org.twinlife.twinme.android.R.string.application_operation_failure;
                 break;
 
             case FEATURE_NOT_IMPLEMENTED:
-                message = R.string.application_operation_failure;
+                message = org.twinlife.twinme.android.R.string.application_operation_failure;
                 break;
 
             case FEATURE_NOT_SUPPORTED_BY_PEER:
-                message = R.string.application_operation_failure;
+                message = org.twinlife.twinme.android.R.string.application_operation_failure;
                 break;
 
             case ITEM_NOT_FOUND:
-                message = R.string.application_operation_failure;
+                message = org.twinlife.twinme.android.R.string.application_operation_failure;
                 break;
 
             case FILE_NOT_FOUND:
@@ -337,15 +354,15 @@ public class TwinmeApplicationImpl extends org.twinlife.twinme.TwinmeApplication
                 break;
 
             case LIBRARY_ERROR:
-                message = R.string.application_operation_failure;
+                message = org.twinlife.twinme.android.R.string.application_operation_failure;
                 break;
 
             case LIBRARY_TOO_OLD:
-                message = R.string.application_operation_failure;
+                message = org.twinlife.twinme.android.R.string.application_operation_failure;
                 break;
 
             case SERVER_ERROR:
-                message = R.string.application_operation_failure;
+                message = org.twinlife.twinme.android.R.string.application_operation_failure;
                 break;
 
             case SERVICE_UNAVAILABLE:
@@ -353,11 +370,12 @@ public class TwinmeApplicationImpl extends org.twinlife.twinme.TwinmeApplication
                 break;
 
             case TWINLIFE_OFFLINE:
-                final ConnectionStatus connectionStatus = getTwinmeContext().getConnectionStatus();
+                TwinmeContext twinmeContext = getTwinmeContext();
+                final ConnectionStatus connectionStatus = twinmeContext != null ? twinmeContext.getConnectionStatus() : ConnectionStatus.NO_SERVICE;
                 if (connectionStatus == ConnectionStatus.NO_INTERNET) {
                     message = R.string.application_no_network_connectivity;
                 } else if (connectionStatus == ConnectionStatus.CONNECTING) {
-                    message = R.string.application_not_connected;
+                    message = org.twinlife.twinme.android.R.string.application_not_connected;
                 } else {
                     message = R.string.application_not_signed_in;
                 }
@@ -380,11 +398,12 @@ public class TwinmeApplicationImpl extends org.twinlife.twinme.TwinmeApplication
                 break;
 
             case NOT_AUTHORIZED_OPERATION:
+            case NO_PERMISSION:
                 message = R.string.application_not_authorized_operation;
                 break;
 
             default:
-                message = R.string.application_operation_failure;
+                message = org.twinlife.twinme.android.R.string.application_operation_failure;
                 break;
         }
 
@@ -659,13 +678,22 @@ public class TwinmeApplicationImpl extends org.twinlife.twinme.TwinmeApplication
             Log.d(LOG_TAG, "displayMode");
         }
 
-        if (mAdminService != null && mAdminService.getCurrentSpace() != null && !mAdminService.getCurrentSpace().getSpaceSettings().getBoolean(SpaceSettingProperty.PROPERTY_DEFAULT_APPEARANCE_SETTINGS, true)) {
-            return  Integer.parseInt(mAdminService.getCurrentSpace().getSpaceSettings().getString(SpaceSettingProperty.PROPERTY_DISPLAY_MODE, Settings.displayMode.getInt() + ""));
-        } else if (getTwinmeContext() != null) {
-            return  Integer.parseInt(getTwinmeContext().getDefaultSpaceSettings().getString(SpaceSettingProperty.PROPERTY_DISPLAY_MODE, Settings.displayMode.getInt() + ""));
+        final int defaultDisplayMode = Settings.displayMode.getInt();
+
+        final Space currentSpace = getCurrentSpace();
+        if (currentSpace != null) {
+            final SpaceSettings spaceSettings = currentSpace.getSpaceSettings();
+            if (!spaceSettings.getBoolean(SpaceSettingProperty.PROPERTY_DEFAULT_APPEARANCE_SETTINGS, true)) {
+                return Integer.parseInt(spaceSettings.getString(SpaceSettingProperty.PROPERTY_DISPLAY_MODE, Settings.displayMode.getInt() + ""));
+            }
         }
 
-        return Settings.displayMode.getInt();
+        final TwinmeContext twinmeContext = getTwinmeContext();
+        if (twinmeContext != null) {
+            return Integer.parseInt(twinmeContext.getDefaultSpaceSettings().getString(SpaceSettingProperty.PROPERTY_DISPLAY_MODE, defaultDisplayMode + ""));
+        }
+
+        return defaultDisplayMode;
     }
 
     @Override
@@ -674,7 +702,7 @@ public class TwinmeApplicationImpl extends org.twinlife.twinme.TwinmeApplication
             Log.d(LOG_TAG, "messageCopyAllowed");
         }
 
-        Space space = mAdminService.getCurrentSpace();
+        Space space = getCurrentSpace();
         if (space != null) {
             return space.messageCopyAllowed();
         }
@@ -688,7 +716,7 @@ public class TwinmeApplicationImpl extends org.twinlife.twinme.TwinmeApplication
             Log.d(LOG_TAG, "fileCopyAllowed");
         }
 
-        Space space = mAdminService.getCurrentSpace();
+        Space space = getCurrentSpace();
         if (space != null) {
             return space.fileCopyAllowed();
         }
@@ -888,6 +916,70 @@ public class TwinmeApplicationImpl extends org.twinlife.twinme.TwinmeApplication
     }
 
     @Override
+    public void setScreenLocked(boolean lock) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "setScreenLocked: lock=" + lock);
+        }
+
+        Settings.privacyActivityScreenLock.setBoolean(lock).save();
+
+        TwinmeContext twinmeContext = getTwinmeContext();
+        if (twinmeContext != null) {
+            twinmeContext.setDynamicShortcuts();
+        }
+    }
+
+    @Override
+    public int screenLockTimeout() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "screenLockTimeout");
+        }
+
+        return Settings.privacyScreenLockTimeout.getInt();
+    }
+
+    @Override
+    public void updateScreenLockTimeout(int time) {
+
+        Settings.privacyScreenLockTimeout.setInt(time).save();
+    }
+
+    @Override
+    public boolean lastScreenHidden() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "lastScreenHidden");
+        }
+
+        return Settings.privacyHideLastScreen.getBoolean();
+    }
+
+    @Override
+    public void setLastScreenHidden(boolean hide) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "setLastScreenHidden: hide=" + hide);
+        }
+
+        Settings.privacyHideLastScreen.setBoolean(hide).save();
+    }
+
+    @Override
+    public boolean showLockScreen() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "showLockScreen");
+        }
+
+        return mLocked;
+    }
+
+    @Override
+    public void unlockScreen() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "unlockScreen");
+        }
+
+        mLocked = false;
+    }
+
     public boolean isVideoInFitMode() {
         if (DEBUG) {
             Log.d(LOG_TAG, "isVideoInFitMode");
@@ -936,6 +1028,79 @@ public class TwinmeApplicationImpl extends org.twinlife.twinme.TwinmeApplication
         }
 
         return false;
+    }
+
+    //
+    // Reaction
+    //
+
+    @Override
+    public List<Integer> getReactionOrder() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "getReactionOrder");
+        }
+
+        final UIReaction.ReactionType[] reactions = UIReaction.ReactionType.values();
+        final List<Integer> order = new ArrayList<>();
+        final String savedOrder = Settings.reactionOrder.getString();
+
+        if (savedOrder != null) {
+            for (String component : savedOrder.split("-")) {
+                try {
+                    final int reaction = Integer.parseInt(component);
+                    if (reaction >= 0 && reaction < reactions.length && !order.contains(reaction)) {
+                        order.add(reaction);
+                    }
+                } catch (NumberFormatException ignored) {
+                    // Ignore invalid entries and append missing reactions below.
+                }
+            }
+        }
+
+        // Append any missing reactions to the end of the order list.
+        for (int reaction = 0; reaction < reactions.length; reaction++) {
+            if (!order.contains(reaction)) {
+                order.add(reaction);
+            }
+        }
+
+        // Save the order if it was not previously saved.
+        if (savedOrder == null) {
+            saveReactionOrder(order);
+        }
+
+        return order;
+    }
+
+    @Override
+    public void updateReactionOrder(int reaction) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "updateReactionOrder: reaction=" + reaction);
+        }
+
+        if (reaction < 0 || reaction >= UIReaction.ReactionType.values().length) {
+            return;
+        }
+
+        final List<Integer> order = getReactionOrder();
+        order.remove(Integer.valueOf(reaction));
+        order.add(0, reaction);
+        saveReactionOrder(order);
+    }
+
+    private void saveReactionOrder(List<Integer> order) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "saveReactionOrder: order=" + order);
+        }
+
+        final StringBuilder builder = new StringBuilder();
+        for (int i = 0; i < order.size(); i++) {
+            if (i > 0) {
+                builder.append("-");
+            }
+            builder.append(order.get(i));
+        }
+        Settings.reactionOrder.setString(builder.toString()).save();
     }
 
     //
@@ -1000,6 +1165,28 @@ public class TwinmeApplicationImpl extends org.twinlife.twinme.TwinmeApplication
     }
 
     //
+    // Authentication Section
+    //
+
+    @Override
+    public boolean showAuthenticationSection() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "showAuthenticationSection");
+        }
+
+        return Settings.showAuthenticationSection.getBoolean();
+    }
+
+    @Override
+    public void setAuthenticationSectionVisibility(boolean value) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "setAuthenticationSectionVisibility: " + value);
+        }
+
+        Settings.showAuthenticationSection.setBoolean(value).save();
+    }
+
+    //
     // Conversation Management
     //
 
@@ -1046,76 +1233,6 @@ public class TwinmeApplicationImpl extends org.twinlife.twinme.TwinmeApplication
         }
 
         mAppInfo = appInfo;
-    }
-
-    @Override
-    public void setScreenLocked(boolean lock) {
-        if (DEBUG) {
-            Log.d(LOG_TAG, "setScreenLocked: lock=" + lock);
-        }
-
-        Settings.privacyActivityScreenLock.setBoolean(lock).save();
-    }
-
-    @Override
-    public int screenLockTimeout() {
-        if (DEBUG) {
-            Log.d(LOG_TAG, "screenLockTimeout");
-        }
-
-        return Settings.privacyScreenLockTimeout.getInt();
-    }
-
-    @Override
-    public void updateScreenLockTimeout(int time) {
-
-        Settings.privacyScreenLockTimeout.setInt(time).save();
-    }
-
-    @Override
-    public boolean lastScreenHidden() {
-        if (DEBUG) {
-            Log.d(LOG_TAG, "lastScreenHidden");
-        }
-
-        return Settings.privacyHideLastScreen.getBoolean();
-    }
-
-    @Override
-    public void setLastScreenHidden(boolean hide) {
-        if (DEBUG) {
-            Log.d(LOG_TAG, "setLastScreenHidden: hide=" + hide);
-        }
-
-        Settings.privacyHideLastScreen.setBoolean(hide).save();
-    }
-
-    @Override
-    public void setAppBackgroundDate(Date date) {
-        if (DEBUG) {
-            Log.d(LOG_TAG, "setAppBackgroundDate: date=" + date);
-        }
-
-        mAppBackgroundDate = date;
-    }
-
-    @Override
-    public boolean showLockScreen() {
-        if (DEBUG) {
-            Log.d(LOG_TAG, "showLockScreen");
-        }
-
-        return mShowLockScreen;
-    }
-
-    @Override
-    public void unlockScreen() {
-        if (DEBUG) {
-            Log.d(LOG_TAG, "unlockScreen");
-        }
-
-        mShowLockScreen = false;
-        mAppBackgroundDate = null;
     }
 
     //
@@ -1197,6 +1314,13 @@ public class TwinmeApplicationImpl extends org.twinlife.twinme.TwinmeApplication
 
         if (org.twinlife.twinlife.BuildConfig.ENABLE_CHECKS) {
             StrictMode.enableDefaults();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                // Replace the enableDefaults() thread policy to filter violations reported by system code.
+                StrictMode.setThreadPolicy(new StrictMode.ThreadPolicy.Builder()
+                        .detectAll()
+                        .penaltyListener(Runnable::run, TwinmeApplicationImpl::onThreadViolation)
+                        .build());
+            }
             StrictMode.setVmPolicy(new StrictMode.VmPolicy.Builder()
                     .detectLeakedClosableObjects()
                     .detectLeakedSqlLiteObjects()
@@ -1207,6 +1331,9 @@ public class TwinmeApplicationImpl extends org.twinlife.twinme.TwinmeApplication
 
         final ConfigurationService configurationService = initialize(this::setup);
         Settings.init(configurationService);
+
+        // Registered after Settings.init(): the lock screen state is computed from the settings.
+        registerActivityLifecycleCallbacks(new LockScreenLifecycleCallbacks());
 
         mCoachMarkManager = new CoachMarkManager();
     }
@@ -1257,11 +1384,9 @@ public class TwinmeApplicationImpl extends org.twinlife.twinme.TwinmeApplication
 
         final JobService jobService = mJobService;
         mIsInBackground = true;
-        mAppBackgroundDate = new Date();
         boolean isIdle = jobService == null || jobService.isIdle();
-        Date mAppBackgroundDate = new Date();
         if (!isIdle && !CallService.isRunning()) {
-            PeerService.startService(this, 0, System.currentTimeMillis());
+            PeerService.startService(this, -1, System.currentTimeMillis());
         }
     }
 
@@ -1272,22 +1397,6 @@ public class TwinmeApplicationImpl extends org.twinlife.twinme.TwinmeApplication
         }
 
         mIsInBackground = false;
-
-        if (!screenLocked()) {
-            mShowLockScreen = false;
-            return;
-        }
-
-        if (mAppBackgroundDate != null) {
-            Calendar calendar = Calendar.getInstance();
-            calendar.setTime(mAppBackgroundDate);
-            calendar.add(Calendar.SECOND, screenLockTimeout());
-
-            Date lockDate = calendar.getTime();
-            mShowLockScreen = lockDate.before(new Date());
-        } else {
-            mShowLockScreen = true;
-        }
     }
 
     @Override
@@ -1599,20 +1708,23 @@ public class TwinmeApplicationImpl extends org.twinlife.twinme.TwinmeApplication
     //
     @Override
     public boolean isCurrentSpace(UUID spaceId) {
-
-        return mAdminService.getCurrentSpace() != null && mAdminService.getCurrentSpace().getId().equals(spaceId);
+        Space currentSpace = getCurrentSpace();
+        return currentSpace != null && currentSpace.getId().equals(spaceId);
     }
 
     @Override
     public boolean hasCurrentSpace() {
 
-        return mAdminService.getCurrentSpace() != null;
+        return getCurrentSpace() != null;
     }
 
     @Override
     public Space getCurrentSpace() {
-
-        return mAdminService.getCurrentSpace();
+        AdminService adminService = mAdminService;
+        if (adminService == null) {
+            return null;
+        }
+        return adminService.getCurrentSpace();
     }
 
     //
@@ -1915,6 +2027,102 @@ public class TwinmeApplicationImpl extends org.twinlife.twinme.TwinmeApplication
 
         synchronized (this) {
             mCurrentActivity = new WeakReference<>(activity);
+        }
+    }
+
+    /**
+     * StrictMode thread policy listener: ignore violations raised by system code executed on our
+     * behalf through a Binder call (for example, Samsung Knox reading its database in
+     * PackageManagerService while we call startActivity()).  We cannot fix them.
+     *
+     * @param violation the violation.
+     */
+    @RequiresApi(api = Build.VERSION_CODES.P)
+    private static void onThreadViolation(@NonNull Violation violation) {
+
+        for (StackTraceElement element : violation.getStackTrace()) {
+            final String className = element.getClassName();
+            if (className.startsWith("com.android.server.") || className.startsWith("com.samsung.")) {
+                return;
+            }
+        }
+
+        // Same tag and message as StrictMode penaltyLog().
+        Log.d("StrictMode", "StrictMode policy violation", violation);
+    }
+
+    /**
+     * Called from the main thread when the first activity is started, before its onResume(),
+     * so that AbstractTwinmeActivity.onResume() reads an up-to-date showLockScreen().
+     * The lock screen settings are in the SharedPreferences: the twinlife library does not need to be ready.
+     */
+    private void updateLockOnFirstActivityStart() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "updateLockOnFirstActivityStart");
+        }
+
+        if (!screenLocked()) {
+            mLocked = false;
+            return;
+        }
+
+        // Still locked: the lock screen was left without unlocking.
+        if (mLocked) {
+            return;
+        }
+
+        // New process: lock.
+        if (mBackgroundStartTime == 0) {
+            mLocked = true;
+            return;
+        }
+
+        final long backgroundDuration = SystemClock.elapsedRealtime() - mBackgroundStartTime;
+        mLocked = backgroundDuration >= LOCK_BACKGROUND_DELAY + screenLockTimeout() * 1000L;
+    }
+
+    /**
+     * Track the started activities on the main thread to compute the lock screen state synchronously
+     * (the LifecycleCallbacksImpl reports the foreground and background changes on the twinlife executor).
+     */
+    private final class LockScreenLifecycleCallbacks implements Application.ActivityLifecycleCallbacks {
+
+        @Override
+        public void onActivityCreated(@NonNull Activity activity, @Nullable Bundle bundle) {
+        }
+
+        @Override
+        public void onActivityStarted(@NonNull Activity activity) {
+
+            mStartedActivityCount++;
+            if (mStartedActivityCount == 1) {
+                updateLockOnFirstActivityStart();
+            }
+        }
+
+        @Override
+        public void onActivityResumed(@NonNull Activity activity) {
+        }
+
+        @Override
+        public void onActivityPaused(@NonNull Activity activity) {
+        }
+
+        @Override
+        public void onActivityStopped(@NonNull Activity activity) {
+
+            mStartedActivityCount--;
+            if (mStartedActivityCount == 0) {
+                mBackgroundStartTime = SystemClock.elapsedRealtime();
+            }
+        }
+
+        @Override
+        public void onActivitySaveInstanceState(@NonNull Activity activity, @NonNull Bundle bundle) {
+        }
+
+        @Override
+        public void onActivityDestroyed(@NonNull Activity activity) {
         }
     }
 }

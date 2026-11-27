@@ -28,7 +28,6 @@ import android.util.Log;
 import android.util.Pair;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.Window;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -452,7 +451,7 @@ public class AccountMigrationScannerActivity extends AbstractScannerActivity imp
         float[] outerRadii = new float[]{radius, radius, radius, radius, radius, radius, radius, radius};
 
         ShapeDrawable containerViewBackground = new ShapeDrawable(new RoundRectShape(outerRadii, null, null));
-        containerViewBackground.getPaint().setColor(Design.POPUP_BACKGROUND_COLOR);
+        containerViewBackground.getPaint().setColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         mQrcodeContainerView.setBackground(containerViewBackground);
 
         mQRCodeView = findViewById(R.id.account_migration_scanner_activity_qrcode_view);
@@ -537,7 +536,7 @@ public class AccountMigrationScannerActivity extends AbstractScannerActivity imp
         MaterialCardView cardView = findViewById(R.id.account_migration_scanner_activity_container_recycler_view);
         cardView.setRadius(40);
         cardView.setElevation(1);
-        cardView.setCardBackgroundColor(Design.POPUP_BACKGROUND_COLOR);
+        cardView.setCardBackgroundColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
 
         containerLayoutParams = cardView.getLayoutParams();
         containerLayoutParams.width = (int) (DESIGN_CONTAINER_WIDTH * Design.WIDTH_RATIO);
@@ -789,8 +788,7 @@ public class AccountMigrationScannerActivity extends AbstractScannerActivity imp
             viewGroup.addView(defaultConfirmView);
             defaultConfirmView.show();
 
-            Window window = getWindow();
-            window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+            setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         }
     }
 
@@ -884,7 +882,7 @@ public class AccountMigrationScannerActivity extends AbstractScannerActivity imp
         onboardingConfirmView.show();
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void showFirstOnboarding() {
@@ -945,7 +943,7 @@ public class AccountMigrationScannerActivity extends AbstractScannerActivity imp
         onboardingConfirmView.show();
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void startRestoreIntent() {

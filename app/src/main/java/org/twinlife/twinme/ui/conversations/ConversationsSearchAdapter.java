@@ -101,7 +101,7 @@ public class ConversationsSearchAdapter extends ListAdapter<SearchResultItem, Re
             }
         } else { // ALL
             if (!searchContacts.isEmpty()) {
-                items.add(new SearchResultItem.Header(ConversationsFragment.SearchFilter.CONTACTS, mConversationsFragment.getString(R.string.contacts_view_title)));
+                items.add(new SearchResultItem.Header(ConversationsFragment.SearchFilter.CONTACTS, mConversationsFragment.getString(org.twinlife.twinme.android.R.string.contacts_view_title)));
                 int nbContacts = mConversationsFragment.isShowAllContacts() ? searchContacts.size() : Math.min(searchContacts.size(), ConversationsFragment.MIN_RESULTS_VISIBLE);
                 for (int i = 0; i < nbContacts; i++) {
                     items.add(new SearchResultItem.Conversation(SearchResultItem.Type.CONTACT, searchContacts.get(i), searchContent));
@@ -214,13 +214,18 @@ public class ConversationsSearchAdapter extends ListAdapter<SearchResultItem, Re
             convertView = inflater.inflate(R.layout.search_section_footer_item, parent, false);
             return new SearchSectionFooterViewHolder(convertView);
         } else if (viewType == SearchResultItem.Type.CONTACT.index || viewType == SearchResultItem.Type.GROUP.index) {
-            convertView = inflater.inflate(R.layout.contacts_fragment_contact_item, parent, false);
+            convertView = inflater.inflate(org.twinlife.twinme.android.R.layout.contacts_fragment_contact_item, parent, false);
 
             ViewGroup.LayoutParams layoutParams = convertView.getLayoutParams();
             layoutParams.height = Design.ITEM_VIEW_HEIGHT;
             convertView.setLayoutParams(layoutParams);
 
-            return new UIContactViewHolder<UIContact>(mChatService, convertView, R.id.contacts_fragment_contact_item_name_view, R.id.contacts_fragment_contact_item_avatar_view, R.id.contacts_fragment_contact_item_tag_view, R.id.contacts_fragment_contact_item_tag_title_view, 0, 0, R.id.contacts_fragment_contact_item_certified_image_view, R.id.contacts_fragment_contact_item_separator_view, Design.FONT_REGULAR34);
+            return new UIContactViewHolder<UIContact>(mChatService, convertView,
+                    org.twinlife.twinme.android.R.id.contacts_fragment_contact_item_container_view, org.twinlife.twinme.android.R.id.contacts_fragment_contact_item_name_view,
+                    org.twinlife.twinme.android.R.id.contacts_fragment_contact_item_avatar_view, org.twinlife.twinme.android.R.id.contacts_fragment_contact_item_tag_view,
+                    org.twinlife.twinme.android.R.id.contacts_fragment_contact_item_tag_title_view, 0, 0,
+                    org.twinlife.twinme.android.R.id.contacts_fragment_contact_item_certified_image_view,
+                    org.twinlife.twinme.android.R.id.contacts_fragment_contact_item_separator_view, Design.FONT_REGULAR34);
         } else {
             convertView = inflater.inflate(R.layout.search_content_message_item, parent, false);
             return new SearchContentMessageViewHolder(mChatService, convertView);

@@ -24,11 +24,6 @@
     <string name="application_color">Колір</string>
     <string name="application_configuration">Конфігурація</string>
     <string name="application_confirm_deletion">Підтвердьте видалення</string>
-    <string name="application_connected">Безпечне з’єднання увімкнено.</string>
-    <string name="application_connection_status_no_network">Немає доступу до Інтернету.</string>
-    <string name="application_connection_status_no_network_message">Перевірте підключення до мережі.</string>
-    <string name="application_connection_status_no_services">Немає доступу до послуги.</string>
-    <string name="application_connection_status_no_services_message">Спробуйте скористатися VPN.</string>
     <string name="application_contact_not_found">Цей контакт видалив цей зв\'язок з вами та більше недоступний.</string>
     <string name="application_continue_without_premium_services">Продовжуйте без преміум-сервісів</string>
     <string name="application_create_group_no_profile">Ви повинні заповнити профіль, який представлятиме вас у цій групі. Продовжити?</string>
@@ -63,26 +58,15 @@
     <string name="application_name_hint">Ім’я</string>
     <string name="application_network_connecting">Підключення до служби Skred</string>
     <string name="application_network_connectivity">Підключення до мережі існує</string>
-    <string name="application_network_status_airplane_message">Активовано режим «В літаку».</string>
-    <string name="application_network_status_airplane_resolution">Вимкніть режим «В літаку» та підключіться до Wi-Fi або мобільної мережі.</string>
     <string name="application_network_status_connected_no_internet">Доступ мережі до сервісу Skred відсутній.</string>
-    <string name="application_network_status_connected_resolution">Спробуйте підключитися до іншої мережі.</string>
-    <string name="application_network_status_connection_timeout">Не вдається встановити підключення до Інтернету.</string>
-    <string name="application_network_status_no_internet">Підключення до Інтернету відсутнє.</string>
-    <string name="application_network_status_wifi_disabled">Wi-Fi відключений.</string>
-    <string name="application_network_status_wifi_disabled_no_mobile">Wi-Fi відключений, і мобільний Інтернет відсутній.</string>
-    <string name="application_network_status_wifi_disabled_no_mobile_resolution">Увімкніть Wi-Fi.</string>
-    <string name="application_network_status_wifi_disabled_resolution">Увімкніть Wi-Fi або активуйте мобільний Інтернет.</string>
     <string name="application_new_feature">Новинка!</string>
     <string name="application_no">Ні</string>
     <string name="application_no_network_connectivity">Підключення до мережі відсутнє</string>
     <string name="application_no_service">Обслуговування відсутнє</string>
     <string name="application_not_authorized_operation">Недозволена операція</string>
     <string name="application_not_authorized_operation_by_your_contact">Операція не дозволена вашим контактом.</string>
-    <string name="application_not_connected">Виконується безпечне з’єднання…</string>
     <string name="application_not_signed_in">Підключення до сервісу Skred відсутнє</string>
     <string name="application_now">Зараз</string>
-    <string name="application_operation_failure">Збій операції</string>
     <string name="application_operation_irreversible">Ця операція необоротна</string>
     <string name="application_permission_camera">Дозвіл на доступ до камери потрібен для зйомки нового фото чи відео.</string>
     <string name="application_permission_scan_code">Щоб відсканувати QR-код, потрібен дозвіл на доступ до камери.</string>
@@ -254,7 +238,7 @@
     <string name="add_contact_view_share_message_part_2">Skred - це служба обміну повідомленнями з наскрізним шифруванням між користувачами та голосових/відеодзвінків високої чіткості (HD). Реєстрація не потрібна.</string>
     <string name="add_contact_view_share_message_part_3">Відкрийте цю URL-адресу за допомогою Skred на своєму мобільному пристрої, щоб додати \"%1$s\" як контакт:</string>
     <string name="add_contact_view_share_message_part_4">Крім того, ви можете імпортувати або відсканувати QR-код запрошення на доданому зображенні за допомогою Skred.</string>
-    <string name="add_contact_view_share_title">%1$s запрошує вас до twinme</string>
+    <string name="add_contact_view_share_title">%1$s запрошує вас до Skred</string>
     <string name="add_contact_view_social_subtitle">повідомлення, пошта, соціальна мережа</string>
     <string name="add_contact_view_social_title">Надішліть код через додаток</string>
     <string name="add_contact_view_title">Запрошення</string>
@@ -313,6 +297,7 @@
     <string name="backup_view_content_info">Резервні копії не включають розмови, сповіщення та історію.</string>
     <string name="backup_view_copy_clipboard">Копіювати в буфер обміну</string>
     <string name="backup_view_error_words">Введені слова не дозволяють розшифрувати резервну копію.</string>
+    <string name="backup_view_empty_database_error">Немає даних для створення резервної копії.</string>
     <string name="backup_view_generate_key">Згенерувати новий ключ шифрування</string>
     <string name="backup_view_generate_word">Генерувати</string>
     <string name="backup_view_last_backup">Останнє збереження: %1$s</string>
@@ -344,7 +329,9 @@
     <string name="calls_view_all_call_segmented_control">Всі</string>
     <string name="calls_view_call_again_message">Ви хочете зателефонувати абоненту %1$s?</string>
     <string name="calls_view_call_again_title">Передзвонити</string>
-    <string name="calls_view_create_link">Створіть «click-to-call»</string>
+    <string name="calls_view_create_call_link_title">Створюйте посилання для дзвінків</string>
+    <string name="calls_view_create_call_link_subtitle">Приймайте зовнішні дзвінки або перенаправляйте виклик у браузер.</string>
+    <string name="calls_view_create_link">Створіть посилання «click-to-call».</string>
     <string name="calls_view_incoming_call">Вхідний виклик</string>
     <string name="calls_view_missed_call">Пропущений виклик</string>
     <string name="calls_view_missed_call_segmented_control">Пропущений</string>
@@ -481,7 +468,6 @@
     <string name="contacts_view_add_contact_subtitle">Запросіть когось відсканувати ваш код запрошення , або відскануйте їхній...</string>
     <string name="contacts_view_invite_contact_title">Запросити контакт</string>
     <string name="contacts_view_scan_contact_title">Відскануйте або введіть код запрошення</string>
-    <string name="contacts_view_title">Контакти</string>
 
     <!-- ContactSpaceActivity -->
     <string name="contact_space_view_move_message">Ви впевнені, що хочете перемістити цей контакт?</string>
@@ -522,7 +508,6 @@
     <string name="conversation_view_menu_item_view_copy_title">Копіювати</string>
     <string name="conversation_view_menu_item_view_delete_title">Видалити</string>
     <string name="conversation_view_menu_item_view_forward_title">Вперед</string>
-    <string name="conversation_view_menu_item_view_info_title">Інформація</string>
     <string name="conversation_view_menu_item_view_operation_not_allowed">Операція не дозволена відправником</string>
     <string name="conversation_view_menu_item_view_reply_title">Відповісти</string>
     <string name="conversation_view_menu_item_view_save_message">Збережено!</string>
@@ -531,6 +516,7 @@
     <string name="conversation_view_message">Введіть повідомлення</string>
     <string name="conversation_view_photo_camera">Фотокамера</string>
     <string name="conversation_view_record_confirm_send_record">Натисніть ще раз, щоб надіслати</string>
+    <string name="conversation_view_record_micro_already_in_use">Запис неможливий: мікрофон вже використовується іншим сервісом або програмою.</string>
     <string name="conversation_view_record_start_record">Натисніть і утримуйте, щоб записати</string>
     <string name="conversation_view_record_title">Запис</string>
     <string name="conversation_view_reduce_menu_lower">Стандартний</string>
@@ -577,6 +563,8 @@
     <string name="conversations_view_no_conversation_message">Кінцеві зашифровані повідомлення передаються в одноранговому режимі, безпосередньо з пристрою на пристрій, без проміжного сервера поширення = ніяких слідів в хмарі.</string>
     <string name="conversations_view_no_result_found">Не знайдено результатів для запиту «%1$s».</string>
     <string name="conversations_view_start">Почніть розмову</string>
+    <string name="conversations_view_start_subtitle">Розпочніть спілкування з кимось зі своїх контактів або створіть групу.</string>
+    <string name="conversations_view_start_title">Розпочніть спілкування</string>
     <string name="conversations_view_title">Розмови</string>
     <string name="conversations_view_you">Ви</string>
 
@@ -746,6 +734,7 @@
 
     <!-- FatalErrorActivity -->
     <string name="fatal_error_view_error_code_message">Критична помилка, код %1$d.\nБудь ласка, перезапустіть програму та повідомте про проблему за допомогою повідомлення зворотного зв’язку, якщо це можливо. Вибачте за незручності.</string>
+    <string name="fatal_error_view_error_database_downgrade">Щоб отримати доступ до даних, необхідно оновити програму, оскільки поточна версія цього не підтримує.</string>
     <string name="fatal_error_view_error_message">Фатальна помилка: %1$s&lt;br /&gt;Ви повинні закрити програму.</string>
 
     <!-- FeedbackActivity -->
@@ -912,7 +901,7 @@
     <string name="notification_center_cancel">Відхилити</string>
     <string name="notification_center_cleanup_conversation">Деякі старі повідомлення було видалено.</string>
     <string name="notification_center_conference_join_call">Один учасник приєднався до дзвінка.</string>
-    <string name="notification_center_connection_request">Anslutningsbegäran</string>
+    <string name="notification_center_connection_request">Запит на підключення</string>
     <string name="notification_center_deleted_contact">Контакт видалено</string>
     <string name="notification_center_file_message">Вам відправлений файл</string>
     <string name="notification_center_file_message_received">Новий файл</string>
@@ -986,6 +975,7 @@
     <string name="notifications_view_title">Сповіщення</string>
 
     <!-- PersonalizationActivity -->
+    <string name="personalization_view_customization">Персоналізація</string>
     <string name="personalization_view_font">Шрифти</string>
     <string name="personalization_view_font_extra_large">Дуже великий</string>
     <string name="personalization_view_font_large">Великий</string>
@@ -1124,6 +1114,7 @@
     <string name="restore_view_content_contact_deleted_message">Дані, видалені після резервного копіювання, не можна відновити.</string>
     <string name="restore_view_content_profile_reset">Код запрошення змінено.</string>
     <string name="restore_view_content_profile_reset_message">Код запрошення, пов\'язаний із резервним профілем, недійсний. Новий код запрошення буде згенеровано під час процесу відновлення.</string>
+    <string name="restore_view_empty_database_error">Резервна копія порожня, тому її неможливо відновити.</string>
     <string name="restore_view_enter_words">Введіть серію з 12 слів, що дозволяють розшифрувати резервну копію.</string>
     <string name="restore_view_error_message">Помилка відновлення резервної копії.</string>
     <string name="restore_view_error_message_verify_backup">Помилка перевірки резервної копії.</string>
@@ -1228,6 +1219,7 @@
     <string name="settings_view_sound_effects_title">Звукові ефекти</string>
     <string name="settings_view_sound_enabled_title">ЗВУКОВІ ПОВІДОМЛЕННЯ</string>
     <string name="settings_view_sound_vibrations_title">Звуки та вібрація</string>
+    <string name="settings_view_sounds_and_effects_title">Звуки та ефекти</string>
     <string name="settings_view_system_notifications_title">Системні повідомлення</string>
     <string name="settings_view_system_settings_title">Системні налаштування</string>
     <string name="settings_view_turn_off_notification_sounds">Вимкнути звуки сповіщень</string>
@@ -1309,9 +1301,7 @@
     <string name="show_contact_view_identity_title">Знає мене як</string>
     <string name="show_contact_view_last_calls">Останні дзвінки</string>
     <string name="show_contact_view_cleanup">Очищення</string>
-    <string name="show_contact_view_pending">В процесі</string>
     <string name="show_contact_view_pending_message">Ці відносини знаходяться в процесі встановлення. Будь ласка, зачекайте.</string>
-    <string name="show_contact_view_revoked">Видалено</string>
     <string name="show_contact_view_settings_coach_mark">Визначте, що ваш контакт може робити у цьому стосунку з вами.</string>
     <string name="show_contact_view_share_contact">Поділитися цим контактом</string>
     <string name="show_contact_view_space">Space:</string>

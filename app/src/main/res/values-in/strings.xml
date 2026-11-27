@@ -23,11 +23,6 @@
     <string name="application_color">Warna</string>
     <string name="application_configuration">Konfigurasi</string>
     <string name="application_confirm_deletion">Konfirmasikan penghapusan</string>
-    <string name="application_connected">Koneksi aman diaktifkan.</string>
-    <string name="application_connection_status_no_network">Tidak ada akses internet.</string>
-    <string name="application_connection_status_no_network_message">Periksa koneksi jaringan Anda.</string>
-    <string name="application_connection_status_no_services">Tidak ada akses ke layanan.</string>
-    <string name="application_connection_status_no_services_message">Coba gunakan VPN.</string>
     <string name="application_contact_not_found">Kontak ini telah menghapus hubungan ini dengan Anda dan tidak dapat dihubungi lagi.</string>
     <string name="application_continue_without_premium_services">Lanjutkan tanpa layanan premium</string>
     <string name="application_create_group_no_profile">Anda harus melengkapi profil yang mewakili Anda di grup ini. Melanjutkan?</string>
@@ -62,26 +57,15 @@
     <string name="application_name_hint">Nama</string>
     <string name="application_network_connecting">Menyambungkan ke layanan Skred</string>
     <string name="application_network_connectivity">Ada sambungan jaringan</string>
-    <string name="application_network_status_airplane_message">Mode pesawat diaktifkan.</string>
-    <string name="application_network_status_airplane_resolution">Harap nonaktifkan mode Pesawat dan sambungkan ke Wi-Fi atau jaringan seluler.</string>
     <string name="application_network_status_connected_no_internet">Tidak ada akses jaringan ke layanan Skred.</string>
-    <string name="application_network_status_connected_resolution">Coba sambungkan ke jaringan lain.</string>
-    <string name="application_network_status_connection_timeout">Tidak dapat membuat sambungan internet.</string>
-    <string name="application_network_status_no_internet">Tidak ada sambungan Internet.</string>
-    <string name="application_network_status_wifi_disabled">Wi-Fi dinonaktifkan.</string>
-    <string name="application_network_status_wifi_disabled_no_mobile">Wi-Fi dinonaktifkan dan tidak ada sambungan Internet seluler.</string>
-    <string name="application_network_status_wifi_disabled_no_mobile_resolution">Harap aktifkan Wi-Fi.</string>
-    <string name="application_network_status_wifi_disabled_resolution">Harap aktifkan Wi-Fi atau aktifkan sambungan Internet seluler.</string>
     <string name="application_new_feature">New!</string>
     <string name="application_no">Tidak</string>
     <string name="application_no_network_connectivity">Tidak ada sambungan jaringan</string>
     <string name="application_no_service">Tidak ada layanan</string>
     <string name="application_not_authorized_operation">Tindakan tidak diizinkan</string>
     <string name="application_not_authorized_operation_by_your_contact">Operasi tidak diizinkan oleh kontak Anda.</string>
-    <string name="application_not_connected">Sambungan aman sedang berlangsung…</string>
     <string name="application_not_signed_in">Tidak tersambung ke layanan Skred</string>
     <string name="application_now">Sekarang</string>
-    <string name="application_operation_failure">Tindakan gagal</string>
     <string name="application_operation_irreversible">Operasi ini tidak dapat dibatalkan</string>
     <string name="application_permission_camera">Izin untuk mengakses kamera diperlukan untuk mengambil foto atau video baru.</string>
     <string name="application_permission_scan_code">Izin untuk mengakses kamera diperlukan untuk memindai kode QR.</string>
@@ -312,6 +296,7 @@
     <string name="backup_view_content_info">Cadangan tidak mencakup percakapan, notifikasi, dan riwayat.</string>
     <string name="backup_view_copy_clipboard">Salin ke papan klip</string>
     <string name="backup_view_error_words">Kata-kata yang dimasukkan tidak memungkinkan cadangan didekripsi.</string>
+    <string name="backup_view_empty_database_error">Tidak ada data untuk dicadangkan.</string>
     <string name="backup_view_generate_key">Buat kunci enkripsi baru</string>
     <string name="backup_view_generate_word">Menghasilkan</string>
     <string name="backup_view_last_backup">Cadangan terakhir di %1$s</string>
@@ -343,7 +328,9 @@
     <string name="calls_view_all_call_segmented_control">Semua</string>
     <string name="calls_view_call_again_message">Apakah Anda ingin menelepon balik %1$s?</string>
     <string name="calls_view_call_again_title">Telepon balik</string>
-    <string name="calls_view_create_link">Buat \"click-to-call\"</string>
+    <string name="calls_view_create_call_link_title">Buat tautan panggilan</string>
+    <string name="calls_view_create_call_link_subtitle">Terima panggilan eksternal atau alihkan panggilan ke peramban.</string>
+    <string name="calls_view_create_link">Buat tautan \"click-to-call\".</string>
     <string name="calls_view_incoming_call">Panggilan masuk</string>
     <string name="calls_view_missed_call">Panggilan tidak terjawab</string>
     <string name="calls_view_missed_call_segmented_control">Tidak terjawab</string>
@@ -480,7 +467,6 @@
     <string name="contacts_view_add_contact_subtitle">Undang seseorang untuk memindai kode undangan Anda, atau, pindai kode mereka...</string>
     <string name="contacts_view_invite_contact_title">Undang kontak</string>
     <string name="contacts_view_scan_contact_title">Pindai atau masukkan kode undangan</string>
-    <string name="contacts_view_title">Kontak</string>
 
     <!-- ContactSpaceActivity -->
     <string name="contact_space_view_move_message">Anda yakin ingin memindahkan kontak ini?</string>
@@ -522,7 +508,6 @@
     <string name="conversation_view_menu_item_view_copy_title">Salin</string>
     <string name="conversation_view_menu_item_view_delete_title">Hapus</string>
     <string name="conversation_view_menu_item_view_forward_title">Teruskan</string>
-    <string name="conversation_view_menu_item_view_info_title">Info</string>
     <string name="conversation_view_menu_item_view_operation_not_allowed">Tindakan tidak diizinkan oleh pengirim</string>
     <string name="conversation_view_menu_item_view_reply_title">Balasan</string>
     <string name="conversation_view_menu_item_view_save_message">Disimpan!</string>
@@ -531,6 +516,7 @@
     <string name="conversation_view_message">Ketik pesan</string>
     <string name="conversation_view_photo_camera">Kamera foto</string>
     <string name="conversation_view_record_confirm_send_record">Tekan sekali lagi untuk mengirim</string>
+    <string name="conversation_view_record_micro_already_in_use">Perekaman tidak dapat dilakukan; mikrofon sedang digunakan oleh layanan atau aplikasi lain.</string>
     <string name="conversation_view_record_start_record">Tekan dan tahan untuk merekam</string>
     <string name="conversation_view_record_title">Rekam</string>
     <string name="conversation_view_reduce_menu_lower">Standar</string>
@@ -577,6 +563,8 @@
     <string name="conversations_view_no_conversation_message">Pesan terenkripsi end-to-end dipertukarkan secara peer-to-peer, langsung dari perangkat ke perangkat, tanpa server distribusi perantara = tidak ada jejak di awan.</string>
     <string name="conversations_view_no_result_found">Tidak ada hasil ditemukan untuk \'%1$s\'.</string>
     <string name="conversations_view_start">Mulai percakapan</string>
+    <string name="conversations_view_start_subtitle">Mulai percakapan dengan salah satu kontak Anda atau buat grup.</string>
+    <string name="conversations_view_start_title">Mulai percakapan</string>
     <string name="conversations_view_title">Percakapan</string>
     <string name="conversations_view_you">Kamu</string>
 
@@ -739,7 +727,7 @@
     <string name="export_view_one_conversation_zip_file">Konten percakapan akan diekspor dalam file ZIP.</string>
     <string name="export_view_save_location">Lokasi</string>
     <string name="export_view_save_location_message">Pilih tempat untuk mengekspor.\nHanya konten non-efemeral, diizinkan untuk disalin/disimpan/dibagikan, yang dapat diekspor.</string>
-    <string name="export_view_select_content">Pilih konten yang ingin Anda ekspor.</string>
+    <string name="export_view_select_content">Pilih konten yang ingin Anda ekspor.\nHanya konten non-efemeral, diizinkan untuk disalin/disimpan/dibagikan, yang dapat diekspor.</string>
     <string name="export_view_success">Ekspor berhasil diselesaikan.</string>
     <string name="export_view_title">Ekspor percakapan</string>
     <string name="export_view_videos">Videos</string>
@@ -747,6 +735,7 @@
 
     <!-- FatalErrorActivity -->
     <string name="fatal_error_view_error_code_message">Kesalahan fatal, kode %1$d.\nSilakan mulai ulang aplikasi, dan laporkan masalahnya melalui pesan masukan, jika Anda bisa. Maaf untuk ketidaknyamanannya.</string>
+    <string name="fatal_error_view_error_database_downgrade">Anda harus memperbarui aplikasi untuk mengakses datanya, karena versi ini tidak mendukungnya.</string>
     <string name="fatal_error_view_error_message">Kesalahan fatal: %1$s&lt;br/&gt;
         Anda harus menutup aplikasi.</string>
 
@@ -914,7 +903,7 @@
     <string name="notification_center_cancel">Tolak</string>
     <string name="notification_center_cleanup_conversation">Beberapa pesan lama telah dihapus.</string>
     <string name="notification_center_conference_join_call">Satu peserta bergabung dalam panggilan.</string>
-    <string name="notification_center_connection_request">कनेक्शन रिक्वेस्ट</string>
+    <string name="notification_center_connection_request">Permintaan koneksi</string>
     <string name="notification_center_deleted_contact">Kontak Dihapus</string>
     <string name="notification_center_file_message">Mengirimi Anda file</string>
     <string name="notification_center_file_message_received">File baru</string>
@@ -988,6 +977,7 @@
     <string name="notifications_view_title">Notifikasi</string>
 
     <!-- PersonalizationActivity -->
+    <string name="personalization_view_customization">Kustomisasi</string>
     <string name="personalization_view_font">Karakter font </string>
     <string name="personalization_view_font_extra_large">Sangat besar</string>
     <string name="personalization_view_font_large">Besar</string>
@@ -1126,6 +1116,7 @@
     <string name="restore_view_content_contact_deleted_message">Data yang dihapus setelah pencadangan tidak dapat dipulihkan.</string>
     <string name="restore_view_content_profile_reset">Kode undangan berubah.</string>
     <string name="restore_view_content_profile_reset_message">Kode undangan yang terkait dengan profil yang dicadangkan tidak valid. Kode undangan baru akan dibuat selama proses pemulihan.</string>
+    <string name="restore_view_empty_database_error">Cadangan tersebut kosong sehingga tidak dapat dipulihkan.</string>
     <string name="restore_view_enter_words">Masukkan seri 12 kata yang memungkinkan untuk mendekripsi cadangan.</string>
     <string name="restore_view_error_message">Terjadi kesalahan saat memulihkan cadangan.</string>
     <string name="restore_view_error_message_verify_backup">Kesalahan verifikasi pencadangan.</string>
@@ -1230,6 +1221,7 @@
     <string name="settings_view_sound_effects_title">Efek suara</string>
     <string name="settings_view_sound_enabled_title">NOTIFIKASI BUNYI</string>
     <string name="settings_view_sound_vibrations_title">Suara dan Getaran</string>
+    <string name="settings_view_sounds_and_effects_title">Suara &amp; efek</string>
     <string name="settings_view_system_notifications_title">Notifikasi sistem</string>
     <string name="settings_view_system_settings_title">Pengaturan sistem</string>
     <string name="settings_view_turn_off_notification_sounds">Matikan suara notifikasi</string>
@@ -1311,9 +1303,7 @@
     <string name="show_contact_view_identity_title">Mengenal saya sebagai</string>
     <string name="show_contact_view_last_calls">Panggilan terakhir</string>
     <string name="show_contact_view_cleanup">Pembersihan</string>
-    <string name="show_contact_view_pending">Tertunda</string>
     <string name="show_contact_view_pending_message">Hubungan ini sedang dalam proses untuk dibangun. Harap tunggu.</string>
-    <string name="show_contact_view_revoked">Dihapus</string>
     <string name="show_contact_view_settings_coach_mark">Tentukan apa yang boleh dilakukan kontak Anda dalam hubungan ini dengan Anda.</string>
     <string name="show_contact_view_share_contact">Bagikan kontak ini</string>
     <string name="show_contact_view_space">Space:</string>

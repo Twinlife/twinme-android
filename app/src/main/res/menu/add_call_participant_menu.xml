@@ -2,9 +2,9 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <item
-        android:id="@+id/add_action"
-        android:title="@string/application_ok"
-        app:actionLayout="@layout/toolbar_textview_item"
-        app:showAsAction="always" />
+    <item android:id="@+id/space_action"
+        android:title=""
+        app:actionLayout="@layout/toolbar_space_item"
+        app:showAsAction="always"
+        android:contentDescription="@string/show_contact_view_space"/>
 </menu>

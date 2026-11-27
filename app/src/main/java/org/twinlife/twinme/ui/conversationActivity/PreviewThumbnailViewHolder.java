@@ -111,6 +111,8 @@ public class PreviewThumbnailViewHolder extends RecyclerView.ViewHolder {
                     icon = R.drawable.file_powerpoint;
                 } else if (fileName.endsWith(".pdf")) {
                     icon = R.drawable.file_pdf;
+                } else if (fileName.endsWith(".mp3") || fileName.endsWith(".wav") || fileName.endsWith(".ogg") || fileName.endsWith(".m4a") || fileName.endsWith(".aac")) {
+                    icon = R.drawable.music_placeholder;
                 }
             }
             mIconView.setImageDrawable(ResourcesCompat.getDrawable(context.getResources(), icon, context.getTheme()));

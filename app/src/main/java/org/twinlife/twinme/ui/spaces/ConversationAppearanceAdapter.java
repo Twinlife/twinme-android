@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2020-2021 twinlife SA.
+ *  Copyright (c) 2020-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -16,12 +16,18 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinme.skin.Design;
 import org.twinlife.twinme.ui.rooms.InformationViewHolder;
 import org.twinlife.twinme.utils.SectionTitleViewHolder;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class ConversationAppearanceAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     private static final String LOG_TAG = "ConversationAppearan...";
@@ -43,38 +49,17 @@ public class ConversationAppearanceAdapter extends RecyclerView.Adapter<Recycler
         ITEM_VIEW_HEIGHT = (int) (DESIGN_ITEM_VIEW_HEIGHT * Design.HEIGHT_RATIO);
     }
 
-    private static final int ITEM_COUNT = 17;
-    private static final int ONLY_CONVERSATION_ITEM_COUNT = 15;
-    private static final int ONLY_CONVERSATION_OFFSET = 2;
 
     private static final int GENERAL_TITLE = 0;
-    private static final int SUBSECTION_TITLE = 3;
-    private static final int PREVIEW_APPEARANCE = 5;
-    private static final int COLOR = 6;
-    private static final int RESET_APPEARANCE = 7;
-    private static final int INFO = 8;
-
-    public static final int INFO_POSITION = 0;
-    public static final int GENERAL_TITLE_POSITION = 1;
-    public static final int SPACE_COLOR_POSITION = 2;
-    public static final int PREVIEW_APPEARANCE_TITLE_POSITION = 3;
-    public static final int PREVIEW_APPEARANCE_POSITION = 4;
-    public static final int BACKGROUND_APPEARANCE_TITLE_POSITION = 5;
-    public static final int BACKGROUND_APPEARANCE_INFORMATION_POSITION = 6;
-    public static final int BACKGROUND_COLOR_POSITION = 7;
-    public static final int BACKGROUND_TEXT_POSITION = 8;
-    public static final int ITEM_APPEARANCE_TITLE_POSITION = 9;
-    public static final int ITEM_BACKGROUND_COLOR_POSITION = 10;
-    public static final int PEER_ITEM_BACKGROUND_COLOR_POSITION = 11;
-    public static final int ITEM_BORDER_COLOR_POSITION = 12;
-    public static final int PEER_ITEM_BORDER_COLOR_POSITION = 13;
-    public static final int ITEM_TEXT_COLOR_POSITION = 14;
-    public static final int PEER_ITEM_TEXT_COLOR_POSITION = 15;
-    public static final int RESET_APPEARANCE_POSITION = 16;
+    private static final int SUBSECTION_TITLE = 1;
+    private static final int PREVIEW_APPEARANCE = 2;
+    private static final int COLOR = 3;
+    private static final int RESET_APPEARANCE = 4;
+    private static final int INFO = 5;
 
     public interface OnAppearanceClickListener {
 
-        void onColorClick(int position, String title, int color, int defaultColor);
+        void onColorClick(@NonNull UIConversationAppearanceItem item, int color, int defaultColor);
 
         void onResetAppearanceClick();
     }
@@ -88,6 +73,9 @@ public class ConversationAppearanceAdapter extends RecyclerView.Adapter<Recycler
 
     private Bitmap mConversationBackground;
 
+    @NonNull
+    private final List<UIConversationAppearanceItem> mItems = new ArrayList<>();
+
     public ConversationAppearanceAdapter(ConversationAppearanceActivity conversationAppearanceActivity, OnAppearanceClickListener onAppearanceClickListener, CustomAppearance customAppearance, Bitmap conversationBackground, boolean onlyConversationAppearance) {
 
         mConversationAppearenceActivity = conversationAppearanceActivity;
@@ -96,6 +84,7 @@ public class ConversationAppearanceAdapter extends RecyclerView.Adapter<Recycler
         mCustomAppearance = customAppearance;
         mConversationBackground = conversationBackground;
         setHasStableIds(true);
+        initItems();
     }
 
     public void setConversationBackground(Bitmap bitmap) {
@@ -168,11 +157,12 @@ public class ConversationAppearanceAdapter extends RecyclerView.Adapter<Recycler
         }
 
         int viewType = getItemViewType(position);
+        final UIConversationAppearanceItem item = mItems.get(position);
 
         if (viewType == INFO && viewHolder instanceof InformationViewHolder) {
             InformationViewHolder informationViewHolder = (InformationViewHolder) viewHolder;
-            if (position + ONLY_CONVERSATION_OFFSET == BACKGROUND_APPEARANCE_INFORMATION_POSITION) {
-                informationViewHolder.onBind(mConversationAppearenceActivity.getString(R.string.space_appearance_view_background_message), true);
+            if (item.getType() == UIConversationAppearanceItem.ConversationAppearanceItemType.BACKGROUND_INFORMATION) {
+                informationViewHolder.onBind(item.getText(), true);
             } else {
                 if (mConversationAppearenceActivity.isUpdateDefaultSettings()) {
                     informationViewHolder.onBind(mConversationAppearenceActivity.getString(R.string.settings_view_default_value_message), false);
@@ -183,22 +173,21 @@ public class ConversationAppearanceAdapter extends RecyclerView.Adapter<Recycler
 
         } else if (viewType == GENERAL_TITLE && viewHolder instanceof SectionTitleViewHolder) {
             SectionTitleViewHolder sectionTitleViewHolder = (SectionTitleViewHolder) viewHolder;
-            boolean hideSeparator = false;
-            sectionTitleViewHolder.onBind(getTitle(position), hideSeparator);
+            sectionTitleViewHolder.onBind(item.getText(), false);
         } else if (viewType == SUBSECTION_TITLE && viewHolder instanceof SubSectionViewHolder) {
             SubSectionViewHolder subSectionViewHolder = (SubSectionViewHolder) viewHolder;
-            boolean hideSeparator = position + ONLY_CONVERSATION_OFFSET == BACKGROUND_APPEARANCE_TITLE_POSITION;
-            subSectionViewHolder.onBind(getTitle(position), hideSeparator);
+            subSectionViewHolder.onBind(item.getText(), true);
         } else if (viewType == PREVIEW_APPEARANCE && viewHolder instanceof PreviewAppearanceViewHolder) {
             PreviewAppearanceViewHolder previewAppearanceViewHolder = (PreviewAppearanceViewHolder) viewHolder;
             previewAppearanceViewHolder.onBind(mCustomAppearance, mConversationBackground);
-        } else if (viewType == COLOR  && viewHolder instanceof AppearanceColorViewHolder) {
-            int color = getColor(position);
-            int defaultColor = getDefaultColor(position);
-            String colorName = getTitle(position);
+        } else if (viewType == COLOR && viewHolder instanceof AppearanceColorViewHolder) {
+            int color = getColor(item.getType());
+            int defaultColor = getDefaultColor(item.getType());
+            String colorName = item.getText();
             AppearanceColorViewHolder appearanceColorViewHolder = (AppearanceColorViewHolder) viewHolder;
-            appearanceColorViewHolder.itemView.setOnClickListener(view -> mOnAppearanceClickListener.onColorClick(position + ONLY_CONVERSATION_OFFSET, colorName, color, defaultColor));
-            if (position == BACKGROUND_COLOR_POSITION) {
+            appearanceColorViewHolder.itemView.setOnClickListener(view ->
+                    mOnAppearanceClickListener.onColorClick(item, color, defaultColor));
+            if (item.getType() == UIConversationAppearanceItem.ConversationAppearanceItemType.BACKGROUND_COLOR) {
                 appearanceColorViewHolder.onBind(color, colorName, mConversationBackground, false);
             } else {
                 appearanceColorViewHolder.onBind(color, colorName, null, false);
@@ -207,6 +196,22 @@ public class ConversationAppearanceAdapter extends RecyclerView.Adapter<Recycler
             ResetSettingsViewHolder resetSettingsViewHolder = (ResetSettingsViewHolder) viewHolder;
             resetSettingsViewHolder.itemView.setOnClickListener(view -> mOnAppearanceClickListener.onResetAppearanceClick());
         }
+
+        if (viewHolder instanceof AbstractViewHolder) {
+            final AbstractViewHolder containerHolder = (AbstractViewHolder) viewHolder;
+            final boolean hasPrevious = position > 0 && isContainerItem(position - 1);
+            final boolean hasNext = position + 1 < mItems.size() && isContainerItem(position + 1);
+            containerHolder.configureContainer(Design.BOTTOM_SHEET_BACKGROUND_COLOR, AbstractViewHolder.DisplayMode.INSET, hasPrevious, hasNext);
+        }
+    }
+
+    private boolean isContainerItem(int position) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "isContainerItem: position=" + position);
+        }
+
+        final int viewType = getItemViewType(position);
+        return viewType == COLOR;
     }
 
     @Override
@@ -215,11 +220,7 @@ public class ConversationAppearanceAdapter extends RecyclerView.Adapter<Recycler
             Log.d(LOG_TAG, "getItemCount");
         }
 
-        if (mOnlyConversationAppearance) {
-            return ONLY_CONVERSATION_ITEM_COUNT;
-        }
-
-        return ITEM_COUNT;
+        return mItems.size();
     }
 
     @Override
@@ -228,27 +229,23 @@ public class ConversationAppearanceAdapter extends RecyclerView.Adapter<Recycler
             Log.d(LOG_TAG, "getItemViewType: " + position);
         }
 
-        if (position == INFO_POSITION) {
-            return INFO;
+        switch (mItems.get(position).getType()) {
+            case INFORMATION:
+            case BACKGROUND_INFORMATION:
+                return INFO;
+            case GENERAL_TITLE:
+                return GENERAL_TITLE;
+            case PREVIEW_TITLE:
+            case BACKGROUND_TITLE:
+            case ITEM_TITLE:
+                return SUBSECTION_TITLE;
+            case PREVIEW:
+                return PREVIEW_APPEARANCE;
+            case RESET:
+                return RESET_APPEARANCE;
+            default:
+                return COLOR;
         }
-
-        if (mOnlyConversationAppearance) {
-            position = position + ONLY_CONVERSATION_OFFSET;
-        }
-
-        if (position == GENERAL_TITLE_POSITION) {
-            return GENERAL_TITLE;
-        } else if (position == PREVIEW_APPEARANCE_POSITION) {
-            return PREVIEW_APPEARANCE;
-        } else if (position == PREVIEW_APPEARANCE_TITLE_POSITION || position == BACKGROUND_APPEARANCE_TITLE_POSITION || position == ITEM_APPEARANCE_TITLE_POSITION) {
-            return SUBSECTION_TITLE;
-        } else if (position == RESET_APPEARANCE_POSITION) {
-            return RESET_APPEARANCE;
-        } else if (position == BACKGROUND_APPEARANCE_INFORMATION_POSITION) {
-            return INFO;
-        }
-
-        return COLOR;
     }
 
     @Override
@@ -257,30 +254,7 @@ public class ConversationAppearanceAdapter extends RecyclerView.Adapter<Recycler
             Log.d(LOG_TAG, "onViewRecycled: viewHolder=" + viewHolder);
         }
 
-        int position = viewHolder.getBindingAdapterPosition();
-        int viewType = getItemViewType(position);
-
-        if (viewType == COLOR && position != -1 && viewHolder instanceof AppearanceColorViewHolder) {
-            int color = getColor(position);
-            int defaultColor = getDefaultColor(position);
-            String colorName = getTitle(position);
-            AppearanceColorViewHolder appearanceColorViewHolder = (AppearanceColorViewHolder) viewHolder;
-            appearanceColorViewHolder.itemView.setOnClickListener(view -> mOnAppearanceClickListener.onColorClick(position + ONLY_CONVERSATION_OFFSET, colorName, color, defaultColor));
-            if (position == BACKGROUND_COLOR_POSITION) {
-                appearanceColorViewHolder.onBind(color, colorName, mConversationBackground, false);
-            } else {
-                appearanceColorViewHolder.onBind(color, colorName, null, false);
-            }
-        }
-    }
-
-    @Override
-    public void onViewDetachedFromWindow(@NonNull RecyclerView.ViewHolder viewHolder) {
-        if (DEBUG) {
-            Log.d(LOG_TAG, "onViewDetachedFromWindow: viewHolder=" + viewHolder);
-        }
-
-        super.onViewDetachedFromWindow(viewHolder);
+        bindColorViewHolder(viewHolder);
     }
 
     @Override
@@ -290,141 +264,109 @@ public class ConversationAppearanceAdapter extends RecyclerView.Adapter<Recycler
         }
 
         super.onViewAttachedToWindow(viewHolder);
-
-        int position = viewHolder.getBindingAdapterPosition();
-        int viewType = getItemViewType(position);
-
-        if (viewType == COLOR && position != -1 && viewHolder instanceof AppearanceColorViewHolder) {
-            int color = getColor(position);
-            int defaultColor = getDefaultColor(position);
-            String colorName = getTitle(position);
-            AppearanceColorViewHolder appearanceColorViewHolder = (AppearanceColorViewHolder) viewHolder;
-            appearanceColorViewHolder.itemView.setOnClickListener(view -> mOnAppearanceClickListener.onColorClick(position + ONLY_CONVERSATION_OFFSET, colorName, color, defaultColor));
-
-            if (position == BACKGROUND_COLOR_POSITION) {
-                appearanceColorViewHolder.onBind(color, colorName, mConversationBackground, false);
-            } else {
-                appearanceColorViewHolder.onBind(color, colorName, null, false);
-            }
-        }
+        bindColorViewHolder(viewHolder);
     }
 
-    private String getTitle(int position) {
+    private void bindColorViewHolder(@NonNull RecyclerView.ViewHolder viewHolder) {
         if (DEBUG) {
-            Log.d(LOG_TAG, "getTitle: position=" + position);
+            Log.d(LOG_TAG, "bindColorViewHolder: viewHolder=" + viewHolder);
         }
 
-        if (mOnlyConversationAppearance) {
-            position = position + ONLY_CONVERSATION_OFFSET;
+        final int position = viewHolder.getBindingAdapterPosition();
+        if (position == RecyclerView.NO_POSITION || getItemViewType(position) != COLOR ||
+                !(viewHolder instanceof AppearanceColorViewHolder)) {
+            return;
         }
 
-        String title = "";
-
-        switch (position) {
-            case GENERAL_TITLE_POSITION:
-                title = mConversationAppearenceActivity.getResources().getString(R.string.space_appearance_view_general_title);
-                break;
-
-            case SPACE_COLOR_POSITION:
-                title = mConversationAppearenceActivity.getResources().getString(R.string.space_appearance_view_theme);
-                break;
-
-            case PREVIEW_APPEARANCE_TITLE_POSITION:
-                title = mConversationAppearenceActivity.getResources().getString(R.string.space_appearance_view_preview_title);
-                break;
-
-            case BACKGROUND_APPEARANCE_TITLE_POSITION:
-                title = mConversationAppearenceActivity.getResources().getString(R.string.space_appearance_view_background_title);
-                break;
-
-            case BACKGROUND_COLOR_POSITION:
-                title = mConversationAppearenceActivity.getResources().getString(R.string.application_color);
-                break;
-
-            case BACKGROUND_TEXT_POSITION:
-                title = mConversationAppearenceActivity.getResources().getString(R.string.space_appearance_view_background_text_title);
-                break;
-
-            case ITEM_APPEARANCE_TITLE_POSITION:
-                title = mConversationAppearenceActivity.getResources().getString(R.string.space_appearance_view_container_title);
-                break;
-
-            case ITEM_BACKGROUND_COLOR_POSITION:
-                title = mConversationAppearenceActivity.getResources().getString(R.string.space_appearance_view_container_background_message);
-                break;
-
-            case PEER_ITEM_BACKGROUND_COLOR_POSITION:
-                title = mConversationAppearenceActivity.getResources().getString(R.string.space_appearance_view_container_background_peer_message);
-                break;
-
-            case ITEM_BORDER_COLOR_POSITION:
-                title = mConversationAppearenceActivity.getResources().getString(R.string.space_appearance_view_container_border_message);
-                break;
-
-            case PEER_ITEM_BORDER_COLOR_POSITION:
-                title = mConversationAppearenceActivity.getResources().getString(R.string.space_appearance_view_container_border_peer_message);
-                break;
-
-            case ITEM_TEXT_COLOR_POSITION:
-                title = mConversationAppearenceActivity.getResources().getString(R.string.space_appearance_view_container_text_message);
-                break;
-
-            case PEER_ITEM_TEXT_COLOR_POSITION:
-                title = mConversationAppearenceActivity.getResources().getString(R.string.space_appearance_view_container_text_peer_message);
-                break;
-
-            default:
-                break;
-        }
-
-        return title;
+        final UIConversationAppearanceItem item = mItems.get(position);
+        final int color = getColor(item.getType());
+        final int defaultColor = getDefaultColor(item.getType());
+        final String colorName = item.getText();
+        AppearanceColorViewHolder colorViewHolder = (AppearanceColorViewHolder) viewHolder;
+        colorViewHolder.itemView.setOnClickListener(view ->
+                mOnAppearanceClickListener.onColorClick(item, color, defaultColor));
+        Bitmap background = item.getType() == UIConversationAppearanceItem.ConversationAppearanceItemType.BACKGROUND_COLOR
+                ? mConversationBackground : null;
+        colorViewHolder.onBind(color, colorName, background, false);
     }
 
-    private int getColor(int position) {
+    private void initItems() {
         if (DEBUG) {
-            Log.d(LOG_TAG, "getColor: position=" + position);
+            Log.d(LOG_TAG, "initItems");
         }
 
-        if (mOnlyConversationAppearance) {
-            position = position + ONLY_CONVERSATION_OFFSET;
+        addItem(UIConversationAppearanceItem.ConversationAppearanceItemType.INFORMATION, null);
+
+        if (!mOnlyConversationAppearance) {
+            addItem(UIConversationAppearanceItem.ConversationAppearanceItemType.GENERAL_TITLE, R.string.space_appearance_view_general_title);
+            addItem(UIConversationAppearanceItem.ConversationAppearanceItemType.SPACE_COLOR, R.string.space_appearance_view_theme);
+        }
+
+        addItem(UIConversationAppearanceItem.ConversationAppearanceItemType.PREVIEW_TITLE, R.string.space_appearance_view_preview_title);
+        addItem(UIConversationAppearanceItem.ConversationAppearanceItemType.PREVIEW, null);
+        addItem(UIConversationAppearanceItem.ConversationAppearanceItemType.BACKGROUND_TITLE, R.string.space_appearance_view_background_title);
+        addItem(UIConversationAppearanceItem.ConversationAppearanceItemType.BACKGROUND_INFORMATION, R.string.space_appearance_view_background_message);
+        addItem(UIConversationAppearanceItem.ConversationAppearanceItemType.BACKGROUND_COLOR, R.string.application_color);
+        addItem(UIConversationAppearanceItem.ConversationAppearanceItemType.BACKGROUND_TEXT, R.string.space_appearance_view_background_text_title);
+        addItem(UIConversationAppearanceItem.ConversationAppearanceItemType.ITEM_TITLE, R.string.space_appearance_view_container_title);
+        addItem(UIConversationAppearanceItem.ConversationAppearanceItemType.ITEM_BACKGROUND_COLOR, R.string.space_appearance_view_container_background_message);
+        addItem(UIConversationAppearanceItem.ConversationAppearanceItemType.PEER_ITEM_BACKGROUND_COLOR, R.string.space_appearance_view_container_background_peer_message);
+        addItem(UIConversationAppearanceItem.ConversationAppearanceItemType.ITEM_BORDER_COLOR, R.string.space_appearance_view_container_border_message);
+        addItem(UIConversationAppearanceItem.ConversationAppearanceItemType.PEER_ITEM_BORDER_COLOR, R.string.space_appearance_view_container_border_peer_message);
+        addItem(UIConversationAppearanceItem.ConversationAppearanceItemType.ITEM_TEXT_COLOR, R.string.space_appearance_view_container_text_message);
+        addItem(UIConversationAppearanceItem.ConversationAppearanceItemType.PEER_ITEM_TEXT_COLOR, R.string.space_appearance_view_container_text_peer_message);
+        addItem(UIConversationAppearanceItem.ConversationAppearanceItemType.RESET, null);
+    }
+
+    private void addItem(@NonNull UIConversationAppearanceItem.ConversationAppearanceItemType type, @Nullable @StringRes Integer textId) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "addItem: type=" + type);
+        }
+
+        mItems.add(new UIConversationAppearanceItem(type, textId == null ? null : mConversationAppearenceActivity.getString(textId)));
+    }
+
+    private int getColor(@NonNull UIConversationAppearanceItem.ConversationAppearanceItemType type) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "getColor: type=" + type);
         }
 
         int color = Color.TRANSPARENT;
 
-        switch (position) {
-            case SPACE_COLOR_POSITION:
+        switch (type) {
+            case SPACE_COLOR:
                 color = mCustomAppearance.getMainColor();
                 break;
 
-            case BACKGROUND_COLOR_POSITION:
+            case BACKGROUND_COLOR:
                 color = mCustomAppearance.getConversationBackgroundColor();
                 break;
 
-            case BACKGROUND_TEXT_POSITION:
+            case BACKGROUND_TEXT:
                 color = mCustomAppearance.getConversationBackgroundText();
                 break;
 
-            case ITEM_BACKGROUND_COLOR_POSITION:
+            case ITEM_BACKGROUND_COLOR:
                 color = mCustomAppearance.getMessageBackgroundColor();
                 break;
 
-            case PEER_ITEM_BACKGROUND_COLOR_POSITION:
+            case PEER_ITEM_BACKGROUND_COLOR:
                 color = mCustomAppearance.getPeerMessageBackgroundColor();
                 break;
 
-            case ITEM_BORDER_COLOR_POSITION:
+            case ITEM_BORDER_COLOR:
                 color = mCustomAppearance.getMessageBorderColor();
                 break;
 
-            case PEER_ITEM_BORDER_COLOR_POSITION:
+            case PEER_ITEM_BORDER_COLOR:
                 color = mCustomAppearance.getPeerMessageBorderColor();
                 break;
 
-            case ITEM_TEXT_COLOR_POSITION:
+            case ITEM_TEXT_COLOR:
                 color = mCustomAppearance.getMessageTextColor();
                 break;
 
-            case PEER_ITEM_TEXT_COLOR_POSITION:
+            case PEER_ITEM_TEXT_COLOR:
                 color = mCustomAppearance.getPeerMessageTextColor();
                 break;
 
@@ -435,51 +377,47 @@ public class ConversationAppearanceAdapter extends RecyclerView.Adapter<Recycler
         return color;
     }
 
-    private int getDefaultColor(int position) {
+    private int getDefaultColor(@NonNull UIConversationAppearanceItem.ConversationAppearanceItemType type) {
         if (DEBUG) {
-            Log.d(LOG_TAG, "getDefaultColor: position=" + position);
-        }
-
-        if (mOnlyConversationAppearance) {
-            position = position + ONLY_CONVERSATION_OFFSET;
+            Log.d(LOG_TAG, "getDefaultColor: type=" + type);
         }
 
         int color = Color.TRANSPARENT;
 
-        switch (position) {
-            case SPACE_COLOR_POSITION:
+        switch (type) {
+            case SPACE_COLOR:
                 color = mCustomAppearance.getMainColor();
                 break;
 
-            case BACKGROUND_COLOR_POSITION:
+            case BACKGROUND_COLOR:
                 color = mCustomAppearance.getConversationBackgroundDefaultColor();
                 break;
 
-            case BACKGROUND_TEXT_POSITION:
+            case BACKGROUND_TEXT:
                 color = mCustomAppearance.getConversationBackgroundTextDefaultColor();
                 break;
 
-            case ITEM_BACKGROUND_COLOR_POSITION:
+            case ITEM_BACKGROUND_COLOR:
                 color = mCustomAppearance.getMessageBackgroundDefaultColor();
                 break;
 
-            case PEER_ITEM_BACKGROUND_COLOR_POSITION:
+            case PEER_ITEM_BACKGROUND_COLOR:
                 color = mCustomAppearance.getPeerMessageBackgroundDefaultColor();
                 break;
 
-            case ITEM_BORDER_COLOR_POSITION:
+            case ITEM_BORDER_COLOR:
                 color = mCustomAppearance.getMessageBorderDefaultColor();
                 break;
 
-            case PEER_ITEM_BORDER_COLOR_POSITION:
+            case PEER_ITEM_BORDER_COLOR:
                 color = mCustomAppearance.getPeerMessageBorderDefaultColor();
                 break;
 
-            case ITEM_TEXT_COLOR_POSITION:
+            case ITEM_TEXT_COLOR:
                 color = mCustomAppearance.getMessageTextDefaultColor();
                 break;
 
-            case PEER_ITEM_TEXT_COLOR_POSITION:
+            case PEER_ITEM_TEXT_COLOR:
                 color = mCustomAppearance.getPeerMessageTextDefaultColor();
                 break;
 
@@ -490,4 +428,3 @@ public class ConversationAppearanceAdapter extends RecyclerView.Adapter<Recycler
         return color;
     }
 }
-

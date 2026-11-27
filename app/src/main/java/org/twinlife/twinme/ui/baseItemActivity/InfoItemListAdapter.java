@@ -26,8 +26,8 @@ import org.twinlife.twinme.skin.Design;
 import org.twinlife.twinme.ui.conversationActivity.AnnotationInfoViewHolder;
 import org.twinlife.twinme.ui.conversationActivity.MenuSwitchViewHolder;
 import org.twinlife.twinme.ui.conversationActivity.UIAnnotation;
-import org.twinlife.twinme.utils.CommonUtils;
 import org.twinlife.twinme.utils.PlatformSpecificUtils;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 import org.twinlife.twinme.utils.SectionTitleViewHolder;
 
 import java.util.ArrayList;
@@ -149,13 +149,22 @@ public class InfoItemListAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
             UIAnnotation uiAnnotation = infoAnnotationItem.getAnnotation();
             AnnotationInfoViewHolder annotationInfoViewHolder = (AnnotationInfoViewHolder) viewHolder;
             annotationInfoViewHolder.onBind(mBaseItemActivity, uiAnnotation, Design.WHITE_COLOR, hideSeparator);
-        } else {
+        } else if (viewHolder instanceof InfoDateItemViewHolder) {
+            InfoDateItemViewHolder infoDateItemViewHolder = (InfoDateItemViewHolder) viewHolder;
+            infoDateItemViewHolder.onBind(item);
+        } else if (viewHolder instanceof InfoCopyItemViewHolder) {
+            InfoCopyItemViewHolder infoCopyItemViewHolder = (InfoCopyItemViewHolder) viewHolder;
+            infoCopyItemViewHolder.onBind(item);
+        } else if (viewHolder instanceof InfoFileItemViewHolder) {
+            InfoFileItemViewHolder infoFileItemViewHolder = (InfoFileItemViewHolder) viewHolder;
+            infoFileItemViewHolder.onBind(item);
+        } else if (viewHolder instanceof InfoIconItemViewHolder) {
+            InfoIconItemViewHolder infoIconItemViewHolder = (InfoIconItemViewHolder) viewHolder;
+            infoIconItemViewHolder.onBind(item);
+        } else if (viewHolder instanceof BaseItemViewHolder) {
             BaseItemViewHolder baseItemViewHolder = (BaseItemViewHolder) viewHolder;
             baseItemViewHolder.onBind(item);
             switch (item.getType()) {
-                case INFO_DATE:
-                case INFO_COPY:
-                case INFO_FILE:
                 case INFO_DELETED:
                 case INFO_EPHEMERAL:
                     viewHolder.itemView.setBackgroundColor(Design.WHITE_COLOR);
@@ -165,6 +174,13 @@ public class InfoItemListAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                     viewHolder.itemView.setBackgroundColor(Color.TRANSPARENT);
                     break;
             }
+        }
+
+        if (viewHolder instanceof AbstractViewHolder) {
+            AbstractViewHolder abstractViewHolder = (AbstractViewHolder) viewHolder;
+            final boolean hasPrevious = position > 0 && isContainerItem(getItem(position - 1).getType());
+            final boolean hasNext = position + 1 < mItems.size() && isContainerItem(getItem(position + 1).getType());
+            abstractViewHolder.configureContainer(Design.BOTTOM_SHEET_BACKGROUND_COLOR, AbstractViewHolder.DisplayMode.INSET, hasPrevious, hasNext);
         }
     }
 
@@ -298,5 +314,12 @@ public class InfoItemListAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
     private Item getItem(int position) {
 
         return mItems.get(position);
+    }
+
+    private boolean isContainerItem(@NonNull final Item.ItemType type) {
+
+        return type == Item.ItemType.INFO_DATE || type == Item.ItemType.INFO_COPY
+                || type == Item.ItemType.INFO_FILE || type == Item.ItemType.INFO_DELETED
+                || type == Item.ItemType.INFO_EPHEMERAL || type == Item.ItemType.INFO_ANNOTATION;
     }
 }

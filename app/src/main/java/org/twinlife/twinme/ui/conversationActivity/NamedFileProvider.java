@@ -6,11 +6,13 @@
  *   Yannis Le Gal (Yannis.LeGal@twin.life)
  *   Christian Jacquemot (Christian.Jacquemot@twinlife-systems.com)
  *   Romain Kolb (romain.kolb@skyrock.com)
+ *   Stephane Carrez (Stephane.Carrez@twin.life)
  */
 
 package org.twinlife.twinme.ui.conversationActivity;
 
 import android.content.ContentProvider;
+import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.pm.ProviderInfo;
@@ -20,7 +22,6 @@ import android.net.Uri;
 import android.os.ParcelFileDescriptor;
 import android.provider.OpenableColumns;
 import android.util.Log;
-import android.util.Pair;
 import android.webkit.MimeTypeMap;
 
 import androidx.annotation.NonNull;
@@ -28,9 +29,19 @@ import androidx.annotation.Nullable;
 
 import java.io.File;
 import java.io.FileNotFoundException;
-import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
+/**
+ * Content provider used to export a file to another application with a specific name.
+ * <p>
+ * Each exported file is identified by a random token and its URI has the form
+ * <code>content://&lt;authority&gt;/&lt;token&gt;/&lt;name&gt;</code>.  The token cannot be guessed: only
+ * the applications that received the URI from the user can designate the file.  The list of exported
+ * files is kept in memory, hence a URI is no longer valid after the application is restarted.
+ */
 public class NamedFileProvider extends ContentProvider {
     private static final String LOG_TAG = "NamedFileProvider";
     private static final boolean DEBUG = false;
@@ -40,14 +51,46 @@ public class NamedFileProvider extends ContentProvider {
             OpenableColumns.SIZE
     };
 
+    private static final class ExportedFile {
+        @NonNull
+        private final String mName;
+        @NonNull
+        private final File mFile;
+
+        ExportedFile(@NonNull String name, @NonNull File file) {
+
+            mName = name;
+            mFile = file;
+        }
+    }
+
     private static NamedFileProvider mInstance;
 
     private String mAuthority;
-    private final List<Pair<String, String>> mFiles = new ArrayList<>();
+    // Exported files indexed by their random token, protected by synchronized (mFiles).
+    private final Map<String, ExportedFile> mFiles = new HashMap<>();
 
     public static NamedFileProvider getInstance() {
 
         return mInstance;
+    }
+
+    /**
+     * Check whether the URI designates a file that was exported by the user with the NamedFileProvider.
+     * The URI can be provided by another application: it is accepted only when its authority, its
+     * random token and its name match a file that we have exported.
+     *
+     * @param uri the URI to check.
+     * @return true if the URI designates one of our exported files.
+     */
+    public static boolean isExportedUri(@Nullable Uri uri) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "isExportedUri uri=" + uri);
+        }
+
+        final NamedFileProvider instance = mInstance;
+
+        return instance != null && instance.getExportedFile(uri) != null;
     }
 
     private static int modeToMode(String mode) {
@@ -87,12 +130,26 @@ public class NamedFileProvider extends ContentProvider {
             Log.d(LOG_TAG, "getUriForFile file=" + file + " name=" + name);
         }
 
-        mFiles.add(new Pair<>(name, file.getPath()));
+        // Use the same token when the file is exported again with the same name.
+        String token = null;
+        synchronized (mFiles) {
+            for (Map.Entry<String, ExportedFile> entry : mFiles.entrySet()) {
+                final ExportedFile exportedFile = entry.getValue();
+                if (exportedFile.mName.equals(name) && exportedFile.mFile.equals(file)) {
+                    token = entry.getKey();
+                    break;
+                }
+            }
+            if (token == null) {
+                token = UUID.randomUUID().toString();
+                mFiles.put(token, new ExportedFile(name, file));
+            }
+        }
 
         Uri.Builder uriBuilder = new Uri.Builder();
-        uriBuilder.scheme("content");
+        uriBuilder.scheme(ContentResolver.SCHEME_CONTENT);
         uriBuilder.authority(mAuthority);
-        uriBuilder.appendPath(Integer.toString(mFiles.size()));
+        uriBuilder.appendPath(token);
         uriBuilder.appendPath(name);
 
         return uriBuilder.build();
@@ -126,8 +183,11 @@ public class NamedFileProvider extends ContentProvider {
             Log.d(LOG_TAG, "query uri=" + uri + " selection=" + selection);
         }
 
-        File file = getFileForUri(uri);
-        String displayName = getNameForUri(uri);
+        final ExportedFile exportedFile = getExportedFile(uri);
+        if (exportedFile == null) {
+
+            return null;
+        }
 
         if (projection == null) {
             projection = COLUMNS;
@@ -139,10 +199,10 @@ public class NamedFileProvider extends ContentProvider {
         for (String column : projection) {
             if (OpenableColumns.DISPLAY_NAME.equals(column)) {
                 columns[i] = OpenableColumns.DISPLAY_NAME;
-                values[i++] = displayName;
+                values[i++] = exportedFile.mName;
             } else if (OpenableColumns.SIZE.equals(column)) {
                 columns[i] = OpenableColumns.SIZE;
-                values[i++] = file.length();
+                values[i++] = exportedFile.mFile.length();
             }
         }
 
@@ -161,10 +221,16 @@ public class NamedFileProvider extends ContentProvider {
             Log.d(LOG_TAG, "getType uri=" + uri);
         }
 
-        File file = getFileForUri(uri);
-        int lastDot = file.getName().lastIndexOf('.');
+        final ExportedFile exportedFile = getExportedFile(uri);
+        if (exportedFile == null) {
+
+            return null;
+        }
+
+        final String fileName = exportedFile.mFile.getName();
+        int lastDot = fileName.lastIndexOf('.');
         if (lastDot >= 0) {
-            String extension = file.getName().substring(lastDot + 1);
+            String extension = fileName.substring(lastDot + 1);
             String mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension);
             if (mime != null) {
 
@@ -181,7 +247,12 @@ public class NamedFileProvider extends ContentProvider {
             Log.d(LOG_TAG, "openFile uri=" + uri + " mode=" + mode);
         }
 
-        return ParcelFileDescriptor.open(getFileForUri(uri), modeToMode(mode));
+        final ExportedFile exportedFile = getExportedFile(uri);
+        if (exportedFile == null) {
+            throw new FileNotFoundException("Unknown uri: " + uri);
+        }
+
+        return ParcelFileDescriptor.open(exportedFile.mFile, modeToMode(mode));
     }
 
     @Override
@@ -207,21 +278,39 @@ public class NamedFileProvider extends ContentProvider {
     // Private methods
     //
 
-    private File getFileForUri(Uri uri) {
+    /**
+     * Get the exported file designated by the URI.  The URI can be forged by another application:
+     * the authority, the random token and the name must match.
+     *
+     * @param uri the URI to look for.
+     * @return the exported file or null if the URI does not designate an exported file.
+     */
+    @Nullable
+    private ExportedFile getExportedFile(@Nullable Uri uri) {
 
-        return new File(mFiles.get(getIndexForUri(uri)).second);
-    }
+        if (uri == null || !ContentResolver.SCHEME_CONTENT.equals(uri.getScheme())) {
+            return null;
+        }
 
-    private String getNameForUri(Uri uri) {
+        final String authority = uri.getAuthority();
+        if (authority == null || !authority.equals(mAuthority)) {
+            return null;
+        }
 
-        return mFiles.get(getIndexForUri(uri)).first;
-    }
+        final List<String> segments = uri.getPathSegments();
+        if (segments.size() != 2) {
+            return null;
+        }
 
-    private int getIndexForUri(Uri uri) {
+        final ExportedFile exportedFile;
+        synchronized (mFiles) {
+            exportedFile = mFiles.get(segments.get(0));
+        }
+        if (exportedFile == null || !exportedFile.mName.equals(segments.get(1))) {
+            return null;
+        }
 
-        List<String> segments = uri.getPathSegments();
-
-        return Integer.parseInt(segments.get(0)) - 1;
+        return exportedFile;
     }
 
     private String[] copyOf(String[] source, int length) {

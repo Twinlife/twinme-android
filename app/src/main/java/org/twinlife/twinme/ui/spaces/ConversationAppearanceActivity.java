@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2020-2025 twinlife SA.
+ *  Copyright (c) 2020-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -87,8 +87,8 @@ public class ConversationAppearanceActivity extends AbstractTwinmeActivity imple
 
     private boolean mCanSave = false;
 
-    private int mSelectedPosition;
-    private String mSelectedColor;
+    @Nullable
+    private UIConversationAppearanceItem mSelectedItem;
     private CustomAppearance mCustomAppearance;
 
     private Space mSpace;
@@ -195,10 +195,11 @@ public class ConversationAppearanceActivity extends AbstractTwinmeActivity imple
         }
 
         if (requestCode == REQUEST_COLOR_CODE) {
-            if (data != null && data.hasExtra(Intents.INTENT_COLOR)) {
+            if (mSelectedItem != null && data != null && data.hasExtra(Intents.INTENT_COLOR)) {
                 String color = data.getStringExtra(Intents.INTENT_COLOR);
 
-                if (mSelectedPosition == ConversationAppearanceAdapter.SPACE_COLOR_POSITION) {
+                if (mSelectedItem.getType() ==
+                        UIConversationAppearanceItem.ConversationAppearanceItemType.SPACE_COLOR) {
                     updateMainColor(color);
                 } else {
                     updateCustomAppearanceColor(color);
@@ -403,14 +404,14 @@ public class ConversationAppearanceActivity extends AbstractTwinmeActivity imple
         ConversationAppearanceAdapter.OnAppearanceClickListener appearanceClickListener = new ConversationAppearanceAdapter.OnAppearanceClickListener() {
 
             @Override
-            public void onColorClick(int position, String title, int color, int defaultColor) {
-                mSelectedColor = title;
-                mSelectedPosition = position;
+            public void onColorClick(@NonNull UIConversationAppearanceItem item, int color, int defaultColor) {
 
-                if (position == ConversationAppearanceAdapter.BACKGROUND_COLOR_POSITION) {
+                mSelectedItem = item;
+
+                if (item.getType() == UIConversationAppearanceItem.ConversationAppearanceItemType.BACKGROUND_COLOR) {
                     openMenuBackground();
                 } else {
-                    openMenuColor(title, color, defaultColor);
+                    openMenuColor(item.getText(), color, defaultColor);
                 }
             }
 
@@ -534,8 +535,12 @@ public class ConversationAppearanceActivity extends AbstractTwinmeActivity imple
             Log.d(LOG_TAG, "updateCustomAppearanceColor: color=" + color);
         }
 
-        switch (mSelectedPosition) {
-            case ConversationAppearanceAdapter.BACKGROUND_COLOR_POSITION:
+        if (mSelectedItem == null) {
+            return;
+        }
+
+        switch (mSelectedItem.getType()) {
+            case BACKGROUND_COLOR:
                 if (mCustomAppearance.getCurrentMode() == DisplayMode.DARK) {
                     mConversationBackgroundDarkFile = null;
                     mConversationBackgroundDarkBitmap = null;
@@ -549,31 +554,31 @@ public class ConversationAppearanceActivity extends AbstractTwinmeActivity imple
                 mConversationAppearanceAdapter.setConversationBackground(null);
                 break;
 
-            case ConversationAppearanceAdapter.BACKGROUND_TEXT_POSITION:
+            case BACKGROUND_TEXT:
                 mCustomAppearance.setConversationBackgroundText(color);
                 break;
 
-            case ConversationAppearanceAdapter.ITEM_BACKGROUND_COLOR_POSITION:
+            case ITEM_BACKGROUND_COLOR:
                 mCustomAppearance.setMessageBackgroundColor(color);
                 break;
 
-            case ConversationAppearanceAdapter.PEER_ITEM_BACKGROUND_COLOR_POSITION:
+            case PEER_ITEM_BACKGROUND_COLOR:
                 mCustomAppearance.setPeerMessageBackgroundColor(color);
                 break;
 
-            case ConversationAppearanceAdapter.ITEM_BORDER_COLOR_POSITION:
+            case ITEM_BORDER_COLOR:
                 mCustomAppearance.setMessageBorderColor(color);
                 break;
 
-            case ConversationAppearanceAdapter.PEER_ITEM_BORDER_COLOR_POSITION:
+            case PEER_ITEM_BORDER_COLOR:
                 mCustomAppearance.setPeerMessageBorderColor(color);
                 break;
 
-            case ConversationAppearanceAdapter.ITEM_TEXT_COLOR_POSITION:
+            case ITEM_TEXT_COLOR:
                 mCustomAppearance.setMessageTextColor(color);
                 break;
 
-            case ConversationAppearanceAdapter.PEER_ITEM_TEXT_COLOR_POSITION:
+            case PEER_ITEM_TEXT_COLOR:
                 mCustomAppearance.setPeerMessageTextColor(color);
                 break;
 
@@ -645,7 +650,6 @@ public class ConversationAppearanceActivity extends AbstractTwinmeActivity imple
             public void onCloseAbstractMenuViewAnimationEnd() {
 
                 viewGroup.removeView(menuPhotoView);
-
                 setStatusBarColor();
             }
         };
@@ -661,7 +665,7 @@ public class ConversationAppearanceActivity extends AbstractTwinmeActivity imple
         menuPhotoView.openMenu(true);
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void openMenuColor(String title, int color, int defaultColor) {
@@ -677,7 +681,12 @@ public class ConversationAppearanceActivity extends AbstractTwinmeActivity imple
             public void onSelectedColor(String color) {
 
                 menuSelectColorView.animationCloseMenu();
-                if (mSelectedPosition == ConversationAppearanceAdapter.SPACE_COLOR_POSITION) {
+                if (mSelectedItem == null) {
+                    return;
+                }
+
+                if (mSelectedItem.getType() ==
+                        UIConversationAppearanceItem.ConversationAppearanceItemType.SPACE_COLOR) {
                     updateMainColor(color);
                 } else {
                     updateCustomAppearanceColor(color);
@@ -708,7 +717,7 @@ public class ConversationAppearanceActivity extends AbstractTwinmeActivity imple
         menuSelectColorView.openMenu(title, hexColor, hexDefaultColor);
 
         int statusBarColor = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(statusBarColor, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(statusBarColor, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private String colorIntToHex(int color) {

@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2020-2024 twinlife SA.
+ *  Copyright (c) 2020-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -19,11 +19,16 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinme.models.Space;
+import org.twinlife.twinme.skin.Design;
 import org.twinlife.twinme.skin.DisplayMode;
 import org.twinlife.twinme.ui.rooms.InformationViewHolder;
 import org.twinlife.twinme.ui.settingsActivity.DisplayModeViewHolder;
 import org.twinlife.twinme.ui.settingsActivity.SettingSectionViewHolder;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 import org.twinlife.twinme.utils.SectionTitleViewHolder;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class SpaceAppearanceAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     private static final String LOG_TAG = "SpaceAppearanceAdapter";
@@ -41,14 +46,8 @@ public class SpaceAppearanceAdapter extends RecyclerView.Adapter<RecyclerView.Vi
     @NonNull
     private final SpaceAppearanceActivity mListActivity;
 
-    private final static int ITEM_COUNT = 6;
-
-    private static final int SECTION_INFO = 0;
-    private static final int SECTION_MODE = 1;
-    private static final int SECTION_APPEARANCE = 3;
-
-    private static final int POSITION_DISPLAY_MODE = 2;
-    private static final int POSITION_APPEARANCE_MAIN_COLOR = 4;
+    @NonNull
+    private final List<UISpaceApperanceItem> mItems = new ArrayList<>();
 
     private static final int TITLE = 0;
     private static final int INFO = 1;
@@ -63,6 +62,7 @@ public class SpaceAppearanceAdapter extends RecyclerView.Adapter<RecyclerView.Vi
         mListActivity = listActivity;
         mOnSpaceAppearanceClickListener = onSpaceAppearanceClickListener;
         setHasStableIds(true);
+        updateItems();
     }
 
     public void setSpace(Space space) {
@@ -76,7 +76,7 @@ public class SpaceAppearanceAdapter extends RecyclerView.Adapter<RecyclerView.Vi
             Log.d(LOG_TAG, "getItemCount");
         }
 
-        return ITEM_COUNT;
+        return mItems.size();
     }
 
     @Override
@@ -85,16 +85,24 @@ public class SpaceAppearanceAdapter extends RecyclerView.Adapter<RecyclerView.Vi
             Log.d(LOG_TAG, "getItemViewType: " + position);
         }
 
-        if (position == SECTION_INFO) {
-            return INFO;
-        } else if (position == SECTION_MODE || position == SECTION_APPEARANCE) {
-            return TITLE;
-        } else if (position == POSITION_DISPLAY_MODE) {
-            return DISPLAY_MODE;
-        } else if (position == POSITION_APPEARANCE_MAIN_COLOR) {
-            return COLOR;
-        } else {
-            return SUBSECTION;
+        UISpaceApperanceItem item = mItems.get(position);
+        switch (item.getType()) {
+            case INFO:
+                return INFO;
+
+            case MODE_TITLE:
+            case APPEARANCE_TITLE:
+                return TITLE;
+
+            case DISPLAY_MODE:
+                return DISPLAY_MODE;
+
+            case MAIN_COLOR:
+                return COLOR;
+
+            case CONVERSATION_APPEARANCE:
+            default:
+                return SUBSECTION;
         }
     }
 
@@ -105,24 +113,14 @@ public class SpaceAppearanceAdapter extends RecyclerView.Adapter<RecyclerView.Vi
         }
 
         int viewType = getItemViewType(position);
+        UISpaceApperanceItem item = mItems.get(position);
 
         if (viewType == INFO) {
             InformationViewHolder informationViewHolder = (InformationViewHolder) viewHolder;
-            informationViewHolder.onBind(mListActivity.getString(R.string.settings_space_view_header_message), false);
+            informationViewHolder.onBind(item.getTitle(), false);
         } else if (viewType == TITLE) {
             SectionTitleViewHolder sectionTitleViewHolder = (SectionTitleViewHolder) viewHolder;
-            switch (position) {
-                case SECTION_MODE:
-                    sectionTitleViewHolder.onBind(mListActivity.getString(R.string.personalization_view_mode), false);
-                    break;
-
-                case SECTION_APPEARANCE:
-                    sectionTitleViewHolder.onBind(mListActivity.getString(R.string.application_appearance), false);
-                    break;
-
-                default:
-                    break;
-            }
+            sectionTitleViewHolder.onBind(item.getTitle(), true);
         } else if (viewType == DISPLAY_MODE) {
             DisplayModeViewHolder displayModeViewHolder = (DisplayModeViewHolder) viewHolder;
             int displayMode = mListActivity.getDisplayMode().ordinal();
@@ -130,12 +128,28 @@ public class SpaceAppearanceAdapter extends RecyclerView.Adapter<RecyclerView.Vi
         } else if (viewType == SUBSECTION) {
             SettingSectionViewHolder settingSectionViewHolder = (SettingSectionViewHolder) viewHolder;
             settingSectionViewHolder.itemView.setOnClickListener(view -> mOnSpaceAppearanceClickListener.onConversationAppearanceClick());
-            settingSectionViewHolder.onBind(mListActivity.getString(R.string.conversations_view_title), true);
+            settingSectionViewHolder.onBind(item.getTitle(), true);
         } else if (viewType == COLOR) {
             AppearanceColorViewHolder appearanceColorViewHolder = (AppearanceColorViewHolder) viewHolder;
             appearanceColorViewHolder.itemView.setOnClickListener(view -> mOnSpaceAppearanceClickListener.onUpdateMainColorClick());
-            appearanceColorViewHolder.onBind(mListActivity.getMainColor(), mListActivity.getString(R.string.space_appearance_view_theme), null, false);
+            appearanceColorViewHolder.onBind(mListActivity.getMainColor(), item.getTitle(), null, false);
         }
+
+        if (viewHolder instanceof AbstractViewHolder) {
+            final AbstractViewHolder containerHolder = (AbstractViewHolder) viewHolder;
+            final boolean hasPrevious = position > 0 && isContainerItem(position - 1);
+            final boolean hasNext = position + 1 < mItems.size() && isContainerItem(position + 1);
+            containerHolder.configureContainer(Design.BOTTOM_SHEET_BACKGROUND_COLOR, AbstractViewHolder.DisplayMode.INSET, hasPrevious, hasNext);
+        }
+    }
+
+    private boolean isContainerItem(int position) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "isContainerItem: position=" + position);
+        }
+
+        final int viewType = getItemViewType(position);
+        return viewType == DISPLAY_MODE || viewType == COLOR || viewType == SUBSECTION;
     }
 
     @Override
@@ -172,5 +186,19 @@ public class SpaceAppearanceAdapter extends RecyclerView.Adapter<RecyclerView.Vi
         if (DEBUG) {
             Log.d(LOG_TAG, "onViewRecycled: viewHolder=" + viewHolder);
         }
+    }
+
+    private void updateItems() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "updateItems");
+        }
+
+        mItems.clear();
+        mItems.add(new UISpaceApperanceItem(UISpaceApperanceItem.Type.INFO, mListActivity.getString(R.string.settings_space_view_header_message)));
+        mItems.add(new UISpaceApperanceItem(UISpaceApperanceItem.Type.MODE_TITLE, mListActivity.getString(R.string.personalization_view_mode)));
+        mItems.add(new UISpaceApperanceItem(UISpaceApperanceItem.Type.DISPLAY_MODE, null));
+        mItems.add(new UISpaceApperanceItem(UISpaceApperanceItem.Type.APPEARANCE_TITLE, mListActivity.getString(R.string.application_appearance)));
+        mItems.add(new UISpaceApperanceItem(UISpaceApperanceItem.Type.MAIN_COLOR, mListActivity.getString(R.string.space_appearance_view_theme)));
+        mItems.add(new UISpaceApperanceItem(UISpaceApperanceItem.Type.CONVERSATION_APPEARANCE, mListActivity.getString(R.string.conversations_view_title)));
     }
 }

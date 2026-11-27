@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2015-2023 twinlife SA.
+ *  Copyright (c) 2015-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -10,11 +10,12 @@
 
 package org.twinlife.twinme.ui;
 
+import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.AssetFileDescriptor;
-import android.content.res.Resources;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Matrix;
@@ -32,7 +33,6 @@ import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Vibrator;
-import android.provider.MediaStore;
 import android.provider.Settings;
 import android.util.AttributeSet;
 import android.util.Log;
@@ -49,6 +49,7 @@ import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.WorkerThread;
 
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.BinaryBitmap;
@@ -71,12 +72,14 @@ import com.google.zxing.qrcode.QRCodeWriter;
 
 import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinlife.TwincodeURI;
+import org.twinlife.twinlife.util.Logger;
 import org.twinlife.twinme.skin.Design;
 import org.twinlife.twinme.utils.camera.CameraManager;
 import org.webrtc.Size;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
@@ -113,6 +116,8 @@ public abstract class AbstractScannerActivity extends AbstractTwinmeActivity imp
     private static final boolean DEBUG = false;
 
     private static final int MAX_RESULT_POINTS = 20;
+    // Maximum width and height of an image loaded from the gallery to decode a QR-code.
+    private static final int MAX_QRCODE_IMAGE_SIZE = 2048;
     private static final long ANIMATION_DELAY = 80L;
 
     private static final int QRCODE_PIXEL_WIDTH = 295;
@@ -575,7 +580,6 @@ public abstract class AbstractScannerActivity extends AbstractTwinmeActivity imp
     protected boolean mDeferredSelectBackup = false;
     private boolean mQRCodeScanned = false;
     protected boolean mCameraGranted = false;
-    private boolean mProblemSent = false;
     protected boolean mScanSelect = true;
 
     // On some old devices, the image analysis of the first frame received takes a huge amount of time
@@ -785,6 +789,7 @@ public abstract class AbstractScannerActivity extends AbstractTwinmeActivity imp
         }
     }
 
+    @WorkerThread
     @Override
     public boolean onPicture(@NonNull byte[] data, int width, int height) {
         if (DEBUG) {
@@ -813,9 +818,7 @@ public abstract class AbstractScannerActivity extends AbstractTwinmeActivity imp
         } catch (ReaderException | OutOfMemoryError exception) {
             // continue
         } catch (Exception otherException) {
-            if (!mProblemSent) {
-                mProblemSent = true;
-
+            if (Logger.ERROR) {
                 String pb = "QR-code exception: " +
                         otherException +
                         "\n" +
@@ -827,7 +830,7 @@ public abstract class AbstractScannerActivity extends AbstractTwinmeActivity imp
                         " width=" + mFramingRectInPreview.width() + " height=" + mFramingRectInPreview.height() +
                         "\nView area left=" + mViewFinder.mRectArea.left + " top=" + mViewFinder.mRectArea.top +
                         " width=" + mViewFinder.mRectArea.width() + " height=" + mViewFinder.mRectArea.height();
-                // SCz getTwinmeContext().sendProblemReport(LOG_TAG, pb);
+                Logger.error(LOG_TAG, pb);
             }
             return false;
 
@@ -1009,46 +1012,93 @@ public abstract class AbstractScannerActivity extends AbstractTwinmeActivity imp
             Log.d(LOG_TAG, "onPickMediaInGallery: " + uri);
         }
 
-        if (uri != null) {
-            boolean found = false;
+        if (uri == null) {
+            return;
+        }
 
-            // When we are back from image selection, the beep manager is gone and it will be created by onRestore().
-            // We need it in case the image is a valid QR-code since handleDecode() will use it!.
-            if (mBeepManager == null) {
-                mBeepManager = new BeepManager();
-            }
-            try {
-                Bitmap bitmap = MediaStore.Images.Media.getBitmap(this.getContentResolver(), uri);
-                if (bitmap != null) {
-                    LuminanceSource source = new RGBLuminanceSource(bitmap);
-                    BinaryBitmap binaryBitmap = new BinaryBitmap(new HybridBinarizer(source));
-                    QRCodeReader reader = new QRCodeReader();
-                    try {
-                        Result result = reader.decode(binaryBitmap);
-                        handleDecode(result);
-                        found = true;
-                    } catch (NotFoundException e) {
-                        Log.d(LOG_TAG, "NotFoundException: " + e);
-                    } catch (ChecksumException e) {
-                        Log.d(LOG_TAG, "ChecksumException: " + e);
-                    } catch (FormatException e) {
-                        Log.d(LOG_TAG, "FormatException: " + e);
-                    }
+        // When we are back from image selection, the beep manager is gone and it will be created by onRestore().
+        // We need it in case the image is a valid QR-code since handleDecode() will use it!.
+        if (mBeepManager == null) {
+            mBeepManager = new BeepManager();
+        }
+
+        // Load and decode the image from the twinlife thread: the image can be large.
+        runOnTwinlifeThread(() -> {
+            final Result result = decodeQRCode(uri);
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) {
+                    return;
                 }
-            } catch (IOException e) {
-                Log.d(LOG_TAG, "FormatException: " + e);
-            } catch (OutOfMemoryError e) {
-                Log.e(LOG_TAG, "OutOfMemoryError: " + e);
-            }
 
-            if (!found) {
-                if (mPaused) {
+                if (result != null) {
+                    handleDecode(result);
+                } else if (mPaused) {
                     mShowAlertOnResume = true;
                 } else {
                     incorrectQRCode(getString(R.string.capture_view_incorrect_qrcode));
                 }
+            });
+        });
+    }
+
+    /**
+     * Load the image with a size limited to MAX_QRCODE_IMAGE_SIZE and decode the QR-code it contains.
+     * Called from the twinlife thread.
+     *
+     * @param uri the image selected by the user.
+     * @return the QR-code or null if the image cannot be loaded or does not contain a valid QR-code.
+     */
+    @WorkerThread
+    @Nullable
+    private Result decodeQRCode(@NonNull Uri uri) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "decodeQRCode: " + uri);
+        }
+
+        final ContentResolver resolver = getContentResolver();
+        final BitmapFactory.Options options = new BitmapFactory.Options();
+        options.inJustDecodeBounds = true;
+        try (InputStream inputStream = resolver.openInputStream(uri)) {
+            BitmapFactory.decodeStream(inputStream, null, options);
+        } catch (IOException | SecurityException exception) {
+            Log.d(LOG_TAG, "Cannot read image: " + exception);
+            return null;
+        }
+        if (options.outWidth <= 0 || options.outHeight <= 0) {
+            return null;
+        }
+
+        int sampleSize = 1;
+        while (options.outWidth / sampleSize > MAX_QRCODE_IMAGE_SIZE || options.outHeight / sampleSize > MAX_QRCODE_IMAGE_SIZE) {
+            sampleSize *= 2;
+        }
+        options.inJustDecodeBounds = false;
+        options.inSampleSize = sampleSize;
+
+        Bitmap bitmap = null;
+        try (InputStream inputStream = resolver.openInputStream(uri)) {
+            bitmap = BitmapFactory.decodeStream(inputStream, null, options);
+            if (bitmap == null) {
+                return null;
+            }
+
+            final LuminanceSource source = new RGBLuminanceSource(bitmap);
+            final BinaryBitmap binaryBitmap = new BinaryBitmap(new HybridBinarizer(source));
+            final QRCodeReader reader = new QRCodeReader();
+            return reader.decode(binaryBitmap);
+
+        } catch (NotFoundException | ChecksumException | FormatException exception) {
+            Log.d(LOG_TAG, "No QR-code found: " + exception);
+        } catch (IOException | SecurityException exception) {
+            Log.d(LOG_TAG, "Cannot read image: " + exception);
+        } catch (OutOfMemoryError error) {
+            Log.e(LOG_TAG, "OutOfMemoryError: " + error);
+        } finally {
+            if (bitmap != null) {
+                bitmap.recycle();
             }
         }
+        return null;
     }
 
     protected void updateQRCode(@Nullable String url) {

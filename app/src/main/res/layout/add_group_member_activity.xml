@@ -13,6 +13,12 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />
 
+    <View
+        android:id="@+id/add_group_member_activity_background"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/add_group_member_activity_tool_bar"/>
+
     <androidx.percentlayout.widget.PercentRelativeLayout
         android:id="@+id/add_group_member_activity_search_view"
         android:layout_width="match_parent"
@@ -59,27 +65,51 @@
             app:layout_marginEndPercent="6.4%" />
 
     </androidx.percentlayout.widget.PercentRelativeLayout>
-
-    <androidx.percentlayout.widget.PercentRelativeLayout
-        android:id="@+id/add_group_member_activity_layout_save_view"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@+id/add_group_member_activity_search_view"
-        android:visibility="gone">
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/add_group_member_activity_selected_list_view"
-            android:layout_height="match_parent"
-            android:layout_width="match_parent"
-            app:layout_marginStartPercent="4%"
-            app:layout_marginEndPercent="4%" />
-    </androidx.percentlayout.widget.PercentRelativeLayout>
-
+    
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/add_group_member_activity_list_view"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_below="@+id/add_group_member_activity_layout_save_view" />
+        android:layout_below="@+id/add_group_member_activity_search_view"
+        android:layout_above="@+id/add_group_member_activity_bottom_view" />
+
+    <RelativeLayout
+        android:id="@+id/add_group_member_activity_bottom_view"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:visibility="gone">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/add_group_member_activity_selected_list_view"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_centerVertical="true" />
+
+        <RelativeLayout
+            android:id="@+id/add_group_member_activity_done_view"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:contentDescription="@string/application_ok">
+
+            <TextView
+                android:id="@+id/add_group_member_activity_done_text_view"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:layout_centerInParent="true"
+                android:text="@string/application_ok"/>
+
+        </RelativeLayout>
+
+        <View
+            android:id="@+id/add_group_member_activity_bottom_header_view"
+            android:layout_width="match_parent"
+            android:layout_height="0.5dp" />
+
+    </RelativeLayout>
 
     <ProgressBar
         android:id="@+id/add_group_member_activity_progress_bar"

@@ -30,9 +30,9 @@ public class UISelectableContactViewHolder extends UIContactViewHolder<UISelecta
     private final View mSelectionLayout;
     private boolean mShowSelection;
 
-    public UISelectableContactViewHolder(AbstractTwinmeService service, View view, @IdRes int nameId, @IdRes int avatarId, @IdRes int certifiedId, @IdRes int separatorId, boolean showSelection) {
+    public UISelectableContactViewHolder(AbstractTwinmeService service, View view, @IdRes int containerId, @IdRes int nameId, @IdRes int avatarId, @IdRes int certifiedId, @IdRes int separatorId, boolean showSelection) {
 
-        super(service, view, nameId, avatarId, 0, 0, 0, 0, certifiedId, separatorId, Design.FONT_REGULAR32);
+        super(service, view, containerId, nameId, avatarId, 0, 0, 0, 0, certifiedId, separatorId, Design.FONT_REGULAR32);
 
         mSelectionLayout = view.findViewById(R.id.add_group_member_activity_contact_layout_image);
 

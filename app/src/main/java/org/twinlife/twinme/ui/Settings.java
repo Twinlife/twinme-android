@@ -64,6 +64,7 @@ public class Settings {
 
     // Message settings
     public static final IntConfig qualityMedia = new IntConfig("settings_activity_quality_media", TwinmeApplication.QualityMedia.ORIGINAL.ordinal(), "85F98FDE-5C4E-11ED-9B6A-0242AC120002");
+    public static final StringConfig reactionOrder = new StringConfig("conversation_activity_reaction_order", null, "3E23A857-6C68-4C71-8B8E-81C6D47C3AC2");
 
     // Notification settings
     public static final BooleanConfig displayNotificationSender = new BooleanConfig("settings_activity_display_notification_sender", true, "2BA7FFAC-7992-4828-B2F3-D27A6F5D9AAB");
@@ -113,6 +114,8 @@ public class Settings {
     public static final InternalBooleanConfig showVerifyBackupOnboarding = new InternalBooleanConfig("settings_activity_show_verify_backup_onboarding", true);
     public static final InternalBooleanConfig showBetaBackupOnboarding = new InternalBooleanConfig("settings_activity_show_beta_backup_onboarding", true);
     public static final InternalBooleanConfig showShareContactOnboarding = new InternalBooleanConfig("settings_activity_show_share_contact_onboarding", true);
+    public static final InternalBooleanConfig showAuthenticationSection = new InternalBooleanConfig("settings_advanced_activity_show_authentication_section", false);
+    public static final InternalBooleanConfig showWallet = new InternalBooleanConfig("settings_activity_show_wallet", false);
 
     public static final InternalBooleanConfig showWarningBackgroundLocation = new InternalBooleanConfig("settings_activity_show_warning_location_background", true);
     public static final InternalBooleanConfig showWarningExactLocation = new InternalBooleanConfig("settings_activity_show_warning_exact_location", true);
@@ -482,7 +485,7 @@ public class Settings {
             return mValue;
         }
 
-        InternalBooleanConfig setBoolean(boolean value) {
+        public InternalBooleanConfig setBoolean(boolean value) {
             mValue = value;
             if (sConfiguration != null) {
                 sConfiguration.setBoolean(mName, mValue);

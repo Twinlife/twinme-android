@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2025 twinlife SA.
+ *  Copyright (c) 2025-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -292,7 +292,7 @@ public class ProxyActivity extends AbstractTwinmeActivity implements ProxyServic
         float[] outerRadii = new float[]{radius, radius, radius, radius, radius, radius, radius, radius};
 
         ShapeDrawable containerViewBackground = new ShapeDrawable(new RoundRectShape(outerRadii, null, null));
-        containerViewBackground.getPaint().setColor(Design.POPUP_BACKGROUND_COLOR);
+        containerViewBackground.getPaint().setColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         mContainerView.setBackground(containerViewBackground);
 
         mQRCodeView = findViewById(R.id.proxy_activity_qrcode_view);
@@ -603,7 +603,7 @@ public class ProxyActivity extends AbstractTwinmeActivity implements ProxyServic
         if (bitmapToSave != null) {
             new SaveTwincodeBackgroundAction(this, bitmapToSave, R.string.capture_view_qrcode_saved).start();
         } else {
-            toast(getString(R.string.application_operation_failure));
+            toast(getString(org.twinlife.twinme.android.R.string.application_operation_failure));
         }
     }
 

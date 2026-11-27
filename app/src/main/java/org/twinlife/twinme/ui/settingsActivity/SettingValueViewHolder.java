@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2020-2021 twinlife SA.
+ *  Copyright (c) 2020-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -18,7 +18,6 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
 
 import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinlife.DisplayCallsMode;
@@ -26,11 +25,15 @@ import org.twinlife.twinme.skin.Design;
 import org.twinlife.twinme.ui.Settings;
 import org.twinlife.twinme.ui.TwinmeApplication;
 import org.twinlife.twinme.utils.Utils;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 
-public class SettingValueViewHolder extends RecyclerView.ViewHolder {
+public class SettingValueViewHolder extends AbstractViewHolder {
 
     private static final float DESIGN_TEXT_WIDTH_PERCENT = 0.56f;
     private static final float DESIGN_TEXT_LARGE_WIDTH_PERCENT = 0.8267f;
+    private static final int DESIGN_ICON_WIDTH = 21;
+    private static final int DESIGN_ICON_HEIGHT = 34;
+    private static final int DESIGN_HORIZONTAL_MARGIN = 34;
 
     private final TextView mTextView;
     private final TextView mValueView;
@@ -42,22 +45,40 @@ public class SettingValueViewHolder extends RecyclerView.ViewHolder {
 
     public SettingValueViewHolder(@NonNull View view) {
 
-        super(view);
+        super(view, R.id.settings_activity_item_container_view, R.id.settings_activity_item_separator_view);
 
         ViewGroup.LayoutParams layoutParams = view.getLayoutParams();
         layoutParams.height = Design.SECTION_HEIGHT;
         view.setLayoutParams(layoutParams);
-        view.setBackgroundColor(Design.WHITE_COLOR);
+        setContainerBackgroundColor(Design.WHITE_COLOR);
 
         mTextView = view.findViewById(R.id.settings_activity_item_title_view);
         Design.updateTextFont(mTextView, Design.FONT_REGULAR32);
         mTextView.setTextColor(Design.FONT_COLOR_DEFAULT);
 
+        ViewGroup.MarginLayoutParams marginLayoutParams = (ViewGroup.MarginLayoutParams) mTextView.getLayoutParams();
+        marginLayoutParams.leftMargin = (int) (DESIGN_HORIZONTAL_MARGIN * Design.WIDTH_RATIO);
+        marginLayoutParams.rightMargin = (int) (DESIGN_HORIZONTAL_MARGIN * Design.WIDTH_RATIO);
+        mTextView.setLayoutParams(marginLayoutParams);
+
         mValueView = view.findViewById(R.id.settings_activity_item_value_view);
         Design.updateTextFont(mValueView, Design.FONT_REGULAR32);
         mValueView.setTextColor(Design.FONT_COLOR_DEFAULT);
 
+        marginLayoutParams = (ViewGroup.MarginLayoutParams) mValueView.getLayoutParams();
+        marginLayoutParams.rightMargin = (int) (DESIGN_HORIZONTAL_MARGIN * Design.WIDTH_RATIO);
+        mValueView.setLayoutParams(marginLayoutParams);
+
         mSelectImageView = view.findViewById(R.id.settings_activity_item_image_view);
+
+        layoutParams = mSelectImageView.getLayoutParams();
+        layoutParams.width = (int) (DESIGN_ICON_WIDTH * Design.WIDTH_RATIO);
+        layoutParams.height = (int) (DESIGN_ICON_HEIGHT * Design.HEIGHT_RATIO);
+        mSelectImageView.setLayoutParams(layoutParams);
+
+        marginLayoutParams = (ViewGroup.MarginLayoutParams) mSelectImageView.getLayoutParams();
+        marginLayoutParams.rightMargin = (int) (DESIGN_HORIZONTAL_MARGIN * Design.WIDTH_RATIO);
+        mSelectImageView.setLayoutParams(marginLayoutParams);
     }
 
     public void onBind(@NonNull UISetting<?> uiSetting, boolean visible, Runnable runnable) {
@@ -114,10 +135,6 @@ public class SettingValueViewHolder extends RecyclerView.ViewHolder {
             layoutParams.height = 0;
         }
 
-        float textViewWidth = Design.DISPLAY_WIDTH * DESIGN_TEXT_LARGE_WIDTH_PERCENT;
-        layoutParams = mTextView.getLayoutParams();
-        layoutParams.width = (int) textViewWidth;
-
         updateFont();
         updateColor();
     }
@@ -168,7 +185,6 @@ public class SettingValueViewHolder extends RecyclerView.ViewHolder {
 
     private void updateColor() {
 
-        itemView.setBackgroundColor(Design.WHITE_COLOR);
         mTextView.setTextColor(Design.FONT_COLOR_DEFAULT);
     }
 }

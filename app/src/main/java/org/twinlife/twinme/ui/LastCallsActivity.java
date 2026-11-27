@@ -631,7 +631,7 @@ public class LastCallsActivity extends AbstractTwinmeActivity implements CallsSe
         deleteConfirmView.show();
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void resetCalls() {
@@ -677,7 +677,7 @@ public class LastCallsActivity extends AbstractTwinmeActivity implements CallsSe
                     ViewGroup viewGroup = findViewById(R.id.last_calls_activity_layout);
 
                     PremiumFeatureConfirmView premiumFeatureConfirmView = new PremiumFeatureConfirmView(this, null);
-                    premiumFeatureConfirmView.initWithPremiumFeature(new UIPremiumFeature(this, UIPremiumFeature.FeatureType.GROUP_CALL));
+                    premiumFeatureConfirmView.initWithPremiumFeature(new UIPremiumFeature(this, UIPremiumFeature.FeatureType.GROUP_CALL), getTwinmeApplication());
 
                     AbstractBottomSheetView.Observer observer = new AbstractBottomSheetView.Observer() {
                         @Override
@@ -709,7 +709,7 @@ public class LastCallsActivity extends AbstractTwinmeActivity implements CallsSe
                     premiumFeatureConfirmView.show();
 
                     int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-                    setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+                    setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
                 } else {
                     Group group = (Group) mUIContact.getContact();
                     if ((callDescriptor.isVideo() && group.getCapabilities().hasVideo()) || (!callDescriptor.isVideo() && group.getCapabilities().hasAudio())) {
@@ -781,7 +781,7 @@ public class LastCallsActivity extends AbstractTwinmeActivity implements CallsSe
         callAgainConfirmView.show();
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void onUICallDeleteClick(UICall uiCall) {

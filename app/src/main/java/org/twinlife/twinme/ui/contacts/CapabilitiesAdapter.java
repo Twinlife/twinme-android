@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2021-2024 twinlife SA.
+ *  Copyright (c) 2021-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -20,14 +20,17 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.twinlife.device.android.twinme.R;
-import org.twinlife.twinme.models.LinkValidity;
-import org.twinlife.twinme.models.Zoomable;
 import org.twinlife.twinme.models.schedule.Date;
 import org.twinlife.twinme.models.schedule.Time;
+import org.twinlife.twinme.models.Zoomable;
 import org.twinlife.twinme.skin.Design;
 import org.twinlife.twinme.ui.conversationActivity.SelectValueViewHolder;
 import org.twinlife.twinme.ui.rooms.InformationViewHolder;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 import org.twinlife.twinme.utils.SectionTitleViewHolder;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class CapabilitiesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     private static final String LOG_TAG = "CapabilitiesAdapter";
@@ -35,54 +38,29 @@ public class CapabilitiesAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
 
     private final AbstractCapabilitiesActivity mCapabilitiesActivity;
 
-    private static int ITEM_COUNT = 12;
-
-    private static final int SECTION_PERMISSION = 0;
-    private static final int POSITION_ALLOW_AUDIO_CALL = 1;
-    private static final int POSITION_ALLOW_VIDEO_CALL = 2;
-
-    private static int SECTION_CAMERA_CONTROL = 3;
-    private static int POSITION_CAMERA_CONTROL_INFORMATION = 4;
-    private static int POSITION_SELECT_CAMERA_CONTROL = 5;
-
-    private static int SECTION_ENABLE_SCHEDULE = 6;
-    private static int POSITION_ENABLE_SCHEDULE_INFORMATION = 7;
-    private static int POSITION_ENABLE_SCHEDULE = 8;
-
-    private static int POSITION_SCHEDULE_START = 9;
-    private static int POSITION_SCHEDULE_END = 10;
-
-    private static int SECTION_ANSWERING_AUTOMATIC = 11;
-    private static int POSITION_ALLOW_ANSWERING_AUTOMATIC = 12;
-    private static int POSITION_INFO_ANSWERING_AUTOMATIC = 13;
+    @NonNull
+    private final List<UICapabilityItem> mItems = new ArrayList<>();
 
     private static final int SWITCH = 1;
-    private static final int SCHEDULE = 2;
-    private static final int SECTION = 3;
-    private static final int INFO = 4;
-    private static final int VALUE = 5;
+    private static final int SECTION = 2;
+    private static final int INFO = 3;
+    private static final int VALUE = 4;
+    private static final int SCHEDULE = 5;
 
     public CapabilitiesAdapter(AbstractCapabilitiesActivity listActivity) {
 
         mCapabilitiesActivity = listActivity;
         setHasStableIds(true);
+        loadItems();
+    }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            ITEM_COUNT = 9;
+    public void refreshItems() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "refreshItems");
         }
 
-        if (mCapabilitiesActivity.isGroup()) {
-            ITEM_COUNT = 6;
-            SECTION_ANSWERING_AUTOMATIC = -1;
-            POSITION_ALLOW_ANSWERING_AUTOMATIC = -1;
-            POSITION_INFO_ANSWERING_AUTOMATIC = -1;
-            SECTION_CAMERA_CONTROL = -1;
-            POSITION_CAMERA_CONTROL_INFORMATION = -1;
-            POSITION_SELECT_CAMERA_CONTROL = -1;
-            SECTION_ENABLE_SCHEDULE = 3;
-            POSITION_ENABLE_SCHEDULE_INFORMATION = 4;
-            POSITION_ENABLE_SCHEDULE = 5;
-        }
+        loadItems();
+        notifyItemRangeChanged(0, mItems.size());
     }
 
     @Override
@@ -91,38 +69,13 @@ public class CapabilitiesAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
             Log.d(LOG_TAG, "getItemCount");
         }
 
-        if (mCapabilitiesActivity.scheduleEnable()) {
-            if (mCapabilitiesActivity.isGroup()) {
-                POSITION_SCHEDULE_START = 6;
-                POSITION_SCHEDULE_END = 7;
-                SECTION_ANSWERING_AUTOMATIC = -1;
-                POSITION_ALLOW_ANSWERING_AUTOMATIC = -1;
-                POSITION_INFO_ANSWERING_AUTOMATIC = -1;
-            } else {
-                POSITION_SCHEDULE_START = 9;
-                POSITION_SCHEDULE_END = 10;
-                SECTION_ANSWERING_AUTOMATIC = 11;
-                POSITION_ALLOW_ANSWERING_AUTOMATIC = 12;
-                POSITION_INFO_ANSWERING_AUTOMATIC = 13;
-            }
+        return mItems.size();
+    }
 
-            return ITEM_COUNT + 2;
-        }
+    @Override
+    public long getItemId(int position) {
 
-        POSITION_SCHEDULE_START = -1;
-        POSITION_SCHEDULE_END = -1;
-
-        if (mCapabilitiesActivity.isGroup()) {
-            SECTION_ANSWERING_AUTOMATIC = -1;
-            POSITION_ALLOW_ANSWERING_AUTOMATIC = -1;
-            POSITION_INFO_ANSWERING_AUTOMATIC = -1;
-        } else {
-            SECTION_ANSWERING_AUTOMATIC = 11;
-            POSITION_ALLOW_ANSWERING_AUTOMATIC = 12;
-            POSITION_INFO_ANSWERING_AUTOMATIC = 13;
-        }
-
-        return ITEM_COUNT;
+        return mItems.get(position).getType().ordinal();
     }
 
     @Override
@@ -131,16 +84,29 @@ public class CapabilitiesAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
             Log.d(LOG_TAG, "getItemViewType: " + position);
         }
 
-        if (position == POSITION_SCHEDULE_START || position == POSITION_SCHEDULE_END) {
-            return SCHEDULE;
-        } else if (position == SECTION_PERMISSION || position == SECTION_ENABLE_SCHEDULE || position == SECTION_ANSWERING_AUTOMATIC || position == SECTION_CAMERA_CONTROL) {
-            return SECTION;
-        } else if (position == POSITION_CAMERA_CONTROL_INFORMATION || position == POSITION_ENABLE_SCHEDULE_INFORMATION || position == POSITION_INFO_ANSWERING_AUTOMATIC) {
-            return INFO;
-        } else if (position == POSITION_SELECT_CAMERA_CONTROL) {
-            return VALUE;
-        } else {
-            return SWITCH;
+        UICapabilityItem item = mItems.get(position);
+
+        switch (item.getType()) {
+            case SECTION_PERMISSION:
+            case SECTION_CAMERA_CONTROL:
+            case SECTION_ENABLE_SCHEDULE:
+            case SECTION_ANSWERING_AUTOMATIC:
+                return SECTION;
+
+            case CAMERA_CONTROL_INFORMATION:
+            case ENABLE_SCHEDULE_INFORMATION:
+            case INFO_ANSWERING_AUTOMATIC:
+                return INFO;
+
+            case SELECT_CAMERA_CONTROL:
+                return VALUE;
+
+            case SCHEDULE_START:
+            case SCHEDULE_END:
+                return SCHEDULE;
+
+            default:
+                return SWITCH;
         }
     }
 
@@ -151,6 +117,7 @@ public class CapabilitiesAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         }
 
         int viewType = getItemViewType(position);
+        UICapabilityItem item = mItems.get(position);
 
         if (viewType == SWITCH && viewHolder instanceof CapabilityViewHolder) {
             CapabilityViewHolder capabilityViewHolder = (CapabilityViewHolder) viewHolder;
@@ -160,19 +127,19 @@ public class CapabilitiesAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
             int switchTag;
             boolean isEnabled = true;
 
-            if (position == POSITION_ALLOW_AUDIO_CALL) {
+            if (item.getType() == UICapabilityItem.CapabilityItemType.ALLOW_AUDIO_CALL) {
                 title = mCapabilitiesActivity.getString(R.string.contact_capabilities_view_information_audio_call);
                 switchTag = ContactCapabilitiesActivity.VOICE_CALL_SWITCH;
                 isSelected = mCapabilitiesActivity.allowAudioCall();
-            } else if (position == POSITION_ALLOW_VIDEO_CALL) {
+            } else if (item.getType() == UICapabilityItem.CapabilityItemType.ALLOW_VIDEO_CALL) {
                 title = mCapabilitiesActivity.getString(R.string.contact_capabilities_view_information_video_call);
                 switchTag = ContactCapabilitiesActivity.VIDEO_CALL_SWITCH;
                 isSelected = mCapabilitiesActivity.allowVideoCall();
-            } else if (position == POSITION_ENABLE_SCHEDULE) {
+            } else if (item.getType() == UICapabilityItem.CapabilityItemType.ENABLE_SCHEDULE) {
                 title = mCapabilitiesActivity.getString(R.string.show_call_view_settings_limited);
                 switchTag = ContactCapabilitiesActivity.SCHEDULE_SWITCH;
                 isSelected = mCapabilitiesActivity.scheduleEnable();
-            } else if (position == POSITION_ALLOW_ANSWERING_AUTOMATIC) {
+            } else if (item.getType() == UICapabilityItem.CapabilityItemType.ALLOW_ANSWERING_AUTOMATIC) {
                 title = mCapabilitiesActivity.getString(R.string.contact_capabilities_view_automatic_answering);
                 switchTag = ContactCapabilitiesActivity.ANSWERING_AUTOMATIC_SWITCH;
                 isSelected = mCapabilitiesActivity.allowAnsweringAutomatic();
@@ -182,54 +149,41 @@ public class CapabilitiesAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
 
             CompoundButton.OnCheckedChangeListener onCheckedChangeListener = (compoundButton, value) -> mCapabilitiesActivity.onSettingChangeValue(switchTag, value);
             capabilityViewHolder.onBind(title, switchTag, isEnabled, isSelected, onCheckedChangeListener);
-        } else if (viewType == SCHEDULE  && viewHolder instanceof ScheduleViewHolder) {
+        } else if (viewType == SCHEDULE && viewHolder instanceof ScheduleViewHolder) {
             ScheduleViewHolder scheduleViewHolder = (ScheduleViewHolder) viewHolder;
-            Date date;
-            Time time;
-            Runnable dateRunnable = null;
-            Runnable timeRunnable = null;
-            AbstractCapabilitiesActivity.ScheduleType scheduleType;
-            if (position == POSITION_SCHEDULE_START) {
-                date = mCapabilitiesActivity.getScheduleStartDate();
-                time = mCapabilitiesActivity.getScheduleStartTime();
-                dateRunnable = () -> mCapabilitiesActivity.onDateClick(AbstractCapabilitiesActivity.ScheduleType.START);
-                timeRunnable = () -> mCapabilitiesActivity.onTimeClick(AbstractCapabilitiesActivity.ScheduleType.START);
-                scheduleType = AbstractCapabilitiesActivity.ScheduleType.START;
-            } else {
-                date = mCapabilitiesActivity.getScheduleEndDate();
-                time = mCapabilitiesActivity.getScheduleEndTime();
-                dateRunnable = () -> mCapabilitiesActivity.onDateClick(AbstractCapabilitiesActivity.ScheduleType.END);
-                timeRunnable = () -> mCapabilitiesActivity.onTimeClick(AbstractCapabilitiesActivity.ScheduleType.END);
-                scheduleType = AbstractCapabilitiesActivity.ScheduleType.END;
-            }
-
-            scheduleViewHolder.onBind(mCapabilitiesActivity, scheduleType, date, time, dateRunnable, timeRunnable);
+            final AbstractCapabilitiesActivity.ScheduleType scheduleType =
+                    item.getType() == UICapabilityItem.CapabilityItemType.SCHEDULE_START
+                            ? AbstractCapabilitiesActivity.ScheduleType.START
+                            : AbstractCapabilitiesActivity.ScheduleType.END;
+            final Date date = scheduleType == AbstractCapabilitiesActivity.ScheduleType.START
+                    ? mCapabilitiesActivity.getScheduleStartDate() : mCapabilitiesActivity.getScheduleEndDate();
+            final Time time = scheduleType == AbstractCapabilitiesActivity.ScheduleType.START
+                    ? mCapabilitiesActivity.getScheduleStartTime() : mCapabilitiesActivity.getScheduleEndTime();
+            scheduleViewHolder.onBind(mCapabilitiesActivity, scheduleType, date, time,
+                    () -> mCapabilitiesActivity.onDateClick(scheduleType),
+                    () -> mCapabilitiesActivity.onTimeClick(scheduleType));
         } else if (viewType == SECTION && viewHolder instanceof SectionTitleViewHolder) {
             SectionTitleViewHolder sectionTitleViewHolder = (SectionTitleViewHolder) viewHolder;
-
             String title = "";
-            boolean hideSeparator = false;
             Runnable runnable = null;
-            if (position == SECTION_PERMISSION) {
+            if (item.getType() == UICapabilityItem.CapabilityItemType.SECTION_PERMISSION) {
                 title = mCapabilitiesActivity.getString(R.string.settings_view_authorization_title);
-            } else if (position == SECTION_CAMERA_CONTROL) {
+            } else if (item.getType() == UICapabilityItem.CapabilityItemType.SECTION_CAMERA_CONTROL) {
                 title = mCapabilitiesActivity.getString(R.string.call_view_camera_control);
-                hideSeparator = true;
                 runnable = () -> mCapabilitiesActivity.showOnboardingView(true);
-            } else if (position == SECTION_ENABLE_SCHEDULE) {
+            } else if (item.getType() == UICapabilityItem.CapabilityItemType.SECTION_ENABLE_SCHEDULE) {
                 title = mCapabilitiesActivity.getString(R.string.show_call_view_schedule_call);
-                hideSeparator = true;
             }
-            sectionTitleViewHolder.onBind(title, hideSeparator, null, runnable);
+            sectionTitleViewHolder.onBind(title, true, null, runnable);
         } else if (viewType == INFO && viewHolder instanceof InformationViewHolder) {
             InformationViewHolder informationViewHolder = (InformationViewHolder) viewHolder;
 
             String text = "";
             boolean isSubTitle = false;
-            if (position == POSITION_CAMERA_CONTROL_INFORMATION) {
+            if (item.getType() == UICapabilityItem.CapabilityItemType.CAMERA_CONTROL_INFORMATION) {
                 text = mCapabilitiesActivity.getString(R.string.contact_capabilities_view_camera_control_information);
                 isSubTitle = true;
-            }  else if (position == POSITION_ENABLE_SCHEDULE_INFORMATION) {
+            } else if (item.getType() == UICapabilityItem.CapabilityItemType.ENABLE_SCHEDULE_INFORMATION) {
                 text = mCapabilitiesActivity.isGroup() ? mCapabilitiesActivity.getString(R.string.group_capabilities_view_information_programmed_call) : mCapabilitiesActivity.getString(R.string.contact_capabilities_view_information_programmed_call);
                 isSubTitle = true;
             } else {
@@ -246,9 +200,9 @@ public class CapabilitiesAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
             selectValueViewHolder.itemView.setOnClickListener(v -> mCapabilitiesActivity.onSelectControlCamera());
 
             String value;
-            if (mCapabilitiesActivity.getZoomable().equals(Zoomable.NEVER)) {
+            if (mCapabilitiesActivity.getZoomable() == Zoomable.NEVER) {
                 value = mCapabilitiesActivity.getString(R.string.contact_capabilities_view_camera_control_never);
-            } else if (mCapabilitiesActivity.getZoomable().equals(Zoomable.ALLOW)) {
+            } else if (mCapabilitiesActivity.getZoomable() == Zoomable.ALLOW) {
                 value = mCapabilitiesActivity.getString(R.string.contact_capabilities_view_camera_control_allow);
             } else {
                 value = mCapabilitiesActivity.getString(R.string.contact_capabilities_view_camera_control_ask);
@@ -256,6 +210,22 @@ public class CapabilitiesAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
 
             selectValueViewHolder.onBind(null, value, false, Design.WHITE_COLOR);
         }
+
+        if (viewHolder instanceof AbstractViewHolder) {
+            final AbstractViewHolder containerHolder = (AbstractViewHolder) viewHolder;
+            final boolean hasPrevious = position > 0 && isContainerItem(position - 1);
+            final boolean hasNext = position + 1 < mItems.size() && isContainerItem(position + 1);
+            containerHolder.configureContainer(Design.BOTTOM_SHEET_BACKGROUND_COLOR, AbstractViewHolder.DisplayMode.INSET, hasPrevious, hasNext);
+        }
+    }
+
+    private boolean isContainerItem(int position) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "isContainerItem: position=" + position);
+        }
+
+        final int viewType = getItemViewType(position);
+        return viewType == SWITCH || viewType == VALUE || viewType == SCHEDULE;
     }
 
     @Override
@@ -274,12 +244,12 @@ public class CapabilitiesAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         } else if (viewType == INFO) {
             convertView = inflater.inflate(R.layout.settings_room_activity_information_item, parent, false);
             return new InformationViewHolder(convertView);
-        } else if (viewType == SCHEDULE) {
-            convertView = inflater.inflate(R.layout.contact_capabilities_activity_schedule_item, parent, false);
-            return new ScheduleViewHolder(convertView);
         } else if (viewType == SWITCH) {
             convertView = inflater.inflate(R.layout.contact_capabilities_activity_item, parent, false);
             return new CapabilityViewHolder(convertView);
+        } else if (viewType == SCHEDULE) {
+            convertView = inflater.inflate(R.layout.contact_capabilities_activity_schedule_item, parent, false);
+            return new ScheduleViewHolder(convertView);
         } else {
             convertView = inflater.inflate(R.layout.select_value_item, parent, false);
             return new SelectValueViewHolder(convertView);
@@ -290,6 +260,38 @@ public class CapabilitiesAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
     public void onViewRecycled(@NonNull RecyclerView.ViewHolder viewHolder) {
         if (DEBUG) {
             Log.d(LOG_TAG, "onViewRecycled: viewHolder=" + viewHolder);
+        }
+    }
+
+    private void loadItems() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "loadItems");
+        }
+
+        mItems.clear();
+        mItems.add(new UICapabilityItem(UICapabilityItem.CapabilityItemType.SECTION_PERMISSION));
+        mItems.add(new UICapabilityItem(UICapabilityItem.CapabilityItemType.ALLOW_AUDIO_CALL));
+        mItems.add(new UICapabilityItem(UICapabilityItem.CapabilityItemType.ALLOW_VIDEO_CALL));
+
+        if (!mCapabilitiesActivity.isGroup()) {
+            mItems.add(new UICapabilityItem(UICapabilityItem.CapabilityItemType.SECTION_CAMERA_CONTROL));
+            mItems.add(new UICapabilityItem(UICapabilityItem.CapabilityItemType.CAMERA_CONTROL_INFORMATION));
+            mItems.add(new UICapabilityItem(UICapabilityItem.CapabilityItemType.SELECT_CAMERA_CONTROL));
+        }
+
+        mItems.add(new UICapabilityItem(UICapabilityItem.CapabilityItemType.SECTION_ENABLE_SCHEDULE));
+        mItems.add(new UICapabilityItem(UICapabilityItem.CapabilityItemType.ENABLE_SCHEDULE_INFORMATION));
+        mItems.add(new UICapabilityItem(UICapabilityItem.CapabilityItemType.ENABLE_SCHEDULE));
+
+        if (mCapabilitiesActivity.scheduleEnable()) {
+            mItems.add(new UICapabilityItem(UICapabilityItem.CapabilityItemType.SCHEDULE_START));
+            mItems.add(new UICapabilityItem(UICapabilityItem.CapabilityItemType.SCHEDULE_END));
+        }
+
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q && !mCapabilitiesActivity.isGroup()) {
+            mItems.add(new UICapabilityItem(UICapabilityItem.CapabilityItemType.SECTION_ANSWERING_AUTOMATIC));
+            mItems.add(new UICapabilityItem(UICapabilityItem.CapabilityItemType.ALLOW_ANSWERING_AUTOMATIC));
+            mItems.add(new UICapabilityItem(UICapabilityItem.CapabilityItemType.INFO_ANSWERING_AUTOMATIC));
         }
     }
 }

@@ -24,11 +24,6 @@
     <string name="application_color">颜色</string>
     <string name="application_configuration">组态</string>
     <string name="application_confirm_deletion">确认删除</string>
-    <string name="application_connected">安全连接已启用。</string>
-    <string name="application_connection_status_no_network">无法访问互联网。</string>
-    <string name="application_connection_status_no_network_message">请检查您的网络连接。</string>
-    <string name="application_connection_status_no_services">无法访问服务。</string>
-    <string name="application_connection_status_no_services_message">请尝试使用 VPN。</string>
     <string name="application_contact_not_found">此联系人已删除与您的此关系，并且无法再联系。</string>
     <string name="application_continue_without_premium_services">继续而不使用高级服务。</string>
     <string name="application_create_group_no_profile">您必须完成在该组中代表您的个人资料。 继续？</string>
@@ -63,26 +58,15 @@
     <string name="application_name_hint">名称</string>
     <string name="application_network_connecting">连接到Skred服务</string>
     <string name="application_network_connectivity">网络连接存在</string>
-    <string name="application_network_status_airplane_message">飞行模式被激活</string>
-    <string name="application_network_status_airplane_resolution">请关闭飞行模式并连接到Wi-Fi或移动网络。</string>
     <string name="application_network_status_connected_no_internet">没有网络接入到Skred服务。</string>
-    <string name="application_network_status_connected_resolution">尝试连接到另外一个网络。</string>
-    <string name="application_network_status_connection_timeout">无法建立网络连接。</string>
-    <string name="application_network_status_no_internet">无网络连接。</string>
-    <string name="application_network_status_wifi_disabled">Wi-Fi已被禁用。</string>
-    <string name="application_network_status_wifi_disabled_no_mobile">Wi-Fi已被禁用，没有移动网络连接。</string>
-    <string name="application_network_status_wifi_disabled_no_mobile_resolution">请打开无线网络连接。</string>
-    <string name="application_network_status_wifi_disabled_resolution">请打开Wi-Fi或激活移动互联网连接。</string>
     <string name="application_new_feature">新！</string>
     <string name="application_no">否</string>
     <string name="application_no_network_connectivity">没有网络连接</string>
     <string name="application_no_service">没有服务</string>
     <string name="application_not_authorized_operation">未授权操作</string>
     <string name="application_not_authorized_operation_by_your_contact">未经您的联系人授权操作。</string>
-    <string name="application_not_connected">正在进行安全连接......</string>
     <string name="application_not_signed_in">没有连接到Skred服务</string>
     <string name="application_now">现在</string>
-    <string name="application_operation_failure">操作失败</string>
     <string name="application_operation_irreversible">此操作不可逆</string>
     <string name="application_permission_camera">需要使用相机的权限才能拍摄新照片或视频。</string>
     <string name="application_permission_scan_code">要扫描QR码，必须具有访问相机的权限。</string>
@@ -313,6 +297,7 @@
     <string name="backup_view_content_info">备份不包含对话、通知和历史记录。</string>
     <string name="backup_view_copy_clipboard">复制到剪贴板</string>
     <string name="backup_view_error_words">输入的单词不允许解密备份。</string>
+    <string name="backup_view_empty_database_error">没有可备份的数据。</string>
     <string name="backup_view_generate_key">生成新的加密密钥</string>
     <string name="backup_view_generate_word">生成</string>
     <string name="backup_view_last_backup">上的最后备份%1$s</string>
@@ -344,7 +329,9 @@
     <string name="calls_view_all_call_segmented_control">所有</string>
     <string name="calls_view_call_again_message">您要回拨%1$s吗？</string>
     <string name="calls_view_call_again_title">打回来</string>
-    <string name="calls_view_create_link">创建“点击通话”</string>
+    <string name="calls_view_create_call_link_title">创建通话链接</string>
+    <string name="calls_view_create_call_link_subtitle">接收外部来电，或将通话转至浏览器。</string>
+    <string name="calls_view_create_link">创建“点击通话”链接</string>
     <string name="calls_view_incoming_call">来电</string>
     <string name="calls_view_missed_call">未接来电</string>
     <string name="calls_view_missed_call_segmented_control">错过了</string>
@@ -481,7 +468,6 @@
     <string name="contacts_view_add_contact_subtitle">邀请某人扫描您的邀请代码，否则请扫描他们的邀请。</string>
     <string name="contacts_view_invite_contact_title">邀请联系人</string>
     <string name="contacts_view_scan_contact_title">扫描或输入邀请码</string>
-    <string name="contacts_view_title">联络人</string>
 
     <!-- ContactSpaceActivity -->
     <string name="contact_space_view_move_message">您确定要移动此联系人吗？</string>
@@ -523,7 +509,6 @@
     <string name="conversation_view_menu_item_view_copy_title">复制</string>
     <string name="conversation_view_menu_item_view_delete_title">删除</string>
     <string name="conversation_view_menu_item_view_forward_title">转发</string>
-    <string name="conversation_view_menu_item_view_info_title">信息</string>
     <string name="conversation_view_menu_item_view_operation_not_allowed">未经发件人授权的操作</string>
     <string name="conversation_view_menu_item_view_reply_title">回复</string>
     <string name="conversation_view_menu_item_view_save_message">保存了！</string>
@@ -532,6 +517,7 @@
     <string name="conversation_view_message">输入消息</string>
     <string name="conversation_view_photo_camera">照片摄像头</string>
     <string name="conversation_view_record_confirm_send_record">再按一下进行发送</string>
+    <string name="conversation_view_record_micro_already_in_use">无法录音；麦克风正被其他服务或应用程序占用。</string>
     <string name="conversation_view_record_start_record">按住进行录音</string>
     <string name="conversation_view_record_title">记录</string>
     <string name="conversation_view_reduce_menu_lower">标准</string>
@@ -578,6 +564,8 @@
     <string name="conversations_view_no_conversation_message">端到端加密的消息直接在终端之间进行点对点交换，而无需中间分发服务器=云中没有任何痕迹。</string>
     <string name="conversations_view_no_result_found">未找到“%1$s”的结果。</string>
     <string name="conversations_view_start">开始对话</string>
+    <string name="conversations_view_start_subtitle">与您的联系人之一发起对话，或创建一个群组。</string>
+    <string name="conversations_view_start_title">发起对话</string>
     <string name="conversations_view_title">对话内容</string>
     <string name="conversations_view_you">你</string>
 
@@ -748,6 +736,7 @@
 
     <!-- FatalErrorActivity -->
     <string name="fatal_error_view_error_code_message">致命错误，代码 %1$d。\n请重新启动应用程序，并通过反馈消息报告问题,如果可以的话。 抱歉给你带来不便。</string>
+    <string name="fatal_error_view_error_database_downgrade">您必须更新应用程序才能访问相关数据，因为当前版本不支持此功能。</string>
     <string name="fatal_error_view_error_message">致命错误：%1$s&lt;br /&gt;
         您必须关闭该应用程序。</string>
 
@@ -989,6 +978,7 @@
     <string name="notifications_view_title">通知</string>
 
     <!-- PersonalizationActivity -->
+    <string name="personalization_view_customization">自定义设置</string>
     <string name="personalization_view_font">字符字体</string>
     <string name="personalization_view_font_extra_large">很大</string>
     <string name="personalization_view_font_large">大</string>
@@ -1127,6 +1117,7 @@
     <string name="restore_view_content_contact_deleted_message">备份后删除的数据无法恢复。</string>
     <string name="restore_view_content_profile_reset">邀请码已更改。</string>
     <string name="restore_view_content_profile_reset_message">与备份的个人资料关联的邀请码无效。恢复过程中将生成新的邀请码。</string>
+    <string name="restore_view_empty_database_error">备份为空，因此无法进行还原。</string>
     <string name="restore_view_enter_words">输入允许解密备份的12个单词系列。</string>
     <string name="restore_view_error_message">恢复备份时出错。</string>
     <string name="restore_view_error_message_verify_backup">验证备份时出错。</string>
@@ -1231,6 +1222,7 @@
     <string name="settings_view_sound_effects_title">音效</string>
     <string name="settings_view_sound_enabled_title">声音通知</string>
     <string name="settings_view_sound_vibrations_title">声音和振动</string>
+    <string name="settings_view_sounds_and_effects_title">声音与特效</string>
     <string name="settings_view_system_notifications_title">系统通知</string>
     <string name="settings_view_system_settings_title">系统设置</string>
     <string name="settings_view_turn_off_notification_sounds">关闭通知声音</string>
@@ -1312,9 +1304,7 @@
     <string name="show_contact_view_identity_title">知道我</string>
     <string name="show_contact_view_last_calls">最后通话</string>
     <string name="show_contact_view_cleanup">保洁</string>
-    <string name="show_contact_view_pending">待办的</string>
     <string name="show_contact_view_pending_message">这种关系正在建立。 请稍等。</string>
-    <string name="show_contact_view_revoked">已删除</string>
     <string name="show_contact_view_settings_coach_mark">定义您的联系人在与您的关系中可以做什么。</string>
     <string name="show_contact_view_share_contact">分享此联系人</string>
     <string name="show_contact_view_space">Space:</string>

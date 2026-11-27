@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2022-2025 twinlife SA.
+ *  Copyright (c) 2022-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -22,18 +22,17 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 
 import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinme.skin.Design;
-import org.twinlife.twinme.skin.DisplayMode;
 import org.twinlife.twinme.utils.SwitchView;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-public class DisplayModeViewHolder extends RecyclerView.ViewHolder {
+public class DisplayModeViewHolder extends AbstractViewHolder {
 
     private static final float DESIGN_ITEM_VIEW_HEIGHT = 660f;
 
@@ -63,7 +62,7 @@ public class DisplayModeViewHolder extends RecyclerView.ViewHolder {
 
     public interface Observer {
 
-        void onDisplayModeSelected(DisplayMode displayMode);
+        void onDisplayModeSelected(org.twinlife.twinme.skin.DisplayMode displayMode);
     }
 
     private final Observer mObserver;
@@ -74,7 +73,8 @@ public class DisplayModeViewHolder extends RecyclerView.ViewHolder {
 
     public DisplayModeViewHolder(@NonNull View view, Observer observer) {
 
-        super(view);
+        super(view, R.id.personalization_activity_mode_item_container_view,
+                R.id.personalization_activity_item_separator_view);
 
         mObserver = observer;
 
@@ -83,7 +83,7 @@ public class DisplayModeViewHolder extends RecyclerView.ViewHolder {
         ViewGroup.LayoutParams layoutParams = view.getLayoutParams();
         layoutParams.height = (int) (DESIGN_ITEM_VIEW_HEIGHT * Design.HEIGHT_RATIO);
         view.setLayoutParams(layoutParams);
-        view.setBackgroundColor(Design.WHITE_COLOR);
+        setContainerBackgroundColor(Design.WHITE_COLOR);
 
         mSystemSwitchView = view.findViewById(R.id.personalization_activity_mode_item_system_view);
         Design.updateTextFont(mSystemSwitchView, Design.FONT_REGULAR32);
@@ -91,13 +91,13 @@ public class DisplayModeViewHolder extends RecyclerView.ViewHolder {
 
         mOnCheckedChangeListener = (buttonView, isChecked) -> {
             if (isChecked) {
-                mObserver.onDisplayModeSelected(DisplayMode.SYSTEM);
+                mObserver.onDisplayModeSelected(org.twinlife.twinme.skin.DisplayMode.SYSTEM);
             } else {
                 int currentNightMode = view.getContext().getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
                 if (currentNightMode == Configuration.UI_MODE_NIGHT_YES) {
-                    mObserver.onDisplayModeSelected(DisplayMode.DARK);
+                    mObserver.onDisplayModeSelected(org.twinlife.twinme.skin.DisplayMode.DARK);
                 } else {
-                    mObserver.onDisplayModeSelected(DisplayMode.LIGHT);
+                    mObserver.onDisplayModeSelected(org.twinlife.twinme.skin.DisplayMode.LIGHT);
                 }
             }
 
@@ -106,8 +106,8 @@ public class DisplayModeViewHolder extends RecyclerView.ViewHolder {
 
         mLightView = view.findViewById(R.id.personalization_activity_mode_item_light_view);
         mLightView.setOnClickListener(v -> {
-            if (mDisplayMode != DisplayMode.SYSTEM.ordinal()) {
-                mObserver.onDisplayModeSelected(DisplayMode.LIGHT);
+            if (mDisplayMode != org.twinlife.twinme.skin.DisplayMode.SYSTEM.ordinal()) {
+                mObserver.onDisplayModeSelected(org.twinlife.twinme.skin.DisplayMode.LIGHT);
             }
         });
 
@@ -147,8 +147,8 @@ public class DisplayModeViewHolder extends RecyclerView.ViewHolder {
 
         mDarkView = view.findViewById(R.id.personalization_activity_mode_item_dark_view);
         mDarkView.setOnClickListener(v -> {
-            if (mDisplayMode != DisplayMode.SYSTEM.ordinal()) {
-                mObserver.onDisplayModeSelected(DisplayMode.DARK);
+            if (mDisplayMode != org.twinlife.twinme.skin.DisplayMode.SYSTEM.ordinal()) {
+                mObserver.onDisplayModeSelected(org.twinlife.twinme.skin.DisplayMode.DARK);
             }
         });
         View deviceDarkView = view.findViewById(R.id.personalization_activity_mode_item_dark_device_view);
@@ -193,7 +193,7 @@ public class DisplayModeViewHolder extends RecyclerView.ViewHolder {
 
         mSystemSwitchView.setOnCheckedChangeListener(null);
 
-        if (displayMode == DisplayMode.SYSTEM.ordinal()) {
+        if (displayMode == org.twinlife.twinme.skin.DisplayMode.SYSTEM.ordinal()) {
             mSystemSwitchView.setChecked(true);
             mLightView.setAlpha(0.5f);
             mDarkView.setAlpha(0.5f);
@@ -211,7 +211,7 @@ public class DisplayModeViewHolder extends RecyclerView.ViewHolder {
             mLightView.setAlpha(1.0f);
             mDarkView.setAlpha(1.0f);
 
-            if (displayMode == DisplayMode.LIGHT.ordinal()) {
+            if (displayMode == org.twinlife.twinme.skin.DisplayMode.LIGHT.ordinal()) {
                 mLightSelectedView.setVisibility(View.VISIBLE);
                 mDarkSelectedView.setVisibility(View.GONE);
             } else {
@@ -245,7 +245,7 @@ public class DisplayModeViewHolder extends RecyclerView.ViewHolder {
 
     private void updateColor() {
 
-        itemView.setBackgroundColor(Design.WHITE_COLOR);
+        setContainerBackgroundColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         mLightTitleView.setTextColor(Design.FONT_COLOR_DEFAULT);
         mDarkTitleView.setTextColor(Design.FONT_COLOR_DEFAULT);
         mSystemSwitchView.setTextColor(Design.FONT_COLOR_DEFAULT);

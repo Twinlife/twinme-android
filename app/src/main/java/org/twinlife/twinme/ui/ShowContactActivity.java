@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2015-2025 twinlife SA.
+ *  Copyright (c) 2015-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -31,7 +31,6 @@ import android.util.TypedValue;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
-import android.view.Window;
 import android.widget.ImageView;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -1104,7 +1103,7 @@ public class ShowContactActivity extends AbstractTwinmeActivity implements ShowC
                 mCertifiedView.setVisibility(View.VISIBLE);
                 if (mContact.getCertificationLevel() == CertificationLevel.LEVEL_4) {
                     mCertifiedTextView.setText(getString(R.string.authentified_relation_view_title));
-                    mCertifiedImageView.setImageDrawable(ResourcesCompat.getDrawable(getResources(), R.drawable.authentified_relation_icon, null));
+                    mCertifiedImageView.setImageDrawable(ResourcesCompat.getDrawable(getResources(), org.twinlife.twinme.android.R.drawable.authentified_relation_icon, null));
                     mCertifiedImageView.setColorFilter(Color.TRANSPARENT);
                     mCertifiedHeaderView.setVisibility(View.VISIBLE);
                     mNameView.setMaxWidth((int) ((Design.DISPLAY_WIDTH * DESIGN_NAME_WIDTH_PERCENT) - (DESIGN_CERTIFIED_MARGIN * Design.WIDTH_RATIO) - (DESIGN_CERTIFIED_HEIGHT * Design.HEIGHT_RATIO)));
@@ -1198,8 +1197,7 @@ public class ShowContactActivity extends AbstractTwinmeActivity implements ShowC
 
                 viewGroup.removeView(menuCertifyView);
 
-                Window window = getWindow();
-                window.setNavigationBarColor(Design.WHITE_COLOR);
+                setNavigationBarColor(Design.WHITE_COLOR);
             }
         };
 
@@ -1212,8 +1210,7 @@ public class ShowContactActivity extends AbstractTwinmeActivity implements ShowC
         menuCertifyView.setActions(actions, this);
         menuCertifyView.openMenu(false);
 
-        Window window = getWindow();
-        window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+        setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void showCoachMark() {
@@ -1380,8 +1377,7 @@ public class ShowContactActivity extends AbstractTwinmeActivity implements ShowC
         viewGroup.addView(onboardingConfirmView);
         onboardingConfirmView.show();
 
-        Window window = getWindow();
-        window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+        setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     public void showShareContactOnboarding() {
@@ -1431,8 +1427,7 @@ public class ShowContactActivity extends AbstractTwinmeActivity implements ShowC
         viewGroup.addView(onboardingConfirmView);
         onboardingConfirmView.show();
 
-        Window window = getWindow();
-        window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+        setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     @Override

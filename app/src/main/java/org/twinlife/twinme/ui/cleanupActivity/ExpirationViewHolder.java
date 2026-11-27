@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2023 twinlife SA.
+ *  Copyright (c) 2023-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -13,24 +13,23 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
 
 import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinme.skin.Design;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 
-public class ExpirationViewHolder extends RecyclerView.ViewHolder {
+public class ExpirationViewHolder extends AbstractViewHolder {
 
     private final TextView mTextView;
     private final TextView mValueView;
 
     public ExpirationViewHolder(@NonNull View view) {
 
-        super(view);
+        super(view, R.id.cleanup_activity_value_item_container_view, R.id.cleanup_activity_item_separator_view);
 
         ViewGroup.LayoutParams layoutParams = view.getLayoutParams();
         layoutParams.height = Design.EXPORT_VIEW_HEIGHT;
         view.setLayoutParams(layoutParams);
-        view.setBackgroundColor(Design.WHITE_COLOR);
 
         mTextView = view.findViewById(R.id.cleanup_activity_value_item_title_view);
         Design.updateTextFont(mTextView, Design.FONT_REGULAR32);
@@ -58,7 +57,6 @@ public class ExpirationViewHolder extends RecyclerView.ViewHolder {
 
     private void updateColor() {
 
-        itemView.setBackgroundColor(Design.WHITE_COLOR);
         mTextView.setTextColor(Design.FONT_COLOR_DEFAULT);
         mValueView.setTextColor(Design.FONT_COLOR_DEFAULT);
     }

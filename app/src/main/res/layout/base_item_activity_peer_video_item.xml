@@ -96,7 +96,10 @@
             android:id="@+id/base_item_activity_peer_video_item_bottom_view"
             android:layout_width="wrap_content"
             android:layout_height="0dp"
-            android:visibility="gone">
+            android:visibility="gone"
+            android:layout_alignStart="@+id/base_item_activity_peer_video_item_image_view"
+            android:layout_alignEnd="@+id/base_item_activity_peer_video_item_image_view"
+            android:layout_alignBottom="@+id/base_item_activity_peer_video_item_image_view">
 
             <androidx.percentlayout.widget.PercentRelativeLayout
                 android:id="@+id/base_item_activity_peer_video_item_ephemeral_content_view"

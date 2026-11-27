@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2025 twinlife SA.
+ *  Copyright (c) 2025-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -16,13 +16,13 @@ import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.res.ResourcesCompat;
-import androidx.recyclerview.widget.RecyclerView;
 
 import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinme.skin.Design;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 import org.twinlife.twinme.utils.SwitchView;
 
-public class MenuSwitchViewHolder extends RecyclerView.ViewHolder {
+public class MenuSwitchViewHolder extends AbstractViewHolder {
 
     private static final float DESIGN_ICON_SIZE = 36f;
     private static final float DESIGN_ICON_MARGIN = 34f;
@@ -32,16 +32,16 @@ public class MenuSwitchViewHolder extends RecyclerView.ViewHolder {
     private final View mSeparatorView;
 
     private boolean mForceDarkMode = false;
-    private int mBackgroundColor =  Design.POPUP_BACKGROUND_COLOR;
+    private int mBackgroundColor =  Design.BOTTOM_SHEET_BACKGROUND_COLOR;
 
     public MenuSwitchViewHolder(@NonNull View view) {
 
-        super(view);
+        super(view, R.id.menu_send_option_item_container_view, R.id.menu_send_option_item_separator_view);
 
         ViewGroup.LayoutParams layoutParams = view.getLayoutParams();
         layoutParams.height = Design.SECTION_HEIGHT;
         view.setLayoutParams(layoutParams);
-        view.setBackgroundColor(Design.POPUP_BACKGROUND_COLOR);
+        setContainerBackgroundColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
 
         mIconView = view.findViewById(R.id.menu_send_option_item_icon);
         mIconView.setColorFilter(Design.BLACK_COLOR);
@@ -101,11 +101,11 @@ public class MenuSwitchViewHolder extends RecyclerView.ViewHolder {
     private void updateColor() {
 
         if (mForceDarkMode) {
-            itemView.setBackgroundColor(Color.rgb(72,72,72));
+            setContainerBackgroundColor(Color.rgb(72,72,72));
             mSwitchView.setTextColor(Color.WHITE);
             mIconView.setColorFilter(Color.WHITE);
         } else {
-            itemView.setBackgroundColor(mBackgroundColor);
+            setContainerBackgroundColor(mBackgroundColor);
             mSwitchView.setTextColor(Design.FONT_COLOR_DEFAULT);
             mIconView.setColorFilter(Design.BLACK_COLOR);
         }

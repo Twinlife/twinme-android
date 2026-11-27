@@ -29,6 +29,9 @@ public class UIAdvancedSettingItem {
         CONVERSATION_INFO,
         LINK_PREVIEW,
         MAP_PREVIEW,
+        AUTHENTICATOR_SECTION,
+        AUTHENTICATOR_PAIRED_SERVICES,
+        AUTHENTICATOR_ADD_SERVICE,
         DEBUG_SECTION,
         DEVELOPER_SETTINGS
     }

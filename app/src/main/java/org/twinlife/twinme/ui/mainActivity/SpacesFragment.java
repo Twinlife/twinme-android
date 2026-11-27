@@ -540,7 +540,7 @@ public class SpacesFragment extends TabbarFragment implements SpaceService.Obser
         mSpacesRecyclerView.setItemViewCacheSize(ITEM_LIST_CACHE_SIZE);
         mSpacesRecyclerView.setItemAnimator(null);
 
-        mSpacesListAdapter = new SpacesAdapter(mTwinmeActivity, ITEM_VIEW_HEIGHT, mUISpaces, onSpaceClickListener, onSpaceLongClickListener);
+        mSpacesListAdapter = new SpacesAdapter(mTwinmeActivity, ITEM_VIEW_HEIGHT, mUISpaces, onSpaceClickListener, onSpaceLongClickListener, v -> onCreateSpaceClick());
         mSpacesRecyclerView.setAdapter(mSpacesListAdapter);
 
         mNoSpaceView = view.findViewById(R.id.spaces_fragment_no_spaces_view);
@@ -561,7 +561,7 @@ public class SpacesFragment extends TabbarFragment implements SpaceService.Obser
         float[] outerRadii = new float[]{radius, radius, radius, radius, radius, radius, radius, radius};
 
         ShapeDrawable spaceViewBackground = new ShapeDrawable(new RoundRectShape(outerRadii, null, null));
-        spaceViewBackground.getPaint().setColor(Design.POPUP_BACKGROUND_COLOR);
+        spaceViewBackground.getPaint().setColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         spaceViewBackground.getPaint().setShadowLayer(DESIGN_SHADOW_RADIUS, 0, DESIGN_SHADOW_OFFSET, DESIGN_SHADOW_COLOR);
         friendsSpaceView.setBackground(spaceViewBackground);
 
@@ -739,6 +739,7 @@ public class SpacesFragment extends TabbarFragment implements SpaceService.Obser
         }
 
         if (mUIInitialized) {
+            mSpacesListAdapter.setShowAddSpace(mSearchView == null || mSearchView.isIconified());
             mSpacesListAdapter.notifyDataSetChanged();
 
             if (mUISpaces.isEmpty() && mOnGetSpacesDone && mSearchView != null && mSearchView.isIconified()) {
@@ -803,7 +804,7 @@ public class SpacesFragment extends TabbarFragment implements SpaceService.Obser
             float[] outerRadii = new float[]{radius, radius, radius, radius, radius, radius, radius, radius};
 
             ShapeDrawable spaceViewBackground = new ShapeDrawable(new RoundRectShape(outerRadii, null, null));
-            spaceViewBackground.getPaint().setColor(Design.POPUP_BACKGROUND_COLOR);
+            spaceViewBackground.getPaint().setColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
             spaceViewBackground.getPaint().setShadowLayer(DESIGN_SHADOW_RADIUS, 0, DESIGN_SHADOW_OFFSET, DESIGN_SHADOW_COLOR);
             friendsSpaceView.setBackground(spaceViewBackground);
 

@@ -435,12 +435,85 @@
                     app:layout_widthPercent="89.06%" />
             </androidx.percentlayout.widget.PercentRelativeLayout>
 
-            <androidx.percentlayout.widget.PercentRelativeLayout
+            <RelativeLayout
+                android:id="@+id/in_app_subscription_activity_restore_view"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_below="@id/in_app_subscription_activity_subscribe_view"
+                android:layout_centerHorizontal="true">
+
+                <ImageView
+                    android:id="@+id/in_app_subscription_activity_restore_icon_view"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:layout_alignParentStart="true"
+                    android:layout_centerVertical="true"
+                    android:contentDescription="@null"
+                    android:src="@drawable/generate_icon" />
+
+                <ImageView
+                    android:id="@+id/in_app_subscription_activity_restore_accessory_view"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
+                    android:contentDescription="@null"
+                    android:src="@drawable/end_chevron" />
+
+                <TextView
+                    android:id="@+id/in_app_subscription_activity_restore_title_view"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_toEndOf="@id/in_app_subscription_activity_restore_icon_view"
+                    android:layout_toStartOf="@id/in_app_subscription_activity_restore_accessory_view"
+                    android:gravity="center_vertical"
+                    android:maxLines="2"
+                    android:ellipsize="end"
+                    android:text="@string/in_app_subscription_view_restore_title" />
+            </RelativeLayout>
+
+            <RelativeLayout
+                android:id="@+id/in_app_subscription_activity_invite_view"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_below="@id/in_app_subscription_activity_restore_view"
+                android:layout_centerHorizontal="true">
+
+                <ImageView
+                    android:id="@+id/in_app_subscription_activity_invite_icon_view"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:layout_alignParentStart="true"
+                    android:layout_centerVertical="true"
+                    android:contentDescription="@null"
+                    android:src="@drawable/scan_code" />
+
+                <ImageView
+                    android:id="@+id/in_app_subscription_activity_invite_accessory_view"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
+                    android:contentDescription="@null"
+                    android:src="@drawable/end_chevron" />
+
+                <TextView
+                    android:id="@+id/in_app_subscription_activity_invite_title_view"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_toEndOf="@id/in_app_subscription_activity_invite_icon_view"
+                    android:layout_toStartOf="@id/in_app_subscription_activity_invite_accessory_view"
+                    android:gravity="center_vertical"
+                    android:maxLines="2"
+                    android:ellipsize="end"
+                    android:text="@string/add_contact_view_title" />
+            </RelativeLayout>
+
+            <RelativeLayout
                 android:id="@+id/in_app_subscription_activity_later_view"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_below="@+id/in_app_subscription_activity_subscribe_view"
-                app:layout_heightPercent="6%">
+                android:layout_below="@+id/in_app_subscription_activity_invite_view">
 
                 <TextView
                     android:id="@+id/in_app_subscription_activity_later_title_view"
@@ -448,49 +521,14 @@
                     android:layout_height="match_parent"
                     android:layout_centerInParent="true"
                     android:gravity="center"
-                    android:text="@string/application_later"
-                    app:layout_widthPercent="89.06%" />
-            </androidx.percentlayout.widget.PercentRelativeLayout>
-
-            <androidx.percentlayout.widget.PercentRelativeLayout
-                android:id="@+id/in_app_subscription_activity_restore_view"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_below="@+id/in_app_subscription_activity_later_view"
-                app:layout_heightPercent="6%">
-
-                <TextView
-                    android:id="@+id/in_app_subscription_activity_restore_title_view"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_centerInParent="true"
-                    android:gravity="center"
-                    android:text="@string/in_app_subscription_view_restore_title"
-                    app:layout_widthPercent="89.06%" />
-            </androidx.percentlayout.widget.PercentRelativeLayout>
-
-            <androidx.percentlayout.widget.PercentRelativeLayout
-                android:id="@+id/in_app_subscription_activity_invite_view"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_below="@+id/in_app_subscription_activity_restore_view"
-                app:layout_heightPercent="6%">
-
-                <TextView
-                    android:id="@+id/in_app_subscription_activity_invite_title_view"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_centerInParent="true"
-                    android:gravity="center"
-                    android:text="@string/add_contact_view_title"
-                    app:layout_widthPercent="89.06%" />
-            </androidx.percentlayout.widget.PercentRelativeLayout>
+                    android:text="@string/application_later" />
+            </RelativeLayout>
 
             <TextView
                 android:id="@+id/in_app_subscription_activity_footer_view"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_below="@+id/in_app_subscription_activity_invite_view"
+                android:layout_below="@+id/in_app_subscription_activity_later_view"
                 android:layout_centerHorizontal="true"
                 android:gravity="center"
                 android:text="@string/in_app_subscription_view_footer_message"

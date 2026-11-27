@@ -294,7 +294,7 @@ public class AuthentifiedRelationActivity extends AbstractScannerActivity implem
         float[] outerRadii = new float[]{radius, radius, radius, radius, radius, radius, radius, radius};
 
         ShapeDrawable containerViewBackground = new ShapeDrawable(new RoundRectShape(outerRadii, null, null));
-        containerViewBackground.getPaint().setColor(Design.POPUP_BACKGROUND_COLOR);
+        containerViewBackground.getPaint().setColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         mCertifiedContainerView.setBackground(containerViewBackground);
 
         mQRCodeView = findViewById(R.id.authentified_relation_activity_qrcode_view);
@@ -354,7 +354,7 @@ public class AuthentifiedRelationActivity extends AbstractScannerActivity implem
         mFingerPrintView = findViewById(R.id.authentified_relation_activity_finger_print_container_view);
 
         ShapeDrawable fingerPrintViewBackground = new ShapeDrawable(new RoundRectShape(outerRadii, null, null));
-        fingerPrintViewBackground.getPaint().setColor(Design.POPUP_BACKGROUND_COLOR);
+        fingerPrintViewBackground.getPaint().setColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         mFingerPrintView.setBackground(fingerPrintViewBackground);
 
         TextView fingerPrintTitleView = findViewById(R.id.authentified_relation_activity_finger_print_title_view);
@@ -670,7 +670,7 @@ public class AuthentifiedRelationActivity extends AbstractScannerActivity implem
             onboardingConfirmView.show();
 
             int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-            setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+            setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         }
     }
 
@@ -716,6 +716,6 @@ public class AuthentifiedRelationActivity extends AbstractScannerActivity implem
         successAuthentifiedRelationView.show();
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 }

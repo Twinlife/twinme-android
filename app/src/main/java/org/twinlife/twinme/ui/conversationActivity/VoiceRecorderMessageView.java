@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2021-2025 twinlife SA.
+ *  Copyright (c) 2021-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -603,24 +603,28 @@ public class VoiceRecorderMessageView extends PercentRelativeLayout implements A
     }
 
     @Override
-    public void onRecordingError(@NonNull AudioRecorder.ErrorCode errorCode, @Nullable String message, @Nullable Exception exception) {
+    public void onRecordingError(@NonNull AudioRecorder.ErrorCode errorCode, @NonNull AssertPoint.Values values, @Nullable Exception exception) {
         if (DEBUG) {
             Log.d(LOG_TAG, "onRecordingError errorCode=" + errorCode + " exception=" + exception);
         }
 
         if (errorCode != AudioRecorder.ErrorCode.EMPTY_FILE) {
 
-            String toastMessage = mConversationActivity.getString(R.string.conversation_view_audio_message) + " " + mConversationActivity.getString(R.string.application_operation_failure);
+            String toastMessage = mConversationActivity.getString(R.string.conversation_view_audio_message) + " " + mConversationActivity.getString(org.twinlife.twinme.android.R.string.application_operation_failure);
             boolean assertion = true;
             if (errorCode == AudioRecorder.ErrorCode.NO_STORAGE_SPACE) {
                 assertion = false;
                 toastMessage = mConversationActivity.getString(R.string.conversation_view_audio_message) + " " + mConversationActivity.getString(R.string.application_error_no_storage_space);
+            } else if (errorCode == AudioRecorder.ErrorCode.MICROPHONE_BUSY) {
+                // Microphone held by a phone call or another recording.
+                assertion = false;
+                toastMessage = mConversationActivity.getString(R.string.conversation_view_record_micro_already_in_use);
             }
 
             Toast.makeText(mConversationActivity, toastMessage, Toast.LENGTH_SHORT).show();
 
             if (assertion) {
-                mConversationActivity.getTwinmeContext().exception(ApplicationAssertPoint.AUDIO_RECORD_ERROR, exception, AssertPoint.create(errorCode));
+                mConversationActivity.getTwinmeContext().exception(ApplicationAssertPoint.AUDIO_RECORD_ERROR, exception, values);
             }
         }
 

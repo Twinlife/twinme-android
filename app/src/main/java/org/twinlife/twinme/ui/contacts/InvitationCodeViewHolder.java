@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2025 twinlife SA.
+ *  Copyright (c) 2025-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -13,16 +13,16 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
 
 import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinme.skin.Design;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-public class InvitationCodeViewHolder extends RecyclerView.ViewHolder {
+public class InvitationCodeViewHolder extends AbstractViewHolder {
 
     private static final float DESIGN_ITEM_VIEW_SIZE = 124f;
     private static final int ITEM_VIEW_SIZE;
@@ -37,12 +37,13 @@ public class InvitationCodeViewHolder extends RecyclerView.ViewHolder {
 
     public InvitationCodeViewHolder(@NonNull View view) {
 
-        super(view);
+        super(view, R.id.invitation_code_activity_code_item_container_view,
+                R.id.invitation_code_activity_code_item_separator_view);
 
         ViewGroup.LayoutParams layoutParams = view.getLayoutParams();
         layoutParams.height = ITEM_VIEW_SIZE;
         view.setLayoutParams(layoutParams);
-        view.setBackgroundColor(Design.WHITE_COLOR);
+        setContainerBackgroundColor(Design.WHITE_COLOR);
 
         mCodeView = view.findViewById(R.id.invitation_code_activity_code_item_code_view);
         Design.updateTextFont(mCodeView, Design.FONT_MEDIUM38);
@@ -86,6 +87,6 @@ public class InvitationCodeViewHolder extends RecyclerView.ViewHolder {
 
     private void updateColor() {
 
-        itemView.setBackgroundColor(Design.WHITE_COLOR);
+        setContainerBackgroundColor(Design.WHITE_COLOR);
     }
 }

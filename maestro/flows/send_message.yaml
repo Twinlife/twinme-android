@@ -1,0 +1,15 @@
+# Send MESSAGE in the conversation already open on screen, and check it shows up locally.
+appId: org.twinlife.device.android.twinme.debug
+---
+- tapOn:
+    id: ".*:id/conversation_activity_edit_text"
+- inputText: ${MESSAGE}
+- tapOn:
+    id: ".*:id/conversation_activity_toolbar_send_clickable_view"
+- extendedWaitUntil:
+    visible:
+      text: ${MESSAGE}
+      # Inside the message list, not the (now cleared) input field.
+      childOf:
+        id: ".*:id/conversation_activity_item_list_view"
+    timeout: 10000

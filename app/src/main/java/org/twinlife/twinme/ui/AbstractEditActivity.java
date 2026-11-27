@@ -65,10 +65,6 @@ public abstract class AbstractEditActivity extends AbstractTwinmeActivity {
         super.onCreate(savedInstanceState);
         
         setFullscreen();
-
-        initViews();
-
-        showProgressIndicator();
     }
 
     //

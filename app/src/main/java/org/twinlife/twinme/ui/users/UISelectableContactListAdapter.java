@@ -18,6 +18,7 @@ import androidx.annotation.LayoutRes;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinme.TwinmeApplication;
 import org.twinlife.twinme.models.Contact;
 import org.twinlife.twinme.models.Group;
@@ -105,6 +106,8 @@ public class UISelectableContactListAdapter extends UIOriginatorListAdapter<UISe
      */
     public UIContactViewHolder<UISelectableContact> createUIContactViewHolder(View convertView) {
 
-        return new UISelectableContactViewHolder(mService, convertView, mNameId, mAvatarId, mCertifiedId, mSeparatorId, mAllowSelection);
+        return new UISelectableContactViewHolder(mService, convertView,
+                R.id.add_group_member_activity_contact_item_container_view, mNameId, mAvatarId,
+                mCertifiedId, mSeparatorId, mAllowSelection);
     }
 }

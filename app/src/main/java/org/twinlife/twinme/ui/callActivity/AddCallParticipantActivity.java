@@ -14,6 +14,8 @@ import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.ShapeDrawable;
+import android.graphics.drawable.shapes.RoundRectShape;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -32,6 +34,8 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.LinearLayoutManager;
+
+import com.google.android.material.imageview.ShapeableImageView;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.twinlife.device.android.twinme.R;
@@ -48,8 +52,6 @@ import org.twinlife.twinme.ui.users.UIContact;
 import org.twinlife.twinme.ui.users.UIContactListAdapter;
 import org.twinlife.twinme.ui.users.UISelectableContact;
 import org.twinlife.twinme.ui.users.UISelectableContactListAdapter;
-import org.twinlife.twinme.utils.CommonUtils;
-import org.twinlife.twinme.utils.RoundedImageView;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -60,36 +62,28 @@ public class AddCallParticipantActivity extends AbstractTwinmeActivity implement
     private static final String LOG_TAG = "AddCallParticipant...";
     private static final boolean DEBUG = false;
 
-    private static final int PROFILE_VIEW_COLOR = Color.argb(255, 143, 150, 164);
     private static final float DESIGN_ITEM_ROUND_CORNER_RADIUS_DP = 8f;
 
     private static final int CHANGE_SPACE = 1;
 
     private static final float DESIGN_ITEM_VIEW_HEIGHT = 120f;
-    private static final float DESIGN_SELECTED_BOTTOM_MARGIN = 40f;
-    private static final float DESIGN_SPACE_VIEW_HEIGHT = 144f;
-    private static int SELECTED_BOTTOM_MARGIN;
     private static int ITEM_VIEW_HEIGHT;
-    private static int SPACE_VIEW_HEIGHT;
 
     private boolean mUIInitialized = false;
     private boolean mUIPostInitialized = false;
     private UISelectableContactListAdapter mUIContactListAdapter;
     private UIContactListAdapter mSelectedUIContactListAdapter;
-    private View mActionSaveView;
-    private View mSpaceView;
+    private View mBottomView;
+    private ShapeableImageView mSpaceAvatarView;
+    private View mNoAvatarView;
     private TextView mSpaceNameView;
-    private TextView mProfileView;
-    private RoundedImageView mAvatarView;
-    private GradientDrawable mGradientDrawable;
-    private View mNoSpaceAvatarView;
-    private GradientDrawable mNoSpaceAvatarGradientDrawable;
+    private GradientDrawable mNoAvatarGradientDrawable;
     private RecyclerView mSelectedUIContactRecyclerView;
     private RecyclerView mUIContactRecyclerView;
     private EditText mSearchEditText;
     private View mClearSearchView;
     private final List<UISelectableContact> mUIContacts = new ArrayList<>();
-    private final List<UIContact> mUISelected = new ArrayList<>();
+    private final List<UIContact> mSelectedUIContact = new ArrayList<>();
     private final List<UUID> mParticipantsUUID = new ArrayList<>();
 
     private CallParticipantService mCallParticipantService;
@@ -149,6 +143,31 @@ public class AddCallParticipantActivity extends AbstractTwinmeActivity implement
         super.onResume();
     }
 
+    @Override
+    public void onApplyInsetsFinish() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "onApplyInsetsFinish");
+        }
+
+        super.onApplyInsetsFinish();
+
+        if (mBottomView != null) {
+            ViewGroup.MarginLayoutParams marginLayoutParams = (ViewGroup.MarginLayoutParams) mBottomView.getLayoutParams();
+            int bottomMargin = getBarBottomInset();
+            if (marginLayoutParams.bottomMargin != bottomMargin) {
+                marginLayoutParams.bottomMargin = bottomMargin;
+                mBottomView.requestLayout();
+            }
+
+            marginLayoutParams = (ViewGroup.MarginLayoutParams) mUIContactRecyclerView.getLayoutParams();
+            if (mSelectedUIContact.isEmpty()) {
+                marginLayoutParams.bottomMargin = bottomMargin;
+            } else {
+                marginLayoutParams.bottomMargin = 0;
+            }
+        }
+    }
+
     //
     // Override Activity methods
     //
@@ -195,17 +214,51 @@ public class AddCallParticipantActivity extends AbstractTwinmeActivity implement
         MenuInflater inflater = getMenuInflater();
         inflater.inflate(R.menu.add_call_participant_menu, menu);
 
-        MenuItem menuItem = menu.findItem(R.id.add_action);
+        MenuItem menuItem = menu.findItem(R.id.space_action);
+        View actionView = menuItem.getActionView();
+        if (actionView == null) {
+            return true;
+        }
+        if (mCallParticipantService.numberSpaces(false) <= 1) {
+            menuItem.setVisible(false);
+            return true;
+        }
 
-        TextView titleView = (TextView) menuItem.getActionView();
-        String title = String.valueOf(menuItem.getTitle());
+        actionView.setPadding(Design.TOOLBAR_IMAGE_ITEM_PADDING, 0, Design.TOOLBAR_IMAGE_ITEM_PADDING, 0);
+        actionView.setOnClickListener(view -> onSpaceClick());
 
-        if (titleView != null) {
-            Design.updateTextFont(titleView, Design.FONT_BOLD36);
-            titleView.setTextColor(Color.WHITE);
-            titleView.setText(title);
-            titleView.setPadding(0, 0, Design.TOOLBAR_TEXT_ITEM_PADDING, 0);
-            titleView.setOnClickListener(view -> onSaveClicked());
+        mSpaceAvatarView = actionView.findViewById(R.id.toolbar_space_item_avatar_view);
+        if (mSpaceAvatarView != null) {
+            float corner = DESIGN_ITEM_ROUND_CORNER_RADIUS_DP * Resources.getSystem().getDisplayMetrics().density;
+            mSpaceAvatarView.setShapeAppearanceModel(
+                    mSpaceAvatarView.getShapeAppearanceModel()
+                            .toBuilder()
+                            .setAllCornerSizes(corner)
+                            .build());
+
+            mSpaceAvatarView.setOnClickListener(view -> onSpaceClick());
+        }
+
+        mNoAvatarView = actionView.findViewById(R.id.toolbar_space_item_no_avatar_view);
+        if (mNoAvatarView != null) {
+            mNoAvatarGradientDrawable = new GradientDrawable();
+            mNoAvatarGradientDrawable.mutate();
+            mNoAvatarGradientDrawable.setStroke((int) (2 * Resources.getSystem().getDisplayMetrics().density), Color.WHITE);
+            mNoAvatarGradientDrawable.setColor(Design.BACKGROUND_COLOR_GREY);
+            mNoAvatarGradientDrawable.setShape(GradientDrawable.RECTANGLE);
+            mNoAvatarView.setBackground(mNoAvatarGradientDrawable);
+            mNoAvatarView.setOnClickListener(view -> onSpaceClick());
+        }
+
+        mSpaceNameView = actionView.findViewById(R.id.toolbar_space_item_no_avatar_text_view);
+        if (mSpaceNameView != null) {
+            mSpaceNameView.setTypeface(Design.FONT_BOLD36.typeface);
+            mSpaceNameView.setTextSize(TypedValue.COMPLEX_UNIT_PX, Design.FONT_BOLD36.size);
+            mSpaceNameView.setTextColor(Color.WHITE);
+        }
+
+        if (mSpace != null) {
+            updateSpace();
         }
 
         return true;
@@ -263,11 +316,11 @@ public class AddCallParticipantActivity extends AbstractTwinmeActivity implement
 
                 UISelectableContact uiContact = mUIContactListAdapter.updateUIContact(contact, null);
 
-                boolean isContactInUISelected = containsContact(mUISelected, contact);
+                boolean isContactInUISelected = containsContact(mSelectedUIContact, contact);
                 if (mParticipantsUUID.contains(contact.getPeerTwincodeOutboundId()) && !isContactInUISelected) {
                     uiContact.setSelected(true);
                     uiContact.setInvited(true);
-                    mUISelected.add(uiContact);
+                    mSelectedUIContact.add(uiContact);
                 } else if (isContactInUISelected) {
                     uiContact.setSelected(true);
                 }
@@ -297,10 +350,10 @@ public class AddCallParticipantActivity extends AbstractTwinmeActivity implement
         setTitle(getString(R.string.add_call_participant_view_title));
         setBackgroundColor(Design.LIGHT_GREY_BACKGROUND_COLOR);
 
-        applyInsets(R.id.add_call_participant_activity_layout, R.id.add_call_participant_activity_tool_bar, R.id.add_call_participant_activity_list_view, Design.TOOLBAR_COLOR, false);
+        applyInsets(R.id.add_call_participant_activity_layout, R.id.add_call_participant_activity_tool_bar, R.id.add_call_participant_activity_background, Design.TOOLBAR_COLOR, false);
 
         View backgroundView = findViewById(R.id.add_call_participant_activity_background);
-        backgroundView.setBackgroundColor(Design.LIGHT_GREY_BACKGROUND_COLOR);
+        backgroundView.setBackgroundColor(Design.WHITE_COLOR);
 
         View searchView = findViewById(R.id.add_call_participant_activity_search_view);
         searchView.setBackgroundColor(Design.TOOLBAR_COLOR);
@@ -355,50 +408,35 @@ public class AddCallParticipantActivity extends AbstractTwinmeActivity implement
             return false;
         });
 
-        mActionSaveView = findViewById(R.id.add_call_participant_activity_layout_save_view);
-        mActionSaveView.setBackgroundColor(Design.WHITE_COLOR);
+        mBottomView = findViewById(R.id.add_call_participant_activity_bottom_view);
+        mBottomView.setBackgroundColor(Design.WHITE_COLOR);
 
-        layoutParams = mActionSaveView.getLayoutParams();
-        layoutParams.height = Design.SELECTED_ITEM_VIEW_HEIGHT;
-        mActionSaveView.setLayoutParams(layoutParams);
+        View separatorView = findViewById(R.id.add_call_participant_activity_bottom_header_view);
+        separatorView.setBackgroundColor(Design.SEPARATOR_COLOR);
 
-        ViewGroup.MarginLayoutParams marginLayoutParams = (ViewGroup.MarginLayoutParams) mActionSaveView.getLayoutParams();
-        marginLayoutParams.bottomMargin = SELECTED_BOTTOM_MARGIN;
+        View doneView = findViewById(R.id.add_call_participant_activity_done_view);
+        doneView.setOnClickListener(view -> onAddParticipantClicked());
 
-        mSpaceNameView = findViewById(R.id.add_call_participant_activity_space_name_view);
-        mSpaceNameView.setTypeface(Design.FONT_MEDIUM44.typeface);
-        mSpaceNameView.setTextSize(TypedValue.COMPLEX_UNIT_PX, Design.FONT_MEDIUM44.size);
-        mSpaceNameView.setTextColor(Design.FONT_COLOR_DEFAULT);
+        layoutParams = doneView.getLayoutParams();
+        layoutParams.height = Design.BUTTON_HEIGHT;
 
-        mProfileView = findViewById(R.id.add_call_participant_activity_profile_name_view);
-        mProfileView.setTypeface(Design.FONT_REGULAR32.typeface);
-        mProfileView.setTextSize(TypedValue.COMPLEX_UNIT_PX, Design.FONT_REGULAR32.size);
-        mProfileView.setTextColor(PROFILE_VIEW_COLOR);
+        ViewGroup.MarginLayoutParams doneLayoutParams = (ViewGroup.MarginLayoutParams) layoutParams;
+        doneLayoutParams.rightMargin = Design.TOOLBAR_IMAGE_ITEM_PADDING;
 
-        mAvatarView = findViewById(R.id.add_call_participant_activity_space_avatar_view);
+        float radius = (int) (Design.BUTTON_HEIGHT * 0.5) * Resources.getSystem().getDisplayMetrics().density;
+        float[] outerRadii = new float[]{radius, radius, radius, radius, radius, radius, radius, radius};
 
-        mSpaceView = findViewById(R.id.add_call_participant_activity_space_view);
-        mSpaceView.setOnClickListener(v -> onSpaceClick());
-        mSpaceView.setBackgroundColor(Design.WHITE_COLOR);
+        ShapeDrawable doneBackground = new ShapeDrawable(new RoundRectShape(outerRadii, null, null));
+        doneBackground.getPaint().setColor(Design.getMainStyle());
+        doneView.setBackground(doneBackground);
 
-        layoutParams = mSpaceView.getLayoutParams();
-        layoutParams.height = SPACE_VIEW_HEIGHT;
+        TextView doneTextView = findViewById(R.id.add_call_participant_activity_done_text_view);
+        Design.updateTextFont(doneTextView, Design.FONT_BOLD36);
+        doneTextView.setTextColor(Color.WHITE);
 
-        View currentSpaceView = findViewById(R.id.add_call_participant_activity_current_space_view);
-
-        mGradientDrawable = new GradientDrawable();
-        mGradientDrawable.mutate();
-        mGradientDrawable.setColor(Design.BACKGROUND_COLOR_GREY);
-        mGradientDrawable.setShape(GradientDrawable.RECTANGLE);
-        currentSpaceView.setBackground(mGradientDrawable);
-
-        mNoSpaceAvatarView = findViewById(R.id.add_call_participant_activity_no_space_avatar_view);
-
-        mNoSpaceAvatarGradientDrawable = new GradientDrawable();
-        mNoSpaceAvatarGradientDrawable.mutate();
-        mNoSpaceAvatarGradientDrawable.setColor(Design.BACKGROUND_COLOR_GREY);
-        mNoSpaceAvatarGradientDrawable.setShape(GradientDrawable.RECTANGLE);
-        mNoSpaceAvatarView.setBackground(mNoSpaceAvatarGradientDrawable);
+        ViewGroup.MarginLayoutParams doneMarginLayoutParams = (ViewGroup.MarginLayoutParams) doneTextView.getLayoutParams();
+        doneMarginLayoutParams.leftMargin = Design.TEXT_MARGIN;
+        doneMarginLayoutParams.rightMargin = Design.TEXT_MARGIN;
 
         // List of contacts the user has.
         LinearLayoutManager uiContactLinearLayoutManager = new LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false);
@@ -416,6 +454,12 @@ public class AddCallParticipantActivity extends AbstractTwinmeActivity implement
         mSelectedUIContactRecyclerView.setItemViewCacheSize(Design.ITEM_LIST_CACHE_SIZE);
         mSelectedUIContactRecyclerView.setItemAnimator(null);
 
+        ViewGroup.LayoutParams selectedLayoutParams = mSelectedUIContactRecyclerView.getLayoutParams();
+        selectedLayoutParams.height = Design.SELECTED_ITEM_VIEW_HEIGHT;
+
+        ViewGroup.MarginLayoutParams selectedMarginLayoutParams = (ViewGroup.MarginLayoutParams) selectedLayoutParams;
+        selectedMarginLayoutParams.rightMargin = Design.SELECTED_ITEM_VIEW_HEIGHT + (2 * Design.TOOLBAR_IMAGE_ITEM_PADDING);
+
         mProgressBarView = findViewById(R.id.add_call_participant_activity_progress_bar);
 
         // Setup the service after the view is initialized but before the adapters!
@@ -425,16 +469,16 @@ public class AddCallParticipantActivity extends AbstractTwinmeActivity implement
                 R.id.add_group_member_activity_contact_item_avatar_view,  R.id.add_group_member_activity_contact_item_certified_image_view, R.id.add_group_member_activity_contact_item_separator_view);
         mUIContactRecyclerView.setAdapter(mUIContactListAdapter);
 
-        mSelectedUIContactListAdapter = new UIContactListAdapter(this, mCallParticipantService, Design.SELECTED_ITEM_VIEW_HEIGHT, mUISelected,
+        mSelectedUIContactListAdapter = new UIContactListAdapter(this, mCallParticipantService, Design.SELECTED_ITEM_VIEW_HEIGHT, mSelectedUIContact,
                 R.layout.add_group_member_selected_contact, 0, R.id.add_group_member_activity_contact_item_avatar_view, 0, 0, 0, 0);
         mSelectedUIContactRecyclerView.setAdapter(mSelectedUIContactListAdapter);
 
         mUIInitialized = true;
     }
 
-    private void onSaveClicked() {
+    private void onAddParticipantClicked() {
         if (DEBUG) {
-            Log.d(LOG_TAG, "onSaveClicked");
+            Log.d(LOG_TAG, "onAddParticipantClicked");
         }
 
         StringBuilder stringBuilder = new StringBuilder();
@@ -460,19 +504,16 @@ public class AddCallParticipantActivity extends AbstractTwinmeActivity implement
         if (mUIInitialized) {
             mUIContactListAdapter.notifyDataSetChanged();
 
-            if (mUISelected.isEmpty()) {
+            ViewGroup.MarginLayoutParams marginLayoutParams = (ViewGroup.MarginLayoutParams) mUIContactRecyclerView.getLayoutParams();
+            int bottomMargin = getBarBottomInset();
+            if (mSelectedUIContact.isEmpty()) {
                 mUIContactRecyclerView.requestLayout();
-                mActionSaveView.setVisibility(View.GONE);
+                mBottomView.setVisibility(View.GONE);
+                marginLayoutParams.bottomMargin = bottomMargin;
             } else {
-                mActionSaveView.setVisibility(View.VISIBLE);
-
-                ViewGroup.LayoutParams layoutParams = mSelectedUIContactRecyclerView.getLayoutParams();
-                layoutParams.height = Design.SELECTED_ITEM_VIEW_HEIGHT;
-                layoutParams.width = (mUISelected.size() + 1) * Design.SELECTED_ITEM_VIEW_HEIGHT;
-                mSelectedUIContactRecyclerView.setLayoutParams(layoutParams);
-
-                mSelectedUIContactRecyclerView.requestLayout();
+                mBottomView.setVisibility(View.VISIBLE);
                 mSelectedUIContactListAdapter.notifyDataSetChanged();
+                marginLayoutParams.bottomMargin = 0;
             }
         }
     }
@@ -502,48 +543,29 @@ public class AddCallParticipantActivity extends AbstractTwinmeActivity implement
             Log.d(LOG_TAG, "updateSpace");
         }
 
-        if (!mUIInitialized || mSpace == null) {
-
+        if (mSpace == null || mSpaceAvatarView == null || mNoAvatarView == null || mSpaceNameView == null) {
             return;
-        }
-
-        mSpaceView.setVisibility(View.VISIBLE);
-
-        if (mCallParticipantService.numberSpaces(false) == 1) {
-            mSpaceView.setVisibility(View.GONE);
-        } else {
-            mSpaceView.setVisibility(View.VISIBLE);
-        }
-
-        mSpaceNameView.setText(mSpace.getName());
-        if (mSpace.getProfile() != null) {
-            mProfileView.setText(mSpace.getProfile().getName());
         }
 
         float corner = DESIGN_ITEM_ROUND_CORNER_RADIUS_DP * Resources.getSystem().getDisplayMetrics().density;
         float[] radii = new float[8];
         Arrays.fill(radii, corner);
-
         if (mSpace.hasSpaceAvatar()) {
-            mAvatarView.setVisibility(View.VISIBLE);
-            mNoSpaceAvatarView.setVisibility(View.GONE);
-            mCallParticipantService.getSpaceImage(mSpace, (Bitmap spaceAvatar) ->
-                    mAvatarView.setImageBitmap(spaceAvatar, radii));
-
+            mSpaceAvatarView.setVisibility(View.VISIBLE);
+            mNoAvatarView.setVisibility(View.GONE);
+            mCallParticipantService.getSpaceImage(mSpace, avatar -> mSpaceAvatarView.setImageBitmap(avatar));
+            mSpaceNameView.setVisibility(View.GONE);
         } else {
-            mNoSpaceAvatarGradientDrawable.setCornerRadii(radii);
-            mAvatarView.setVisibility(View.GONE);
-            mNoSpaceAvatarView.setVisibility(View.VISIBLE);
+            mNoAvatarGradientDrawable.setCornerRadii(radii);
+            mSpaceAvatarView.setVisibility(View.GONE);
+            mNoAvatarView.setVisibility(View.VISIBLE);
+            mSpaceNameView.setVisibility(View.VISIBLE);
+            String name = mSpace.getName();
+            if (!name.isEmpty()) {
+                mSpaceNameView.setText(name.substring(0, 1).toUpperCase());
+            }
+            mNoAvatarGradientDrawable.setColor(Design.getDefaultColor(mSpace.getSpaceSettings().getStyle()));
         }
-
-        if (CommonUtils.isLayoutDirectionRTL()) {
-            mGradientDrawable.setCornerRadii(new float[]{corner, corner, 0, 0, 0, 0, corner, corner});
-        } else {
-            mGradientDrawable.setCornerRadii(new float[]{0, 0, corner, corner, corner, corner, 0, 0});
-        }
-
-        mGradientDrawable.setColor(CommonUtils.parseColor(mSpace.getStyle(), Design.BACKGROUND_COLOR_GREY));
-        mNoSpaceAvatarGradientDrawable.setColor(CommonUtils.parseColor(mSpace.getStyle(), Design.BACKGROUND_COLOR_GREY));
     }
 
     /**
@@ -569,7 +591,7 @@ public class AddCallParticipantActivity extends AbstractTwinmeActivity implement
 
             if (contact.isSelected()) {
                 contact.setSelected(false);
-                mUISelected.remove(contact);
+                mSelectedUIContact.remove(contact);
 
             } else {
                 List<UUID> contactsId = getNewSelectedContacts();
@@ -582,11 +604,11 @@ public class AddCallParticipantActivity extends AbstractTwinmeActivity implement
                 }
 
                 contact.setSelected(true);
-                mUISelected.add(contact);
+                mSelectedUIContact.add(contact);
             }
             notifyContactListChanged();
 
-            mSelectedUIContactRecyclerView.scrollToPosition(mUISelected.size() - 1);
+            mSelectedUIContactRecyclerView.scrollToPosition(mSelectedUIContact.size() - 1);
             return true;
 
         } else {
@@ -620,7 +642,7 @@ public class AddCallParticipantActivity extends AbstractTwinmeActivity implement
     private List<UUID>getNewSelectedContacts() {
 
         List<UUID> selectedContacts = new ArrayList<>();
-        for (UIContact uiContact : mUISelected) {
+        for (UIContact uiContact : mSelectedUIContact) {
             Contact contact = (Contact) uiContact.getContact();
             if (!mParticipantsUUID.contains(contact.getPeerTwincodeOutboundId())) {
                 selectedContacts.add(contact.getId());
@@ -636,8 +658,6 @@ public class AddCallParticipantActivity extends AbstractTwinmeActivity implement
             Log.d(LOG_TAG, "setupDesign");
         }
 
-        SELECTED_BOTTOM_MARGIN = (int) (DESIGN_SELECTED_BOTTOM_MARGIN * Design.HEIGHT_RATIO);
         ITEM_VIEW_HEIGHT = (int) (DESIGN_ITEM_VIEW_HEIGHT * Design.HEIGHT_RATIO);
-        SPACE_VIEW_HEIGHT = (int) (DESIGN_SPACE_VIEW_HEIGHT * Design.HEIGHT_RATIO);
     }
 }

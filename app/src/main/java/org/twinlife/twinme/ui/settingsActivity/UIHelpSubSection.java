@@ -101,7 +101,7 @@ public class UIHelpSubSection extends UIHelpItem {
 
             case ADDITIONAL_FUNCTIONS:
                 mTitle = context.getString(R.string.help_view_additional_features);
-                mIcon = R.drawable.premium_services_icon;
+                mIcon = org.twinlife.twinme.android.R.drawable.premium_services_icon;
                 break;
 
             case SPACES:

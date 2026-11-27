@@ -24,11 +24,6 @@
     <string name="application_color">Szín</string>
     <string name="application_configuration">Konfiguráció</string>
     <string name="application_confirm_deletion">Törlés megerősítése</string>
-    <string name="application_connected">Biztonságos kapcsolat engedélyezve.</string>
-    <string name="application_connection_status_no_network">Nincs internetkapcsolat.</string>
-    <string name="application_connection_status_no_network_message">Ellenőrizd a hálózati kapcsolatot.</string>
-    <string name="application_connection_status_no_services">Nincs hozzáférés a szolgáltatáshoz.</string>
-    <string name="application_connection_status_no_services_message">Próbálj meg VPN-t használni.</string>
     <string name="application_contact_not_found">Ez a névjegy törölte a kapcsolatot veled, így már nem érhető el.</string>
     <string name="application_continue_without_premium_services">Folytatás prémium szolgáltatások nélkül</string>
     <string name="application_create_group_no_profile">A csoportban téged képviselő profilt ki kell töltened. Folytatod?</string>
@@ -62,27 +57,16 @@
     <string name="application_name_hint">Név</string>
     <string name="application_network_connecting">Kapcsolódás a Skred szolgáltatáshoz</string>
     <string name="application_network_connectivity">Hálózati kapcsolat elérhető</string>
-    <string name="application_network_status_airplane_message">A repülőgép üzemmód be van kapcsolva.</string>
-    <string name="application_network_status_airplane_resolution">Kérjük, kapcsold ki a repülőgép üzemmódot, és csatlakozz Wi-Fi vagy mobilhálózatra.</string>
     <string name="application_network_status_connected_no_internet">Nincs hálózati hozzáférés a Skred szolgáltatáshoz.</string>
-    <string name="application_network_status_connected_resolution">Próbálj meg egy másik hálózatra csatlakozni.</string>
-    <string name="application_network_status_connection_timeout">Nem sikerült internetkapcsolatot létrehozni.</string>
-    <string name="application_network_status_no_internet">Nincs internetkapcsolat.</string>
-    <string name="application_network_status_wifi_disabled">A Wi-Fi ki van kapcsolva.</string>
-    <string name="application_network_status_wifi_disabled_no_mobile">A Wi-Fi ki van kapcsolva, és nincs mobilinternet-kapcsolat.</string>
-    <string name="application_network_status_wifi_disabled_no_mobile_resolution">Kérjük, kapcsold be a Wi-Fi-t.</string>
-    <string name="application_network_status_wifi_disabled_resolution">Kérjük, kapcsold be a Wi-Fi-t vagy a mobilinternetet.</string>
     <string name="application_new_feature">Új!</string>
     <string name="application_no">Nem</string>
     <string name="application_no_network_connectivity">Nincs hálózati kapcsolat</string>
     <string name="application_no_service">Nincs szolgáltatás</string>
     <string name="application_not_authorized_operation">Nem engedélyezett művelet</string>
     <string name="application_not_authorized_operation_by_your_contact">A kapcsolat nem engedélyezte ezt a műveletet.</string>
-    <string name="application_not_connected">Biztonságos kapcsolat létrehozása folyamatban…</string>
     <string name="application_not_signed_in">Nincs csatlakozva a Skred szolgáltatáshoz</string>
     <string name="application_now">Most</string>
     <string name="application_one_item_selected">1 elem kiválasztva</string>
-    <string name="application_operation_failure">Művelet sikertelen</string>
     <string name="application_operation_irreversible">Ez a művelet visszavonhatatlan</string>
     <string name="application_permission_camera">A kamera eléréséhez engedély szükséges új fénykép vagy videó készítéséhez.</string>
     <string name="application_permission_scan_code">A kamera eléréséhez engedély szükséges a QR-kód beolvasásához.</string>
@@ -249,12 +233,12 @@
     <string name="add_contact_view_scan_message_migration_link">Ez a hivatkozás fiókmigrációra utal</string>
     <string name="add_contact_view_scan_message_transfer_link">Ez a hivatkozás hívásátvitelre utal</string>
     <string name="add_contact_view_scan_title">Beolvasás</string>
-    <string name="add_contact_view_share_image_message">Importálja vagy olvassa be ezt a meghívó QR-kódot a Skreddel, hogy \"%1$s\"-t hozzáadja névjegyként.</string>
-    <string name="add_contact_view_share_message_part_1">%1$s meghívja Önt, hogy privát kapcsolatba lépjen a Skreden.</string>
+    <string name="add_contact_view_share_image_message">Importálja vagy olvassa be ezt a meghívó QR-kódot a Skred, hogy \"%1$s\"-t hozzáadja névjegyként.</string>
+    <string name="add_contact_view_share_message_part_1">%1$s meghívja Önt, hogy privát kapcsolatba lépjen a Skred.</string>
     <string name="add_contact_view_share_message_part_2">A Skred egy peer-to-peer, végponttól végpontig titkosított üzenetküldő szolgáltatás, HD hang-/videohívásokkal. Nincs szükség regisztrációra.</string>
-    <string name="add_contact_view_share_message_part_3">Nyissa meg ezt az URL-t a Skreddel a mobil eszközén, hogy \"%1$s\"-t hozzáadja névjegyként:</string>
-    <string name="add_contact_view_share_message_part_4">Alternatívaként importálhatja vagy beolvashatja a mellékelt képen lévő meghívó QR-kódot a Skreddel.</string>
-    <string name="add_contact_view_share_title">%1$s meghívja Önt a Skredbe</string>
+    <string name="add_contact_view_share_message_part_3">Nyissa meg ezt az URL-t a Skred a mobil eszközén, hogy \"%1$s\"-t hozzáadja névjegyként:</string>
+    <string name="add_contact_view_share_message_part_4">Alternatívaként importálhatja vagy beolvashatja a mellékelt képen lévő meghívó QR-kódot a Skred.</string>
+    <string name="add_contact_view_share_title">%1$s meghívja Önt a Skred</string>
     <string name="add_contact_view_social_subtitle">üzenet, e-mail, közösségi hálózat</string>
     <string name="add_contact_view_social_title">Kód küldése alkalmazáson keresztül</string>
     <string name="add_contact_view_title">Meghívás</string>
@@ -313,6 +297,7 @@
     <string name="backup_view_content_info">A biztonsági mentések nem tartalmaznak beszélgetéseket, értesítéseket és előzményeket.</string>
     <string name="backup_view_copy_clipboard">Másolás a vágólapra</string>
     <string name="backup_view_error_words">A megadott szavak nem teszik lehetővé a biztonsági mentés visszafejtését.</string>
+    <string name="backup_view_empty_database_error">Nincs biztonsági mentendő adat.</string>
     <string name="backup_view_generate_key">Új titkosítási kulcs létrehozása</string>
     <string name="backup_view_generate_word">Generálás</string>
     <string name="backup_view_last_backup">Legutóbbi mentés: %1$s</string>
@@ -401,6 +386,8 @@
     <string name="calls_view_all_call_segmented_control">Összes</string>
     <string name="calls_view_call_again_message">Visszahívod %1$s-t?</string>
     <string name="calls_view_call_again_title">Visszahívás</string>
+    <string name="calls_view_create_call_link_title">Híváslinkek létrehozása</string>
+    <string name="calls_view_create_call_link_subtitle">Külső hívások fogadása vagy hívás átirányítása böngészőbe.</string>
     <string name="calls_view_create_link">„Kattints a híváshoz” link létrehozása</string>
     <string name="calls_view_incoming_call">Bejövő hívás</string>
     <string name="calls_view_missed_call">Nem fogadott hívás</string>
@@ -485,7 +472,6 @@
     <string name="contacts_view_add_contact_subtitle">Hívd meg valakit a meghívókódod beolvasására, vagy olvasd be a sajátjukat…</string>
     <string name="contacts_view_invite_contact_title">Kapcsolat meghívása</string>
     <string name="contacts_view_scan_contact_title">Meghívókód beolvasása vagy megadása</string>
-    <string name="contacts_view_title">Kapcsolatok</string>
 
     <!-- ConversationActivity -->
     <string name="conversation_view_audio_call">Hanghívás</string>
@@ -522,7 +508,6 @@
     <string name="conversation_view_menu_item_view_copy_title">Másolás</string>
     <string name="conversation_view_menu_item_view_delete_title">Törlés</string>
     <string name="conversation_view_menu_item_view_forward_title">Továbbítás</string>
-    <string name="conversation_view_menu_item_view_info_title">Információ</string>
     <string name="conversation_view_menu_item_view_operation_not_allowed">A műveletet a küldő nem engedélyezte</string>
     <string name="conversation_view_menu_item_view_reply_title">Válasz</string>
     <string name="conversation_view_menu_item_view_save_message">Elmentve!</string>
@@ -531,6 +516,7 @@
     <string name="conversation_view_message">Írj üzenetet</string>
     <string name="conversation_view_photo_camera">Fényképezőgép</string>
     <string name="conversation_view_record_confirm_send_record">Nyomd meg ismét az elküldéshez</string>
+    <string name="conversation_view_record_micro_already_in_use">A rögzítés nem lehetséges; a mikrofont már egy másik szolgáltatás vagy alkalmazás használja.</string>
     <string name="conversation_view_record_start_record">Nyomd meg és tartsd lenyomva a felvételhez</string>
     <string name="conversation_view_record_title">Felvétel</string>
     <string name="conversation_view_reduce_menu_lower">Normál</string>
@@ -551,7 +537,7 @@
     <string name="conversation_view_share_contact_item_automatic_decline">Nem fogadsz el bemutatkozásokat a kapcsolataidtól.</string>
     <string name="conversation_view_share_contact_item_decline_connection_by_peer">%1$s elutasította a kapcsolatot</string>
     <string name="conversation_view_share_contact_item_decline_connection">Elutasította a csatlakozási kérelmet</string>
-    <string name="conversation_view_share_contact_item_local_message">Kapcsolódás ehhez: %2$s</string>
+    <string name="conversation_view_share_contact_item_local_message">%1$s összekapcsolása ezzel: %2$s</string>
     <string name="conversation_view_share_contact_item_peer_message">Kapcsolódás ehhez: %1$s</string>
     <string name="conversation_view_share_contact_item_pending_acceptance">%1$s jóváhagyása függőben</string>
     <string name="conversation_view_stream_dialog">Elfogadod?</string>
@@ -577,6 +563,8 @@
     <string name="conversations_view_no_conversation_message">A végponttól végpontig titkosított üzenetek közvetlenül eszközről eszközre kerülnek továbbításra, köztes szerver nélkül = nincs nyom a felhőben.</string>
     <string name="conversations_view_no_result_found">Nincs találat erre: "%1$s".</string>
     <string name="conversations_view_start">Kezdj beszélgetést</string>
+    <string name="conversations_view_start_subtitle">Kezdj beszélgetést valamelyik ismerősöddel, vagy hozz létre egy csoportot.</string>
+    <string name="conversations_view_start_title">Beszélgetés indítása</string>
     <string name="conversations_view_title">Beszélgetések</string>
     <string name="conversations_view_you">Te</string>
 
@@ -746,6 +734,7 @@
 
     <!-- FatalErrorActivity -->
     <string name="fatal_error_view_error_code_message">Végzetes hiba, kód: %1$d.\nIndítsd újra az alkalmazást, és ha tudod, jelentsd a problémát visszajelzés formájában. Elnézést a kellemetlenségért.</string>
+    <string name="fatal_error_view_error_database_downgrade">Az adatok eléréséhez frissítened kell az alkalmazást, mivel a jelenlegi verzió nem támogatja ezt a funkciót.</string>
     <string name="fatal_error_view_error_message">Végzetes hiba: %1$s<br />Be kell zárnod az alkalmazást.</string>
 
     <!-- FeedbackActivity -->
@@ -912,7 +901,7 @@
     <string name="notification_center_cancel">Bezárás</string>
     <string name="notification_center_conference_join_call">Egy résztvevő csatlakozott a híváshoz.</string>
     <string name="notification_center_cleanup_conversation">Néhány régi üzenet törölve lett.</string>
-    <string name="notification_center_connection_request">בקשת חיבור</string>
+    <string name="notification_center_connection_request">Kapcsolati kérelem</string>
     <string name="notification_center_deleted_contact">Kapcsolat törölve</string>
     <string name="notification_center_file_message">Fájlt küldött neked</string>
     <string name="notification_center_file_message_received">Új fájl</string>
@@ -986,6 +975,7 @@
     <string name="notifications_view_title">Értesítések</string>
 
     <!-- PersonalizationActivity -->
+    <string name="personalization_view_customization">Testreszabás</string>
     <string name="personalization_view_font">Betűtípusok</string>
     <string name="personalization_view_font_extra_large">Extra nagy</string>
     <string name="personalization_view_font_large">Nagy</string>
@@ -1124,6 +1114,7 @@
     <string name="restore_view_content_contact_deleted_message">A biztonsági mentés után törölt adatok nem állíthatók vissza.</string>
     <string name="restore_view_content_profile_reset">A meghívókód megváltozott.</string>
     <string name="restore_view_content_profile_reset_message">A mentett profilhoz társított meghívókód érvénytelen. Új meghívókód generálódik a visszaállítási folyamat során.</string>
+    <string name="restore_view_empty_database_error">A biztonsági mentés üres, ezért nem állítható vissza.</string>
     <string name="restore_view_enter_words">Adja meg a biztonsági mentés visszafejtését lehetővé tevő 12 szóból álló sort.</string>
     <string name="restore_view_error_message">Hiba a biztonsági mentés visszaállításakor.</string>
     <string name="restore_view_error_message_verify_backup">Hiba a biztonsági mentés ellenőrzésekor.</string>
@@ -1208,6 +1199,7 @@
     <string name="settings_view_sound_effects_title">Hangeffektusok</string>
     <string name="settings_view_sound_enabled_title">HANGÉRTESÍTÉSEK</string>
     <string name="settings_view_sound_vibrations_title">Hangok és rezgések</string>
+    <string name="settings_view_sounds_and_effects_title">Hangok és effektusok</string>
     <string name="settings_view_system_notifications_title">Rendszerértesítések</string>
     <string name="settings_view_system_settings_title">Rendszerbeállítások</string>
     <string name="settings_view_turn_off_notification_sounds">Értesítési hangok kikapcsolása</string>
@@ -1309,9 +1301,7 @@
     <string name="show_contact_view_history_title">Előzmények</string>
     <string name="show_contact_view_identity_title">Így ismer engem</string>
     <string name="show_contact_view_last_calls">Legutóbbi hívások</string>
-    <string name="show_contact_view_pending">Függőben</string>
     <string name="show_contact_view_pending_message">Ez a kapcsolat létrehozása folyamatban van. Kérjük, várjon.</string>
-    <string name="show_contact_view_revoked">Törölve</string>
     <string name="show_contact_view_settings_coach_mark">Határozza meg, hogy a kontaktja mit tehet ebben a kapcsolatban Önnel.</string>
     <string name="show_contact_view_share_contact">Kapcsolat megosztása</string>
     <string name="show_contact_view_space">Space:</string>

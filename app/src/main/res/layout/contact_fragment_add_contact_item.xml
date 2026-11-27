@@ -1,48 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.percentlayout.widget.PercentRelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
 
-    <androidx.percentlayout.widget.PercentRelativeLayout
-        android:id="@+id/contacts_fragment_add_contact_item_add_view"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_centerVertical="true"
-        app:layout_marginStartPercent="5.6%">
+    <RelativeLayout
+        android:id="@+id/contacts_fragment_add_contact_item_container_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
 
-        <org.twinlife.twinme.utils.RoundedView
-            android:id="@+id/contacts_fragment_add_contact_item_rounded_view"
+        <RelativeLayout
+            android:id="@+id/contacts_fragment_add_contact_item_add_view"
             android:layout_width="0dp"
             android:layout_height="0dp"
-            android:layout_centerVertical="true" />
+            android:layout_centerVertical="true">
+
+            <org.twinlife.twinme.utils.RoundedView
+                android:id="@+id/contacts_fragment_add_contact_item_rounded_view"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_centerVertical="true" />
+
+            <ImageView
+                android:id="@+id/contacts_fragment_add_contact_item_image_view"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:scaleType="fitCenter"
+                android:layout_centerInParent="true"
+                android:src="@drawable/action_bar_add_contact"
+                app:tint="#FFFFFF" />
+        </RelativeLayout>
+
+        <TextView
+            android:id="@+id/contacts_fragment_add_contact_item_title_view"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerVertical="true"
+            android:gravity="start"
+            android:layout_toEndOf="@id/contacts_fragment_add_contact_item_add_view"
+            android:layout_toStartOf="@+id/contacts_fragment_add_contact_item_accessory_view"
+            android:text="@string/main_view_add_contact" />
 
         <ImageView
-            android:id="@+id/contacts_fragment_add_contact_item_image_view"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:scaleType="fitCenter"
-            android:layout_centerInParent="true"
-            android:src="@drawable/action_bar_add_contact"
-            app:layout_aspectRatio="100%"
-            app:tint="#FFFFFF" />
-    </androidx.percentlayout.widget.PercentRelativeLayout>
+            android:id="@+id/contacts_fragment_add_contact_item_accessory_view"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_centerVertical="true"
+            android:layout_alignParentEnd="true"
+            android:src="@drawable/end_chevron"
+            app:tint="@color/accessory_color" />
 
-    <TextView
-        android:id="@+id/contacts_fragment_add_contact_item_title_view"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_centerVertical="true"
-        android:layout_toEndOf="@id/contacts_fragment_add_contact_item_add_view"
-        android:text="@string/main_view_add_contact"
-        app:layout_marginStartPercent="4.67%"
-        app:layout_marginEndPercent="4.67%" />
+        <View
+            android:id="@+id/contacts_fragment_add_contact_item_separator_view"
+            android:layout_width="match_parent"
+            android:layout_height="0.5dp"
+            android:background="?attr/separator_color"
+            android:layout_alignParentBottom="true" />
 
-    <View
-        android:id="@+id/contacts_fragment_add_contact_item_separator_view"
-        android:layout_width="match_parent"
-        android:layout_height="0.5dp"
-        android:background="?attr/separator_color"
-        android:layout_alignParentBottom="true" />
+    </RelativeLayout>
 
-</androidx.percentlayout.widget.PercentRelativeLayout>
+</RelativeLayout>

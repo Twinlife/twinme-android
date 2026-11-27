@@ -366,7 +366,7 @@ public class SpaceAppearanceActivity extends AbstractSpaceActivity {
         menuSelectColorView.openMenu(getString(R.string.space_appearance_view_theme), hexColor, hexDefaultColor);
 
         int statusBarColor = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(statusBarColor, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(statusBarColor, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void onConversationApppearanceClick() {

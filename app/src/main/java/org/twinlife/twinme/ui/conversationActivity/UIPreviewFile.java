@@ -63,6 +63,8 @@ public class UIPreviewFile {
                 mIcon = R.drawable.file_powerpoint;
             } else if (mTitle.endsWith(".pdf")) {
                 mIcon = R.drawable.file_pdf;
+            }  else if (mTitle.endsWith(".mp3") || mTitle.endsWith(".wav") || mTitle.endsWith(".ogg") || mTitle.endsWith(".m4a") || mTitle.endsWith(".aac")) {
+                mIcon = R.drawable.music_placeholder;
             }
         }
 

@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2025 twinlife SA.
+ *  Copyright (c) 2025-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -14,11 +14,16 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.twinlife.device.android.twinme.R;
+import org.twinlife.twinme.skin.Design;
 import org.twinlife.twinme.ui.calls.SectionCallViewHolder;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
+import org.twinlife.twinme.ui.viewHolders.SeparatorViewHolder;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class InvitationCodeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
@@ -33,17 +38,17 @@ public class InvitationCodeAdapter extends RecyclerView.Adapter<RecyclerView.Vie
 
     @NonNull
     private final List<UIInvitationCode> mUIInvitationCode;
-
-    private static final int SECTION_ADD = 0;
-    private static final int SECTION_INVITATION_CODE = 1;
+    @NonNull
+    private final List<UIInvitationCodeItem> mItems = new ArrayList<>();
 
     private static final int TITLE = 0;
     private static final int ADD_INVITATION_CODE = 1;
     private static final int INVITATION_CODE = 2;
+    private static final int SEPARATOR = 3;
 
     public interface OnInvitationCodeListener {
 
-        void onInvitationCodeClick(int position);
+        void onInvitationCodeClick(UIInvitationCode uiInvitationCode);
 
         void onAddInvitationCodeClick();
     }
@@ -53,9 +58,20 @@ public class InvitationCodeAdapter extends RecyclerView.Adapter<RecyclerView.Vie
 
         mOnInvitationCodeListener = onInvitationCodeListener;
         mInvitationCodeActivity = listActivity;
-        mUIInvitationCode = uiInvitationCodes;
+        mUIInvitationCode = new ArrayList<>(uiInvitationCodes);
 
         setHasStableIds(false);
+        updateItems();
+    }
+
+    public void updateInvitationCodes(final @NonNull List<UIInvitationCode> uiInvitationCodes) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "updateInvitationCodes: uiInvitationCodes=" + uiInvitationCodes);
+        }
+
+        mUIInvitationCode.clear();
+        mUIInvitationCode.addAll(uiInvitationCodes);
+        updateItems();
     }
 
     @Override
@@ -64,11 +80,20 @@ public class InvitationCodeAdapter extends RecyclerView.Adapter<RecyclerView.Vie
             Log.d(LOG_TAG, "getItemCount");
         }
 
-        if (mUIInvitationCode.isEmpty()) {
-            return 1;
+        return mItems.size();
+    }
+
+    @Nullable
+    public UIInvitationCodeItem getItem(int position) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "getItem: position=" + position);
         }
 
-        return mUIInvitationCode.size() + 2;
+        if (position < 0 || position >= mItems.size()) {
+            return null;
+        }
+
+        return mItems.get(position);
     }
 
     @Override
@@ -77,12 +102,18 @@ public class InvitationCodeAdapter extends RecyclerView.Adapter<RecyclerView.Vie
             Log.d(LOG_TAG, "getItemViewType: " + position);
         }
 
-        if (position == SECTION_INVITATION_CODE) {
-            return TITLE;
-        } else if (position == SECTION_ADD) {
-            return ADD_INVITATION_CODE;
-        } else {
-            return INVITATION_CODE;
+        switch (mItems.get(position).getType()) {
+            case SECTION_INVITATION_CODE:
+                return TITLE;
+
+            case ADD_INVITATION_CODE:
+                return ADD_INVITATION_CODE;
+
+            case SEPARATOR:
+                return SEPARATOR;
+
+            default:
+                return INVITATION_CODE;
         }
     }
 
@@ -102,6 +133,9 @@ public class InvitationCodeAdapter extends RecyclerView.Adapter<RecyclerView.Vie
         } else if (viewType == ADD_INVITATION_CODE) {
             convertView = inflater.inflate(R.layout.invitation_code_activity_add_code_item, parent, false);
             return new AddInvitationCodeViewHolder(convertView);
+        } else if (viewType == SEPARATOR) {
+            convertView = inflater.inflate(org.twinlife.twinme.android.R.layout.separator_item, parent, false);
+            return new SeparatorViewHolder(convertView, false);
         } else {
             convertView = inflater.inflate(R.layout.invitation_code_activity_code_item, parent, false);
             return new InvitationCodeViewHolder(convertView);
@@ -115,25 +149,43 @@ public class InvitationCodeAdapter extends RecyclerView.Adapter<RecyclerView.Vie
         }
 
         int viewType = getItemViewType(position);
+        UIInvitationCodeItem item = mItems.get(position);
 
         if (viewType == TITLE && viewHolder instanceof SectionCallViewHolder) {
             SectionCallViewHolder sectionCallViewHolder = (SectionCallViewHolder) viewHolder;
-            sectionCallViewHolder.onBind(mInvitationCodeActivity.getString(R.string.invitation_code_view_history), false, false);
+            sectionCallViewHolder.onBind(mInvitationCodeActivity.getString(R.string.invitation_code_view_history), false, false, true);
         } else if (viewType == ADD_INVITATION_CODE && viewHolder instanceof AddInvitationCodeViewHolder) {
             AddInvitationCodeViewHolder addInvitationCodeViewHolder = (AddInvitationCodeViewHolder) viewHolder;
             addInvitationCodeViewHolder.itemView.setOnClickListener(view -> mOnInvitationCodeListener.onAddInvitationCodeClick());
-            addInvitationCodeViewHolder.onBind(mInvitationCodeActivity.getString(R.string.invitation_code_view_create_code), mInvitationCodeActivity.getString(R.string.invitation_code_view_create_code_subtitle));
-        } else {
+            String subTitle = mInvitationCodeActivity.getString(R.string.invitation_code_view_create_code_subtitle);
+            if (mInvitationCodeActivity.isAuthenticatorMode()) {
+                subTitle = mInvitationCodeActivity.getString(org.twinlife.twinme.android.R.string.authenticator_view_authentication_application);
+            }
+            addInvitationCodeViewHolder.onBind(mInvitationCodeActivity.getString(R.string.invitation_code_view_create_code), subTitle);
+            addInvitationCodeViewHolder.configureContainer(Design.ADD_CONTAINER_BACKGROUND_COLOR, AbstractViewHolder.DisplayMode.INSET, false, false);
+        } else if (viewType == INVITATION_CODE && viewHolder instanceof InvitationCodeViewHolder) {
             InvitationCodeViewHolder invitationCodeViewHolder = (InvitationCodeViewHolder) viewHolder;
-            boolean hideSeparator = position == mUIInvitationCode.size() + SECTION_INVITATION_CODE;
-            invitationCodeViewHolder.itemView.setOnClickListener(v -> {
-                if (position >= 0) {
-                    mOnInvitationCodeListener.onInvitationCodeClick(position - SECTION_INVITATION_CODE - 1);
-                }
-            });
+            boolean hideSeparator = position == mItems.size() - 1;
+            UIInvitationCode invitationCode = item.getInvitationCode();
+            if (invitationCode != null) {
+                invitationCodeViewHolder.itemView.setOnClickListener(v -> {
+                    mOnInvitationCodeListener.onInvitationCodeClick(invitationCode);
+                });
+                invitationCodeViewHolder.onBind(invitationCode, hideSeparator);
+            }
 
-            invitationCodeViewHolder.onBind(mUIInvitationCode.get(position - SECTION_INVITATION_CODE - 1), hideSeparator);
+            final AbstractViewHolder containerHolder = (AbstractViewHolder) viewHolder;
+            containerHolder.configureContainer(Design.BOTTOM_SHEET_BACKGROUND_COLOR, AbstractViewHolder.DisplayMode.FULL_WIDTH, false, false);
         }
+    }
+
+    private boolean isContainerItem(int position) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "isContainerItem: position=" + position);
+        }
+
+        final int viewType = getItemViewType(position);
+        return viewType != TITLE && viewType != SEPARATOR;
     }
 
     @Override
@@ -142,5 +194,25 @@ public class InvitationCodeAdapter extends RecyclerView.Adapter<RecyclerView.Vie
             Log.d(LOG_TAG, "onViewRecycled: viewHolder=" + viewHolder);
         }
 
+    }
+
+    private void updateItems() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "updateItems");
+        }
+
+        mItems.clear();
+
+        mItems.add(new UIInvitationCodeItem(UIInvitationCodeItem.InvitationCodeItemType.SEPARATOR, null));
+        mItems.add(new UIInvitationCodeItem(UIInvitationCodeItem.InvitationCodeItemType.ADD_INVITATION_CODE, null));
+
+        if (!mUIInvitationCode.isEmpty()) {
+            mItems.add(new UIInvitationCodeItem(UIInvitationCodeItem.InvitationCodeItemType.SECTION_INVITATION_CODE, null));
+            for (UIInvitationCode invitationCode : mUIInvitationCode) {
+                mItems.add(new UIInvitationCodeItem(UIInvitationCodeItem.InvitationCodeItemType.INVITATION_CODE, invitationCode));
+            }
+        }
+
+        notifyItemRangeChanged(0, mItems.size());
     }
 }

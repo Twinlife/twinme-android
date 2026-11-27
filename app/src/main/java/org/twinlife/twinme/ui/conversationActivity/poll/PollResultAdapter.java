@@ -73,7 +73,7 @@ public class PollResultAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
 
         if (item.getPollResultItemType() == PollResultItem.PollResultItemType.POLL_RESULT_CHOICE && viewHolder instanceof SectionTitleViewHolder) {
             SectionTitleViewHolder sectionTitleViewHolder = (SectionTitleViewHolder) viewHolder;
-            sectionTitleViewHolder.onBind(item.getTitle(), Design.POPUP_BACKGROUND_COLOR, true);
+            sectionTitleViewHolder.onBind(item.getTitle(), Design.BOTTOM_SHEET_BACKGROUND_COLOR, true);
         }  else if (item.getPollResultItemType() == PollResultItem.PollResultItemType.POLL_RESULT_VOTER && viewHolder instanceof AnnotationInfoViewHolder) {
             boolean hideSeparator = false;
             if (position + 1 < mItems.size() && mItems.get(position + 1).getPollResultItemType() != PollResultItem.PollResultItemType.POLL_RESULT_CHOICE) {
@@ -81,7 +81,7 @@ public class PollResultAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
             }
             UIAnnotation uiAnnotation = new UIAnnotation(null, item.getTitle(), item.getAvatar(), -1, ConversationService.AnnotationType.POLL);
             AnnotationInfoViewHolder annotationInfoViewHolder = (AnnotationInfoViewHolder) viewHolder;
-            annotationInfoViewHolder.onBind(mActivity, uiAnnotation, Design.POPUP_BACKGROUND_COLOR, hideSeparator);
+            annotationInfoViewHolder.onBind(mActivity, uiAnnotation, Design.BOTTOM_SHEET_BACKGROUND_COLOR, hideSeparator);
         }
     }
 

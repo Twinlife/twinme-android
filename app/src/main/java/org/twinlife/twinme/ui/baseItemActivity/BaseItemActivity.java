@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2019-2024 twinlife SA.
+ *  Copyright (c) 2019-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -39,7 +39,7 @@ import java.util.UUID;
 
 public abstract class BaseItemActivity extends AbstractTwinmeActivity {
 
-    public static final long DEFAULT_SEQUENCE_ID = -1;
+    public static final long DEFAULT_SEQUENCE_ID = Item.DEFAULT_SEQUENCE_ID;
 
     private static final float DESIGN_HEADER_HEIGHT = 139f;
     private static final float DESIGN_FOOTER_HEIGHT = 120f;

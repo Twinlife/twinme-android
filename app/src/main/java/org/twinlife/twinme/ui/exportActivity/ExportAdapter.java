@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2023 twinlife SA.
+ *  Copyright (c) 2023-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -17,16 +17,16 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.core.content.res.ResourcesCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.twinlife.device.android.twinme.R;
-import org.twinlife.twinme.ui.Settings;
+import org.twinlife.twinme.skin.Design;
 import org.twinlife.twinme.ui.rooms.InformationViewHolder;
-import org.twinlife.twinme.ui.settingsActivity.UISetting;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 import org.twinlife.twinme.utils.SectionTitleViewHolder;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ExportAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
@@ -39,63 +39,32 @@ public class ExportAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
     }
 
     private final ExportActivity mExportActivity;
-
     private final OnExportClickListener mOnExportClickListener;
 
-    private static final int ITEM_COUNT;
+    @NonNull
+    private final List<UIExportItem> mItems = new ArrayList<>();
+    @NonNull
+    private List<UIExport> mExports;
 
-    private static final int SECTION_CONTENT = 0;
-    private static final int SECTION_LOCATION;
-    private static final int SECTION_EXPORT;
-
-    private static final int POSITION_CONTENT_INFORMATION = 1;
-    private static final int POSITION_CONTENT_INFORMATION_FOOTER = 7;
-    private static final int POSITION_LOCATION_INFORMATION;
-    private static final int POSITION_LOCATION;
-    private static final int POSITION_PROGRESS;
+    private boolean mIsExportInProgress = false;
+    private int mProgress = 0;
 
     private static final int TITLE = 0;
     private static final int INFO = 1;
     private static final int EXPORT_CONTENT = 2;
     private static final int EXPORT_ACTION = 3;
     private static final int EXPORT_PROGRESS = 4;
-    private static final int EXPORT_LOCATION = 5;
 
-    static {
-        ITEM_COUNT = 9;
-        SECTION_EXPORT = 8;
-        SECTION_LOCATION = 11;
-        POSITION_LOCATION_INFORMATION = 11;
-        POSITION_LOCATION = 11;
-        POSITION_PROGRESS = 8;
-    }
-
-    private List<UIExport> mExports;
-
-    private boolean mIsExportInProgress = false;
-    @Nullable
-    private String mExportDirectory;
-    private int mProgress = 0;
-
-    ExportAdapter(ExportActivity listActivity, List<UIExport> exports, OnExportClickListener onExportClickListener) {
+    ExportAdapter(@NonNull final ExportActivity listActivity,
+                  @NonNull final List<UIExport> exports,
+                  @NonNull final OnExportClickListener onExportClickListener) {
 
         mExportActivity = listActivity;
         mExports = exports;
         mOnExportClickListener = onExportClickListener;
-        mExportDirectory = null;
-        setHasStableIds(true);
+        loadItems();
     }
 
-    public void setExportDirectory(@Nullable String exportDirectory) {
-        if (DEBUG) {
-            Log.d(LOG_TAG, "setExportDirectory: " + exportDirectory);
-        }
-
-        mExportDirectory = exportDirectory;
-        notifyItemChanged(POSITION_LOCATION);
-    }
-
-    @SuppressLint("NotifyDataSetChanged")
     void setExportProgress(int progress) {
         if (DEBUG) {
             Log.d(LOG_TAG, "setExportProgress");
@@ -103,11 +72,12 @@ public class ExportAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
 
         if (!mIsExportInProgress) {
             mIsExportInProgress = true;
-            notifyDataSetChanged();
+            loadItems();
+            notifyItemInserted(mItems.size() - 2);
         }
 
         mProgress = progress;
-        notifyItemChanged(POSITION_PROGRESS);
+        notifyItemChanged(mItems.size() - 2);
     }
 
     @SuppressLint("NotifyDataSetChanged")
@@ -117,6 +87,7 @@ public class ExportAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         }
 
         mExports = exports;
+        loadItems();
         notifyDataSetChanged();
     }
 
@@ -126,11 +97,7 @@ public class ExportAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             Log.d(LOG_TAG, "getItemCount");
         }
 
-        if (mIsExportInProgress) {
-            return ITEM_COUNT + 1;
-        }
-
-        return ITEM_COUNT;
+        return mItems.size();
     }
 
     @Override
@@ -139,18 +106,24 @@ public class ExportAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             Log.d(LOG_TAG, "getItemViewType: " + position);
         }
 
-        if (position == SECTION_CONTENT || position == SECTION_LOCATION) {
-            return TITLE;
-        } else if (position == POSITION_CONTENT_INFORMATION || position == POSITION_CONTENT_INFORMATION_FOOTER || position == POSITION_LOCATION_INFORMATION) {
-            return INFO;
-        } else if (position == SECTION_EXPORT && mIsExportInProgress) {
-            return EXPORT_PROGRESS;
-        } else if (position == SECTION_EXPORT || position == SECTION_EXPORT + 1) {
-            return EXPORT_ACTION;
-        } else if (position == POSITION_LOCATION) {
-            return EXPORT_LOCATION;
-        } else {
-            return EXPORT_CONTENT;
+        UIExportItem item = mItems.get(position);
+
+        switch (item.getType()) {
+            case CONTENT_TITLE:
+                return TITLE;
+
+            case CONTENT_INFORMATION:
+            case CONTENT_INFORMATION_FOOTER:
+                return INFO;
+
+            case EXPORT_PROGRESS:
+                return EXPORT_PROGRESS;
+
+            case EXPORT_ACTION:
+                return EXPORT_ACTION;
+
+            default:
+                return EXPORT_CONTENT;
         }
     }
 
@@ -160,44 +133,41 @@ public class ExportAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             Log.d(LOG_TAG, "onBindViewHolder: viewHolder=" + viewHolder + " position=" + position);
         }
 
+        UIExportItem item = mItems.get(position);
         int viewType = getItemViewType(position);
+
+        if (viewHolder instanceof AbstractViewHolder) {
+            final AbstractViewHolder containerHolder = (AbstractViewHolder) viewHolder;
+            final boolean hasPrevious = position > 0 && isContainerItem(position - 1);
+            final boolean hasNext = position + 1 < mItems.size() && isContainerItem(position + 1);
+            containerHolder.configureContainer(Design.BOTTOM_SHEET_BACKGROUND_COLOR, AbstractViewHolder.DisplayMode.INSET, hasPrevious, hasNext);
+        }
 
         if (viewType == TITLE && viewHolder instanceof SectionTitleViewHolder) {
             SectionTitleViewHolder sectionTitleViewHolder = (SectionTitleViewHolder) viewHolder;
-            if (position == SECTION_CONTENT) {
-                sectionTitleViewHolder.onBind(mExportActivity.getString(R.string.export_view_content_title), true);
-            } else {
-                sectionTitleViewHolder.onBind(mExportActivity.getString(R.string.export_view_save_location), true);
-            }
+            sectionTitleViewHolder.onBind(item.getText(), true);
         } else if (viewType == INFO && viewHolder instanceof InformationViewHolder) {
             InformationViewHolder informationViewHolder = (InformationViewHolder) viewHolder;
-            if (position == POSITION_CONTENT_INFORMATION) {
-                informationViewHolder.onBind(mExportActivity.getString(R.string.export_view_select_content), true);
-            } else if (position == POSITION_CONTENT_INFORMATION_FOOTER) {
+            if (item.getType() == UIExportItem.ExportItemType.CONTENT_INFORMATION_FOOTER) {
                 informationViewHolder.onBind(mExportActivity.getExportInformation(), false);
             } else {
-                informationViewHolder.onBind(mExportActivity.getString(R.string.export_view_save_location_message), true);
+                informationViewHolder.onBind(item.getText(), true);
             }
         } else if (viewType == EXPORT_CONTENT && viewHolder instanceof ExportContentViewHolder) {
             ExportContentViewHolder exportContentViewHolder = (ExportContentViewHolder) viewHolder;
-            UIExport export = mExports.get(position - 2);
-            Drawable drawable = ResourcesCompat.getDrawable(mExportActivity.getResources(), export.getImage(), mExportActivity.getTheme());
-            exportContentViewHolder.itemView.setOnClickListener(view -> mOnExportClickListener.onExportContentClick(export));
-            exportContentViewHolder.onBind(export, drawable);
+            UIExport export = item.getExport();
+            if (export != null) {
+                Drawable drawable = ResourcesCompat.getDrawable(mExportActivity.getResources(), export.getImage(),
+                        mExportActivity.getTheme());
+                exportContentViewHolder.itemView.setOnClickListener(view -> mOnExportClickListener.onExportContentClick(export));
+                exportContentViewHolder.onBind(export, drawable);
+            }
         } else if (viewType == EXPORT_ACTION && viewHolder instanceof ExportActionViewHolder) {
             ExportActionViewHolder exportActionViewHolder = (ExportActionViewHolder) viewHolder;
             exportActionViewHolder.onBind(mExportActivity.canExport(), mExportActivity.isExportInProgress());
         } else if (viewType == EXPORT_PROGRESS && viewHolder instanceof ExportProgressViewHolder) {
             ExportProgressViewHolder exportProgressViewHolder = (ExportProgressViewHolder) viewHolder;
-            exportProgressViewHolder.onBind(mProgress, mExportActivity.getString(R.string.export_view_do_not_leave_screen));
-        } else if (viewType == EXPORT_LOCATION && viewHolder instanceof ExportDirectoryViewHolder) {
-            if (mExportDirectory == null) {
-                mExportDirectory = mExportActivity.getString(R.string.settings_view_default_directory_title);
-            }
-            ExportDirectoryViewHolder exportDirectoryViewHolder = (ExportDirectoryViewHolder) viewHolder;
-            UISetting<String> uiSetting = new UISetting<>(UISetting.TypeSetting.DIRECTORY, mExportDirectory, Settings.defaultDirectoryToExport);
-            // exportDirectoryViewHolder.itemView.setOnClickListener(view -> mOnExportClickListener.onSelectLocationClick());
-            exportDirectoryViewHolder.onBind(uiSetting);
+            exportProgressViewHolder.onBind(mProgress, item.getText());
         }
     }
 
@@ -223,12 +193,40 @@ public class ExportAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         } else if (viewType == EXPORT_ACTION) {
             convertView = inflater.inflate(R.layout.export_activity_action_item, parent, false);
             return new ExportActionViewHolder(convertView, mExportActivity);
-        } else if (viewType == EXPORT_LOCATION) {
-            convertView = inflater.inflate(R.layout.export_activity_directory_item, parent, false);
-            return new ExportDirectoryViewHolder(convertView, mExportActivity);
         } else {
             convertView = inflater.inflate(R.layout.export_activity_progress_item, parent, false);
             return new ExportProgressViewHolder(convertView);
         }
+    }
+
+    private boolean isContainerItem(int position) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "isContainerItem: position=" + position);
+        }
+
+        final int viewType = getItemViewType(position);
+        return viewType == EXPORT_CONTENT;
+    }
+
+    private void loadItems() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "initItems");
+        }
+
+        mItems.clear();
+        mItems.add(new UIExportItem(UIExportItem.ExportItemType.CONTENT_TITLE, mExportActivity.getString(R.string.export_view_content_title)));
+        mItems.add(new UIExportItem(UIExportItem.ExportItemType.CONTENT_INFORMATION, mExportActivity.getString(R.string.export_view_select_content)));
+
+        for (UIExport export : mExports) {
+            mItems.add(new UIExportItem(export));
+        }
+
+        mItems.add(new UIExportItem(UIExportItem.ExportItemType.CONTENT_INFORMATION_FOOTER, null));
+
+        if (mIsExportInProgress) {
+            mItems.add(new UIExportItem(UIExportItem.ExportItemType.EXPORT_PROGRESS, mExportActivity.getString(R.string.export_view_do_not_leave_screen)));
+        }
+
+        mItems.add(new UIExportItem(UIExportItem.ExportItemType.EXPORT_ACTION, null));
     }
 }

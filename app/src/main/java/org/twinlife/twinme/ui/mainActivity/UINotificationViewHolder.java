@@ -137,6 +137,8 @@ public class UINotificationViewHolder extends RecyclerView.ViewHolder {
     @SuppressLint("DefaultLocale")
     public void onBind(Context context, UINotification uiNotification, boolean hideSeparator) {
 
+        itemView.setBackgroundColor(Design.WHITE_COLOR);
+
         mSlidingContainerView.setTranslationX(0);
 
         float maxWidth = Design.DISPLAY_WIDTH - (Design.DISPLAY_WIDTH * DESIGN_MARGIN_PERCENT) - (DESIGN_AVATAR_HEIGHT * Design.HEIGHT_RATIO) - Design.NAME_TRAILING;

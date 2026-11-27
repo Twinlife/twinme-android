@@ -17,24 +17,24 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
 
 import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinme.models.schedule.Date;
 import org.twinlife.twinme.models.schedule.DateTime;
 import org.twinlife.twinme.models.schedule.Time;
 import org.twinlife.twinme.skin.Design;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Locale;
 import java.util.TimeZone;
 
-public class ScheduleViewHolder extends RecyclerView.ViewHolder {
+public class ScheduleViewHolder extends AbstractViewHolder {
 
     private static final int DESIGN_LEFT_MARGIN = 30;
     private static final int DESIGN_RIGHT_MARGIN = 76;
-    private static final int DESIGN_DATE_MARGIN = 40;
+    private static final int DESIGN_DATE_MARGIN = 30;
     private static final int DESIGN_DATE_HEIGHT = 80;
 
     protected static final float DESIGN_ITEM_VIEW_HEIGHT = 120f;
@@ -52,12 +52,12 @@ public class ScheduleViewHolder extends RecyclerView.ViewHolder {
 
     public ScheduleViewHolder(@NonNull View view) {
 
-        super(view);
+        super(view, R.id.contact_capabilities_activity_schedule_item_container_view);
 
         ViewGroup.LayoutParams layoutParams = view.getLayoutParams();
         layoutParams.height = ITEM_VIEW_HEIGHT;
         view.setLayoutParams(layoutParams);
-        view.setBackgroundColor(Design.WHITE_COLOR);
+        setContainerBackgroundColor(Design.WHITE_COLOR);
 
         mTitleView = view.findViewById(R.id.contact_capabilities_activity_schedule_item_title_view);
         Design.updateTextFont(mTitleView, Design.FONT_REGULAR34);
@@ -170,6 +170,6 @@ public class ScheduleViewHolder extends RecyclerView.ViewHolder {
 
     private void updateColor() {
 
-        itemView.setBackgroundColor(Design.WHITE_COLOR);
+        setContainerBackgroundColor(Design.WHITE_COLOR);
     }
 }

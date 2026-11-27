@@ -13,6 +13,7 @@ package org.twinlife.twinme.configuration;
 import org.twinlife.device.android.twinme.BuildConfig;
 import org.twinlife.twinlife.AccountService.AuthenticationAuthority;
 import org.twinlife.twinlife.Serializer;
+import org.twinlife.twinlife.modules.TwinlifeModule;
 import org.twinlife.twinme.TwinmeConfiguration;
 import org.twinlife.twinme.models.Message;
 import org.twinlife.twinme.models.RoomCommand;
@@ -26,7 +27,6 @@ public class Configuration extends TwinmeConfiguration {
     private static final String APPLICATION_NAME = "skred";
 
     public Configuration() {
-        super(true);
 
         applicationName = APPLICATION_NAME;
         applicationVersion = BuildConfig.VERSION_NAME;
@@ -36,6 +36,8 @@ public class Configuration extends TwinmeConfiguration {
         serializers[2] = new RoomCommand.RoomCommandSerializer();
         serializers[3] = new RoomCommandResult.RoomResultSerializer();
         serializers[4] = new RoomConfigResult.RoomConfigResultSerializer();
+
+        modules = null;
 
         accountServiceConfiguration.defaultAuthenticationAuthority = AuthenticationAuthority.DEVICE;
 

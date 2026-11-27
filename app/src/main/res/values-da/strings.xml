@@ -24,11 +24,6 @@
     <string name="application_color">Farve</string>
     <string name="application_configuration">Konfiguration</string>
     <string name="application_confirm_deletion">Bekræft sletningen</string>
-    <string name="application_connected">Sikker forbindelse aktiveret.</string>
-    <string name="application_connection_status_no_network">Ingen internetadgang.</string>
-    <string name="application_connection_status_no_network_message">Tjek din netværksforbindelse.</string>
-    <string name="application_connection_status_no_services">Ingen adgang til tjenesten.</string>
-    <string name="application_connection_status_no_services_message">Prøv at bruge en VPN.</string>
     <string name="application_contact_not_found">Denne kontakt har slettet denne relation til dig og kan ikke længere nås.</string>
     <string name="application_continue_without_premium_services">Fortsæt uden premium-tjenester</string>
     <string name="application_create_group_no_profile">Du skal udfylde en profil, der repræsenterer dig i denne gruppe. Fortsæt?</string>
@@ -63,26 +58,15 @@
     <string name="application_name_hint">Navn</string>
     <string name="application_network_connecting">Tilslutning til Skred</string>
     <string name="application_network_connectivity">Der er oprettet netværksforbindelse</string>
-    <string name="application_network_status_airplane_message">Flytilstand aktiveret.</string>
-    <string name="application_network_status_airplane_resolution">Deaktiver venligst flytilstand, og forbind til et WiFi- eller mobilnetværk.</string>
     <string name="application_network_status_connected_no_internet">Ingen netværksadgang til Skred tjeneste.</string>
-    <string name="application_network_status_connected_resolution">Prøv at oprette forbindelse til et andet netværk.</string>
-    <string name="application_network_status_connection_timeout">Kan ikke oprette forbindelse til internettet.</string>
-    <string name="application_network_status_no_internet">Ingen internetforbindelse.</string>
-    <string name="application_network_status_wifi_disabled">WiFi er deaktiveret.</string>
-    <string name="application_network_status_wifi_disabled_no_mobile">WiFi er deaktiveret, og der er ingen mobil internetforbindelse.</string>
-    <string name="application_network_status_wifi_disabled_no_mobile_resolution">Slå venligst WiFi til.</string>
-    <string name="application_network_status_wifi_disabled_resolution">Slå venligst WiFi eller en mobil internetforbindelse til.</string>
     <string name="application_new_feature">Ny!</string>
     <string name="application_no">Nej</string>
     <string name="application_no_network_connectivity">Ingen netværksforbindelse</string>
     <string name="application_no_service">Ingen tjeneste</string>
     <string name="application_not_authorized_operation">Uautoriseret handling</string>
     <string name="application_not_authorized_operation_by_your_contact">Driften er ikke godkendt af din kontaktperson.</string>
-    <string name="application_not_connected">Sikker forbindelse er i gang…</string>
     <string name="application_not_signed_in">Ikke forbundet til Skred tjenesten</string>
     <string name="application_now">Nu</string>
-    <string name="application_operation_failure">Handlingen mislykkedes</string>
     <string name="application_operation_irreversible">Denne operation er irreversibel</string>
     <string name="application_permission_camera">Adgang til kameraet kræver tilladelse</string>
     <string name="application_permission_scan_code">Kameraadgang er nødvendig for at scanne QR-koder</string>
@@ -313,6 +297,7 @@
     <string name="backup_view_content_info">Sikkerhedskopier inkluderer ikke samtaler, notifikationer og historik.</string>
     <string name="backup_view_copy_clipboard">Kopier til udklipsholder</string>
     <string name="backup_view_error_words">De indtastede ord tillader ikke, at sikkerhedskopien dekrypteres.</string>
+    <string name="backup_view_empty_database_error">Der er ingen data at sikkerhedskopiere.</string>
     <string name="backup_view_generate_key">Generer en ny krypteringsnøgle</string>
     <string name="backup_view_generate_word">Frembringe</string>
     <string name="backup_view_last_backup">Sidste backup %1$s</string>
@@ -344,7 +329,9 @@
     <string name="calls_view_all_call_segmented_control">Alle</string>
     <string name="calls_view_call_again_message">Vil du ringe tilbage %1$s?</string>
     <string name="calls_view_call_again_title">Ring tilbage</string>
-    <string name="calls_view_create_link">Opret en \"click-to-call\"</string>
+    <string name="calls_view_create_call_link_title">Opret opkaldslinks</string>
+    <string name="calls_view_create_call_link_subtitle">Modtag eksterne opkald, eller overfør et opkald til en browser.</string>
+    <string name="calls_view_create_link">Opret et \"click-to-call\"-link</string>
     <string name="calls_view_incoming_call">Indgående opkald</string>
     <string name="calls_view_missed_call">Ubesvaret opkald</string>
     <string name="calls_view_missed_call_segmented_control">Ubesvaret</string>
@@ -481,7 +468,6 @@
     <string name="contacts_view_add_contact_subtitle">Inviter nogen til at scanne din invitationskode eller ellers, scanne deres ...</string>
     <string name="contacts_view_invite_contact_title">Inviter en kontakt</string>
     <string name="contacts_view_scan_contact_title">Scan eller indtast en invitationskode</string>
-    <string name="contacts_view_title">Kontakter</string>
 
     <!-- ContactSpaceActivity -->
     <string name="contact_space_view_move_message">Er du sikker på, at du vil flytte denne kontakt?</string>
@@ -522,7 +508,6 @@
     <string name="conversation_view_menu_item_view_copy_title">Kopi</string>
     <string name="conversation_view_menu_item_view_delete_title">Fjerne</string>
     <string name="conversation_view_menu_item_view_forward_title">Overførsel</string>
-    <string name="conversation_view_menu_item_view_info_title">Info</string>
     <string name="conversation_view_menu_item_view_operation_not_allowed">Drift er ikke tilladt af afsenderen</string>
     <string name="conversation_view_menu_item_view_reply_title">Svar</string>
     <string name="conversation_view_menu_item_view_save_message">Gemt!</string>
@@ -531,6 +516,7 @@
     <string name="conversation_view_message">Skriv en besked</string>
     <string name="conversation_view_photo_camera">Fotokamera</string>
     <string name="conversation_view_record_confirm_send_record">Tryk igen for at sende</string>
+    <string name="conversation_view_record_micro_already_in_use">Optagelse ikke mulig; mikrofonen er allerede i brug af en anden tjeneste eller applikation.</string>
     <string name="conversation_view_record_start_record">Tryk og hold for at optage</string>
     <string name="conversation_view_record_title">Optage</string>
     <string name="conversation_view_reduce_menu_lower">Standard</string>
@@ -577,6 +563,8 @@
     <string name="conversations_view_no_conversation_message">Ende-til-ende krypterede meddelelser udveksles i peer-to-peer, direkte fra enhed til enhed, uden en mellemliggende distributionsserver = ingen spor i skyen.</string>
     <string name="conversations_view_no_result_found">Ingen resultater fundet for \'%1$s\'.</string>
     <string name="conversations_view_start">Start en samtale</string>
+    <string name="conversations_view_start_subtitle">Start en samtale med en af ​​dine kontakter, eller opret en gruppe.</string>
+    <string name="conversations_view_start_title">Start en samtale</string>
     <string name="conversations_view_title">Samtaler</string>
     <string name="conversations_view_you">Du</string>
 
@@ -747,6 +735,7 @@
 
     <!-- FatalErrorActivity -->
     <string name="fatal_error_view_error_code_message">Fatal fejl, kode %1$d.\nGenstart applikationen, og rapporter problemet via en feedbackmeddelelse, hvis du kan. Beklager ulejligheden.</string>
+    <string name="fatal_error_view_error_database_downgrade">Du skal opdatere applikationen for at få adgang til dens data, da denne version ikke understøtter det.</string>
     <string name="fatal_error_view_error_message">Fatal fejl: %1$s&lt;br /&gt;
         Du skal lukke programmet.</string>
 
@@ -988,6 +977,7 @@
     <string name="notifications_view_title">Meddelelser</string>
 
     <!-- PersonalizationActivity -->
+    <string name="personalization_view_customization">Tilpasning</string>
     <string name="personalization_view_font">Tegnskrifter</string>
     <string name="personalization_view_font_extra_large">Erg groot</string>
     <string name="personalization_view_font_large">Stor</string>
@@ -1126,6 +1116,7 @@
     <string name="restore_view_content_contact_deleted_message">Data slettet efter sikkerhedskopiering kan ikke gendannes.</string>
     <string name="restore_view_content_profile_reset">Invitationskode ændret.</string>
     <string name="restore_view_content_profile_reset_message">Invitationskoden knyttet til den sikkerhedskopierede profil er ugyldig. En ny invitationskode genereres under gendannelsesprocessen.</string>
+    <string name="restore_view_empty_database_error">Sikkerhedskopien er tom og kan derfor ikke gendannes.</string>
     <string name="restore_view_enter_words">Indtast serien med 12 ord, der giver mulighed for at dekryptere sikkerhedskopien.</string>
     <string name="restore_view_error_message">Fejl under gendannelse af backup.</string>
     <string name="restore_view_error_message_verify_backup">Fejl ved bekræftelse af sikkerhedskopiering.</string>
@@ -1230,6 +1221,7 @@
     <string name="settings_view_sound_effects_title">Lydeffekter</string>
     <string name="settings_view_sound_enabled_title">SOUND NOTIFICATIONS</string>
     <string name="settings_view_sound_vibrations_title">Lyde og vibrationer</string>
+    <string name="settings_view_sounds_and_effects_title">Lyde og effekter</string>
     <string name="settings_view_system_notifications_title">Systemmeddelelser</string>
     <string name="settings_view_system_settings_title">Systemindstillinger</string>
     <string name="settings_view_turn_off_notification_sounds">Sluk notifikationslyde</string>
@@ -1311,9 +1303,7 @@
     <string name="show_contact_view_identity_title">Kender mig som</string>
     <string name="show_contact_view_last_calls">Sidste opkald</string>
     <string name="show_contact_view_cleanup">Rengøring</string>
-    <string name="show_contact_view_pending">Afventende</string>
     <string name="show_contact_view_pending_message">Dette forhold er ved at blive etableret. Vent venligst.</string>
-    <string name="show_contact_view_revoked">Slettet</string>
     <string name="show_contact_view_settings_coach_mark">Definer, hvad din kontakt må gøre i denne relation med dig.</string>
     <string name="show_contact_view_share_contact">Del denne kontakt</string>
     <string name="show_contact_view_space"> Space:</string>

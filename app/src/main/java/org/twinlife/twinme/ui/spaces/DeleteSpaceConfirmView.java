@@ -130,7 +130,7 @@ public class DeleteSpaceConfirmView extends AbstractBottomSheetView {
         mNoAvatarView.setBackground(drawableBackground);
 
         ViewGroup.LayoutParams layoutParams = mNoAvatarView.getLayoutParams();
-        layoutParams.height = (int) (DESIGN_AVATAR_HEIGHT * Design.HEIGHT_RATIO);
+        layoutParams.height = (int) (DESIGN_AVATAR_SIZE * Design.HEIGHT_RATIO);
 
         MarginLayoutParams marginLayoutParams = (ViewGroup.MarginLayoutParams) mNoAvatarView.getLayoutParams();
         marginLayoutParams.topMargin = (int) (DESIGN_AVATAR_MARGIN * Design.HEIGHT_RATIO);

@@ -430,7 +430,7 @@ public class SpacesActivity extends AbstractSpaceActivity {
                         spaceActionConfirmView.show();
 
                         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-                        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+                        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
                     });
                 } else if (mContact.getSpace() != null && mContact.getSpace().getId() == space.getId()) {
                     showAlertMessageView(R.id.spaces_activity_layout, getString(org.twinlife.twinme.android.R.string.deleted_account_view_warning), getString(R.string.spaces_view_move_contact_already_in_space), false, null);
@@ -476,7 +476,7 @@ public class SpacesActivity extends AbstractSpaceActivity {
                         spaceActionConfirmView.show();
 
                         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-                        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+                        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
                     });
                 }
             } else if (mMoveGroupMode) {
@@ -524,7 +524,7 @@ public class SpacesActivity extends AbstractSpaceActivity {
                         spaceActionConfirmView.show();
 
                         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-                        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+                        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
                     });
                 } else if (mGroup.getSpace() != null && mGroup.getSpace().getId() == space.getId()) {
                     showAlertMessageView(R.id.spaces_activity_layout, getString(org.twinlife.twinme.android.R.string.deleted_account_view_warning), getString(R.string.spaces_view_move_group_already_in_space), false, null);
@@ -570,7 +570,7 @@ public class SpacesActivity extends AbstractSpaceActivity {
                         spaceActionConfirmView.show();
 
                         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-                        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+                        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
                     });
                 }
             } else if (mSetCurrentSpaceMode) {

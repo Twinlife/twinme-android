@@ -163,7 +163,7 @@ public class ContactCapabilitiesActivity extends AbstractCapabilitiesActivity im
         }
 
         if (mUIInitialized) {
-            mCapabilitiesAdapter.notifyDataSetChanged();
+            mCapabilitiesAdapter.refreshItems();
         }
     }
 
@@ -356,7 +356,7 @@ public class ContactCapabilitiesActivity extends AbstractCapabilitiesActivity im
         }
 
         setUpdated();
-        mCapabilitiesAdapter.notifyDataSetChanged();
+        mCapabilitiesAdapter.refreshItems();
     }
 
     @Override
@@ -389,7 +389,7 @@ public class ContactCapabilitiesActivity extends AbstractCapabilitiesActivity im
         DatePickerDialog.OnDateSetListener onDateSetListener = (datePicker, y, m, d) -> {
             mScheduleStartDate = new Date(y, m+1, d);
             setUpdated();
-            mCapabilitiesAdapter.notifyDataSetChanged();
+            mCapabilitiesAdapter.refreshItems();
         };
 
         DatePickerDialog datePickerDialog = new DatePickerDialog(this, onDateSetListener, year, month, day);
@@ -416,7 +416,7 @@ public class ContactCapabilitiesActivity extends AbstractCapabilitiesActivity im
         TimePickerDialog.OnTimeSetListener onTimeSetListener = (view, h, m) -> {
             mScheduleStartTime = new Time(h, m);
             setUpdated();
-            mCapabilitiesAdapter.notifyDataSetChanged();
+            mCapabilitiesAdapter.refreshItems();
         };
 
         TimePickerDialog timePickerDialog = new TimePickerDialog(this, onTimeSetListener, hour, minute, true);
@@ -445,7 +445,7 @@ public class ContactCapabilitiesActivity extends AbstractCapabilitiesActivity im
         DatePickerDialog.OnDateSetListener onDateSetListener = (datePicker, y, m, d) -> {
             mScheduleEndDate = new Date(y, m+1, d);
             setUpdated();
-            mCapabilitiesAdapter.notifyDataSetChanged();
+            mCapabilitiesAdapter.refreshItems();
         };
 
         DatePickerDialog datePickerDialog = new DatePickerDialog(this, onDateSetListener, year, month, day);
@@ -477,7 +477,7 @@ public class ContactCapabilitiesActivity extends AbstractCapabilitiesActivity im
         TimePickerDialog.OnTimeSetListener onTimeSetListener = (view, h, m) -> {
             mScheduleEndTime = new Time(h, m);
             setUpdated();
-            mCapabilitiesAdapter.notifyDataSetChanged();
+            mCapabilitiesAdapter.refreshItems();
         };
 
         TimePickerDialog timePickerDialog = new TimePickerDialog(this, onTimeSetListener, hour, minute, true);
@@ -506,7 +506,7 @@ public class ContactCapabilitiesActivity extends AbstractCapabilitiesActivity im
             mMenuSelectValueView.setSelectedValue(mZoomable.ordinal());
 
             int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-            setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+            setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         }
     }
 
@@ -521,7 +521,7 @@ public class ContactCapabilitiesActivity extends AbstractCapabilitiesActivity im
         ViewGroup.LayoutParams layoutParams = new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT);
         premiumFeatureConfirmView.setLayoutParams(layoutParams);
-        premiumFeatureConfirmView.initWithPremiumFeature(new UIPremiumFeature(this, featureType));
+        premiumFeatureConfirmView.initWithPremiumFeature(new UIPremiumFeature(this, featureType), getTwinmeApplication());
 
         AbstractBottomSheetView.Observer observer = new AbstractBottomSheetView.Observer() {
             @Override
@@ -554,7 +554,7 @@ public class ContactCapabilitiesActivity extends AbstractCapabilitiesActivity im
         premiumFeatureConfirmView.show();
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     @Override
@@ -609,7 +609,7 @@ public class ContactCapabilitiesActivity extends AbstractCapabilitiesActivity im
         onboardingConfirmView.show();
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void checkDate() {

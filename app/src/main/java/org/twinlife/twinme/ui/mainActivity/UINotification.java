@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2017-2025 twinlife SA.
+ *  Copyright (c) 2017-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -90,9 +90,9 @@ public class UINotification implements Comparable<UINotification> {
         }
 
         RepositoryObject subject = getLastNotification().getSubject();
-        if (mGroupMember != null && getLastNotification().getNotificationType() != org.twinlife.twinlife.NotificationService.NotificationType.NEW_CONTACT_INVITATION) {
+        if (mGroupMember != null && getLastNotification().getNotificationType() != NotificationType.NEW_CONTACT_INVITATION) {
 
-            if (getLastNotification().getNotificationType() == NotificationService.NotificationType.UPDATED_ANNOTATION && getLastNotification().getUser() != null) {
+            if (getLastNotification().getNotificationType() == NotificationType.UPDATED_ANNOTATION && getLastNotification().getUser() != null) {
                 twinmeService.getImage(getLastNotification().getUser().getAvatarId(), (Bitmap avatar) -> {
                     mAvatar = avatar;
                     uiConsumer.accept(mAvatar);
@@ -131,9 +131,14 @@ public class UINotification implements Comparable<UINotification> {
         mIsCertified = isCertified;
     }
 
-    public void addNotification(Notification notification) {
+    /**
+     * Add an older notification to the group: the most recent notification stays at index 0.
+     *
+     * @param notification the older notification.
+     */
+    public void addOlderNotification(Notification notification) {
 
-        mNotifications.add(0, notification);
+        mNotifications.add(notification);
     }
 
     public Notification getLastNotification() {

@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2022-2025 twinlife SA.
+ *  Copyright (c) 2022-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -360,8 +360,12 @@ public class ShowProfileActivity extends AbstractTwinmeActivity implements EditI
 
         mAddContactView = findViewById(R.id.show_profile_activity_add_contact_view);
 
+        layoutParams = mAddContactView.getLayoutParams();
+        layoutParams.height = Design.BACK_CLICKABLE_VIEW_HEIGHT;
+
         ViewGroup.MarginLayoutParams marginLayoutParams = (ViewGroup.MarginLayoutParams) mAddContactView.getLayoutParams();
-        marginLayoutParams.topMargin = (int) (DESIGN_ROUNDED_VIEW_TOP_MARGIN * Design.HEIGHT_RATIO);
+        marginLayoutParams.rightMargin = Design.BACK_CLICKABLE_VIEW_LEFT_MARGIN;
+        marginLayoutParams.topMargin = Design.BACK_CLICKABLE_VIEW_TOP_MARGIN;
 
         RoundedView addContactRoundedView = findViewById(R.id.show_profile_activity_add_contact_rounded_view);
         addContactRoundedView.setColor(Color.argb(76, 0, 0, 0));
@@ -589,8 +593,7 @@ public class ShowProfileActivity extends AbstractTwinmeActivity implements EditI
             menuAddContactView.setActions(actions, this);
             menuAddContactView.openMenu(false);
 
-            Window window = getWindow();
-            window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+            setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         }
     }
 

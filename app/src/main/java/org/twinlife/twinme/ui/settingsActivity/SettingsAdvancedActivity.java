@@ -28,6 +28,8 @@ import org.twinlife.twinme.skin.Design;
 import org.twinlife.twinme.ui.AbstractTwinmeActivity;
 import org.twinlife.twinme.ui.Intents;
 import org.twinlife.twinme.ui.Settings;
+import org.twinlife.twinme.ui.authenticator.AuthenticatorActivity;
+import org.twinlife.twinme.ui.contacts.InvitationCodeActivity;
 import org.twinlife.twinme.ui.privacyActivity.UITimeout;
 import org.twinlife.twinme.utils.AppStateInfo;
 import org.twinlife.twinme.utils.UIAppInfo;
@@ -114,6 +116,24 @@ public class SettingsAdvancedActivity extends AbstractTwinmeActivity {
             return;
         }
         startActivity(AddProxyActivity.class);
+    }
+
+    public void onAuthenticatorsClick() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "onAuthenticatorsClick");
+        }
+
+        startActivity(AuthenticatorActivity.class);
+    }
+
+    public void onAddAuthenticatorClick() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "onAddAuthenticatorClick");
+        }
+
+        Intent intent = new Intent();
+        intent.putExtra(Intents.INTENT_AUTHENTICATOR_MODE, true);
+        startActivity(InvitationCodeActivity.class, intent);
     }
 
     public void onDevelopersSettingsClick() {
@@ -297,6 +317,6 @@ public class SettingsAdvancedActivity extends AbstractTwinmeActivity {
         menuSelectValueView.openMenu(MenuSelectValueView.MenuType.SECURITY_LEVEL, getTwinmeApplication().getIceTransportMode().toInteger());
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 }

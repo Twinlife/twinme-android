@@ -12,32 +12,6 @@
         android:scaleType="centerCrop"
         android:layout_centerHorizontal="true" />
 
-    <androidx.percentlayout.widget.PercentRelativeLayout
-        android:id="@+id/show_profile_activity_add_contact_view"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:clickable="true"
-        android:orientation="horizontal"
-        android:layout_alignParentEnd="true"
-        app:layout_aspectRatio="100%"
-        app:layout_heightPercent="6%"
-        app:layout_marginEndPercent="4.53%"
-        android:contentDescription="@string/add_contact_view_title">
-
-        <org.twinlife.twinme.utils.RoundedView
-            android:id="@+id/show_profile_activity_add_contact_rounded_view"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent" />
-
-        <ImageView
-            android:id="@+id/show_profile_activity_add_contact_icon_view"
-            android:layout_width="0dp"
-            android:layout_centerInParent="true"
-            android:src="@drawable/action_bar_add_contact"
-            app:layout_aspectRatio="100%"
-            app:layout_heightPercent="57.5%" />
-    </androidx.percentlayout.widget.PercentRelativeLayout>
-
     <ScrollView
         android:id="@+id/show_profile_activity_content_scroll_view"
         android:layout_width="match_parent"
@@ -151,6 +125,30 @@
             app:layout_aspectRatio="62.5%"
             app:layout_heightPercent="37.5%" />
 
+    </androidx.percentlayout.widget.PercentRelativeLayout>
+
+    <androidx.percentlayout.widget.PercentRelativeLayout
+        android:id="@+id/show_profile_activity_add_contact_view"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:clickable="true"
+        android:orientation="horizontal"
+        android:layout_alignParentEnd="true"
+        app:layout_aspectRatio="100%"
+        android:contentDescription="@string/add_contact_view_title">
+
+        <org.twinlife.twinme.utils.RoundedView
+            android:id="@+id/show_profile_activity_add_contact_rounded_view"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <ImageView
+            android:id="@+id/show_profile_activity_add_contact_icon_view"
+            android:layout_width="0dp"
+            android:layout_centerInParent="true"
+            android:src="@drawable/action_bar_add_contact"
+            app:layout_aspectRatio="100%"
+            app:layout_heightPercent="57.5%" />
     </androidx.percentlayout.widget.PercentRelativeLayout>
 
     <ProgressBar

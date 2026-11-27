@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.percentlayout.widget.PercentRelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
 
@@ -19,4 +19,4 @@
         android:layout_below="@+id/create_backup_activity_waiting_item_progress_bar"
         android:text="@string/backup_view_wait_message"/>
 
-</androidx.percentlayout.widget.PercentRelativeLayout>
+</RelativeLayout>

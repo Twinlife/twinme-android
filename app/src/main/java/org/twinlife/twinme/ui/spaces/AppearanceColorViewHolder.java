@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2020 twinlife SA.
+ *  Copyright (c) 2020-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -16,13 +16,13 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
 
 import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinme.skin.Design;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 import org.twinlife.twinme.utils.RoundedView;
 
-public class AppearanceColorViewHolder extends RecyclerView.ViewHolder {
+public class AppearanceColorViewHolder extends AbstractViewHolder {
     private static final String LOG_TAG = "AppareanceColorViewH...";
     private static final boolean DEBUG = false;
 
@@ -40,7 +40,7 @@ public class AppearanceColorViewHolder extends RecyclerView.ViewHolder {
 
     public AppearanceColorViewHolder(@NonNull View view) {
 
-        super(view);
+        super(view, R.id.space_appearance_activity_appearance_color_item_container_view, R.id.space_appearance_activity_appearance_color_item_separator_view);
 
         ViewGroup.LayoutParams layoutParams = view.getLayoutParams();
         layoutParams.height = ITEM_VIEW_HEIGHT;
@@ -99,6 +99,5 @@ public class AppearanceColorViewHolder extends RecyclerView.ViewHolder {
     private void updateColor() {
 
         mColorNameView.setTextColor(Design.FONT_COLOR_DEFAULT);
-        itemView.setBackgroundColor(Design.WHITE_COLOR);
     }
 }

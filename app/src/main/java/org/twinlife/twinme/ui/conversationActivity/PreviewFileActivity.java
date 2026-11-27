@@ -43,6 +43,7 @@ import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinlife.ErrorCode;
 import org.twinlife.twinlife.ImageService;
 import org.twinlife.twinlife.Twinlife;
+import org.twinlife.twinlife.util.Utils;
 import org.twinlife.twinme.models.CertificationLevel;
 import org.twinlife.twinme.models.Contact;
 import org.twinlife.twinme.models.Group;
@@ -54,7 +55,7 @@ import org.twinlife.twinme.ui.Permission;
 import org.twinlife.twinme.ui.TwinmeApplication;
 import org.twinlife.twinme.utils.AlertMessageView;
 import org.twinlife.twinme.utils.FileInfo;
-import org.twinlife.twinme.utils.Utils;
+import org.twinlife.twinme.utils.ShareUtils;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -128,7 +129,8 @@ public class PreviewFileActivity extends AbstractPreviewActivity {
         // This only concerns media files created by `takePhoto()` and `takeVideo()` from ConversationActivity.
         File dir = new File(getFilesDir(), Twinlife.TMP_DIR + "/t.jpg");
         mApplicationFileUri = FileProvider.getUriForFile(this, BuildConfig.APPLICATION_ID + ".fileprovider", dir).toString();
-        mApplicationFileUri = mApplicationFileUri.substring(0, mApplicationFileUri.lastIndexOf('/'));
+        // Keep the trailing '/' so that only the files below the tmp directory are recognized.
+        mApplicationFileUri = mApplicationFileUri.substring(0, mApplicationFileUri.lastIndexOf('/') + 1);
 
         initViews();
 
@@ -305,7 +307,7 @@ public class PreviewFileActivity extends AbstractPreviewActivity {
         setBackgroundColor(Color.BLACK);
 
         Window window = getWindow();
-        window.setNavigationBarColor(Color.BLACK);
+        setNavigationBarColor(Color.BLACK);
         window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
         window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
 
@@ -502,12 +504,6 @@ public class PreviewFileActivity extends AbstractPreviewActivity {
         }
         
         final Context context = getApplicationContext();
-
-        // If the file is provided by our own file provider, it is located in the tmp directory and we can access it directly.
-        // We can avoid an expensive copy if the media is a video for example.
-        if (uri.toString().startsWith(mApplicationFileUri)) {
-            uri = Uri.fromFile(new File(new File(context.getFilesDir(), Twinlife.TMP_DIR), uri.toString().substring(mApplicationFileUri.length())));
-        }
         final FileInfo fileInfo = new FileInfo(context, uri);
 
         importFile(fileInfo);
@@ -525,11 +521,37 @@ public class PreviewFileActivity extends AbstractPreviewActivity {
 
         final Context context = getApplicationContext();
 
+        // If the file is provided by our own file provider, it is located in the tmp directory and we can access it directly.
+        // We can avoid an expensive copy if the media is a video for example.
+        // Furthermore, we have to check that it is one of the allowed sharing directory even if this is our file provider.
+        final Uri uri = fileInfo.getUri();
+        final String uriString = uri.toString();
+        final File dataDir = context.getFilesDir().getParentFile();
         final FileInfo copy;
-        if (fileInfo.isFile()) {
+        if (uriString.startsWith(mApplicationFileUri)) {
+            final File file = new File(new File(context.getFilesDir(), Twinlife.TMP_DIR), uriString.substring(mApplicationFileUri.length()));
+            if (Utils.isAllowedSharedFile(file, dataDir)) {
+                copy = new FileInfo(context, Uri.fromFile(file));
+            } else {
+                copy = null;
+            }
+        } else if (fileInfo.isFile()) {
             // File already copied, see ShareActivity.importFiles() or file was saved in TMP_DIR,
             // see ConversationActivity.takePhoto() and takeVideo(), for the video we avoid a big file copy!
-            copy = fileInfo;
+            // The FileInfo can come from an Intent: the file is sent with its URI but it is displayed and removed
+            // with its path, hence both must designate the same file and it must be in an allowed sharing directory.
+            final String path = uri.getPath();
+            if (path != null && path.equals(fileInfo.getPath()) && Utils.isAllowedSharedFile(new File(path), dataDir)) {
+                copy = fileInfo;
+            } else {
+                copy = null;
+            }
+        } else if (!ShareUtils.isAcceptableSource(context, uri) && !NamedFileProvider.isExportedUri(uri)
+                && !ShareUtils.isConversationFile(context, uri)) {
+            // A content:// URI served by one of our own providers gives access to our private files:
+            // only the tmp directory handled above, the files exported by the user with
+            // the NamedFileProvider and the conversation files are accepted.
+            copy = null;
         } else if (fileInfo.isImage() || fileInfo.isVideo()) {
             copy = fileInfo.saveMedia(context, TwinmeApplication.QualityMedia.ORIGINAL.ordinal());
         } else  {

@@ -24,11 +24,6 @@
     <string name="application_color">Renk</string>
     <string name="application_configuration">Yapılandırma</string>
     <string name="application_confirm_deletion">Silmeyi onaylayın</string>
-    <string name="application_connected">Güvenli bağlantı etkinleştirildi.</string>
-    <string name="application_connection_status_no_network">İnternet erişimi yok.</string>
-    <string name="application_connection_status_no_network_message">Ağ bağlantınızı kontrol edin.</string>
-    <string name="application_connection_status_no_services">Servise erişim yok</string>
-    <string name="application_connection_status_no_services_message">VPN kullanmayı deneyin.</string>
     <string name="application_contact_not_found">Bu kişi sizinle bu ilişkiyi sildi ve artık ulaşılamıyor.</string>
     <string name="application_continue_without_premium_services">Premium hizmetler olmadan devam edin</string>
     <string name="application_create_group_no_profile">Bu grupta sizi temsil eden bir profil oluşturmalısınız. Devam mı?</string>
@@ -63,26 +58,15 @@
     <string name="application_name_hint">Ad</string>
     <string name="application_network_connecting">Skred servisine bağlanılıyor</string>
     <string name="application_network_connectivity">Ağ bağlantısı mevcut</string>
-    <string name="application_network_status_airplane_message">Uçak modu etkinleştirildi.</string>
-    <string name="application_network_status_airplane_resolution">Lütfen Uçak modunu devre dışı bırakın ve bir Wi-Fi veya mobil ağa bağlanın.</string>
     <string name="application_network_status_connected_no_internet">Skred servisine ağ erişimi yok.</string>
-    <string name="application_network_status_connected_resolution">Başka bir ağa bağlanmayı deneyin.</string>
-    <string name="application_network_status_connection_timeout">İnternet bağlantısı kurulamıyor.</string>
-    <string name="application_network_status_no_internet">İnternet bağlantısı yok.</string>
-    <string name="application_network_status_wifi_disabled">Wi-Fi devre dışı bırakılır.</string>
-    <string name="application_network_status_wifi_disabled_no_mobile">Wi-Fi devre dışı ve mobil İnternet bağlantısı yok.</string>
-    <string name="application_network_status_wifi_disabled_no_mobile_resolution">Lütfen Wi-Fi açın.</string>
-    <string name="application_network_status_wifi_disabled_resolution">Lütfen Wi-Fi açın veya mobil İnternet bağlantısını etkinleştirin.</string>
     <string name="application_new_feature">Yeni!</string>
     <string name="application_no">Hayır</string>
     <string name="application_no_network_connectivity">Ağ bağlantısı yok</string>
     <string name="application_no_service">Servis yok</string>
     <string name="application_not_authorized_operation">Yetkisiz işlem</string>
     <string name="application_not_authorized_operation_by_your_contact">İşlem, kişiniz tarafından yetkilendirilmemiş.</string>
-    <string name="application_not_connected">Güvenli bağlantı devam ediyor…</string>
     <string name="application_not_signed_in">Skred servisine bağlı değil.</string>
     <string name="application_now">Şimdi</string>
-    <string name="application_operation_failure">İşlem hatası</string>
     <string name="application_operation_irreversible">Bu işlem geri alınamaz</string>
     <string name="application_permission_camera">Yeni bir fotoğraf veya video çekmek için kameraya erişim izni gerekir.</string>
     <string name="application_permission_scan_code">QR kodunu taramak için kameraya erişim izni gereklidir.</string>
@@ -313,6 +297,7 @@
     <string name="backup_view_content_info">Yedeklemeler, konuşmaları, bildirimleri ve geçmişi içermez.</string>
     <string name="backup_view_copy_clipboard">Panoya kopyala</string>
     <string name="backup_view_error_words">Girilen kelimeler yedeklemenin şifresinin çözülmesine izin vermiyor.</string>
+    <string name="backup_view_empty_database_error">Yedeklenecek veri bulunmuyor.</string>
     <string name="backup_view_generate_key">Yeni bir şifreleme anahtarı oluştur</string>
     <string name="backup_view_generate_word">Üretmek</string>
     <string name="backup_view_last_backup">%1$s Son yedekleme</string>
@@ -344,7 +329,9 @@
     <string name="calls_view_all_call_segmented_control">Tümü</string>
     <string name="calls_view_call_again_message">%1$s’yi geri aramak ister misiniz?</string>
     <string name="calls_view_call_again_title">Geri aramak</string>
-    <string name="calls_view_create_link">Bir \"click-to-call\" oluşturun</string>
+    <string name="calls_view_create_call_link_title">Çağrı bağlantıları oluşturun</string>
+    <string name="calls_view_create_call_link_subtitle">Harici aramaları alın veya bir aramayı tarayıcıya aktarın.</string>
+    <string name="calls_view_create_link">Bir \"click-to-call\" bağlantısı oluşturun</string>
     <string name="calls_view_incoming_call">Gelen çağrı</string>
     <string name="calls_view_missed_call">Cevapsız çağrı</string>
     <string name="calls_view_missed_call_segmented_control">Cevapsız</string>
@@ -481,7 +468,6 @@
     <string name="contacts_view_add_contact_subtitle">Birisini davet kodunuzu taramaya davet edin, aksi takdirde onlarınkini tarayın...</string>
     <string name="contacts_view_invite_contact_title">Kişileri davet et</string>
     <string name="contacts_view_scan_contact_title">Bir davet kodunu tarayın veya girin</string>
-    <string name="contacts_view_title">İletişim</string>
 
     <!-- ContactSpaceActivity -->
     <string name="contact_space_view_move_message">Bu kişiyi hareket istediğinizden emin misiniz?</string>
@@ -523,7 +509,6 @@
     <string name="conversation_view_menu_item_view_copy_title">Kopya</string>
     <string name="conversation_view_menu_item_view_delete_title">Kaldır</string>
     <string name="conversation_view_menu_item_view_forward_title">Aktarma</string>
-    <string name="conversation_view_menu_item_view_info_title">Bilgi</string>
     <string name="conversation_view_menu_item_view_operation_not_allowed">İşlem gönderen tarafından yetkilendirilmedi</string>
     <string name="conversation_view_menu_item_view_reply_title">Cevapla</string>
     <string name="conversation_view_menu_item_view_save_message">Kaydedilen!</string>
@@ -532,6 +517,7 @@
     <string name="conversation_view_message">Bir mesaj yazın</string>
     <string name="conversation_view_photo_camera">Fotoğraf kamera</string>
     <string name="conversation_view_record_confirm_send_record">Göndermek için tekrar basın</string>
+    <string name="conversation_view_record_micro_already_in_use">Kayıt yapılamıyor; mikrofon hâlihazırda başka bir servis veya uygulama tarafından kullanılıyor.</string>
     <string name="conversation_view_record_start_record">Kaydetmek için basılı tutun</string>
     <string name="conversation_view_record_title">Kayıt</string>
     <string name="conversation_view_reduce_menu_lower">Standard</string>
@@ -578,6 +564,8 @@
     <string name="conversations_view_no_conversation_message">Uçtan uca şifrelenmiş iletiler, ara dağıtım sunucusu olmadan doğrudan aygıttan aygıta eşler arası olarak değiştirilir = bulutta iz yok.</string>
     <string name="conversations_view_no_result_found">’%1$s’ için sonuç bulunamadı.</string>
     <string name="conversations_view_start">Bir konuşma başlatın</string>
+    <string name="conversations_view_start_subtitle">Kişilerinizden biriyle sohbet başlatın veya bir grup oluşturun.</string>
+    <string name="conversations_view_start_title">Sohbet başlat</string>
     <string name="conversations_view_title">Konuşmalar</string>
     <string name="conversations_view_you">Sen</string>
 
@@ -748,6 +736,7 @@
 
     <!-- FatalErrorActivity -->
     <string name="fatal_error_view_error_code_message">Önemli hata, kod %1$d.\nLütfen uygulamayı yeniden başlatın ve mümkünse sorunu bir geri bildirim mesajıyla bildirin. Rahatsızlıktan dolayı özür dileriz.</string>
+    <string name="fatal_error_view_error_database_downgrade">Verilere erişebilmek için uygulamayı güncellemeniz gerekiyor; çünkü mevcut sürüm bunu desteklemiyor.</string>
     <string name="fatal_error_view_error_message">Önemli hata: %1$s&lt;br /&gt;
         Uygulamayı kapatmanız gerekiyor.</string>
 
@@ -915,7 +904,7 @@
     <string name="notification_center_cancel">Reddet</string>
     <string name="notification_center_cleanup_conversation">Bazı eski mesajlar silindi.</string>
     <string name="notification_center_conference_join_call">Bir katılımcı aramaya katıldı.</string>
-    <string name="notification_center_connection_request">Solicitud de conexión</string>
+    <string name="notification_center_connection_request">Bağlantı isteği</string>
     <string name="notification_center_deleted_contact">Kişi Silindi</string>
     <string name="notification_center_file_message">sana bir dosya yolladı</string>
     <string name="notification_center_file_message_received">Yeni dosya</string>
@@ -989,6 +978,7 @@
     <string name="notifications_view_title">Bildirimler</string>
 
     <!-- PersonalizationActivity -->
+    <string name="personalization_view_customization">Özelleştirme</string>
     <string name="personalization_view_font">Karakter yazı tipleri</string>
     <string name="personalization_view_font_extra_large">Çok büyük</string>
     <string name="personalization_view_font_large">Büyük</string>
@@ -1127,6 +1117,7 @@
     <string name="restore_view_content_contact_deleted_message">Yedeklemeden sonra silinen veriler geri yüklenemez.</string>
     <string name="restore_view_content_profile_reset">Davet kodu değiştirildi.</string>
     <string name="restore_view_content_profile_reset_message">Yedeklenen profille ilişkili davet kodu geçersiz. Geri yükleme işlemi sırasında yeni bir davet kodu oluşturulacaktır.</string>
+    <string name="restore_view_empty_database_error">Yedek boş; bu nedenle geri yükleme yapılamaz.</string>
     <string name="restore_view_enter_words">Yedeklemenin şifresini çözmeye izin veren 12 kelime serisini girin.</string>
     <string name="restore_view_error_message">Yedekleme geri yüklenirken hata oluştu.</string>
     <string name="restore_view_error_message_verify_backup">Yedeklemeyi doğrulama hatası.</string>
@@ -1231,6 +1222,7 @@
     <string name="settings_view_sound_effects_title">Ses efektleri</string>
     <string name="settings_view_sound_enabled_title">SES BİLDİRİMLERİ</string>
     <string name="settings_view_sound_vibrations_title">Sesler ve Titreşimler</string>
+    <string name="settings_view_sounds_and_effects_title">Sesler ve efektler</string>
     <string name="settings_view_system_notifications_title">Sistem bildirimleri</string>
     <string name="settings_view_system_settings_title">Sistem ayarları</string>
     <string name="settings_view_turn_off_notification_sounds">Bildirim seslerini kapat</string>
@@ -1312,9 +1304,7 @@
     <string name="show_contact_view_identity_title">Beni şöyle biliyor</string>
     <string name="show_contact_view_last_calls">Son çağrılar</string>
     <string name="show_contact_view_cleanup">Temizlik</string>
-    <string name="show_contact_view_pending">Devam etmekte</string>
     <string name="show_contact_view_pending_message">Bu ilişki kurulma aşamasındadır. Lütfen bekleyin.</string>
-    <string name="show_contact_view_revoked">Silindi</string>
     <string name="show_contact_view_settings_coach_mark">Sizinle bu ilişkide irtibat kişinizin ne yapmasına izin verildiğini tanımlayın.</string>
     <string name="show_contact_view_share_contact">Bu kişiyi paylaş</string>
     <string name="show_contact_view_space">Space:</string>

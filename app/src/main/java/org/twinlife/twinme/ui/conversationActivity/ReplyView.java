@@ -261,11 +261,10 @@ public class ReplyView extends PercentRelativeLayout {
         Design.updateTextFont(mTitleView, Design.FONT_REGULAR24);
         mTitleView.setTextColor(Design.FONT_COLOR_DEFAULT);
 
-        int size24 = (int) (Design.MIN_RATIO * 24);
-        int size26 = (int) (Design.MIN_RATIO * 26);
+        int size24 = Math.max(1, (int) (Design.MIN_RATIO * 24));
+        int size26 = Math.max(size24 + 1, (int) (Design.MIN_RATIO * 26));
 
-        TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(mTitleView, size24, size26, 1,
-                TypedValue.COMPLEX_UNIT_PX);
+        TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(mTitleView, size24, size26, 1, TypedValue.COMPLEX_UNIT_PX);
 
         MarginLayoutParams marginLayoutParams = (MarginLayoutParams) mTitleView.getLayoutParams();
         marginLayoutParams.topMargin = TITLE_TOP_MARGIN;
@@ -274,8 +273,7 @@ public class ReplyView extends PercentRelativeLayout {
         Design.updateTextFont(mMessageView, Design.FONT_REGULAR24);
         mMessageView.setTextColor(ITEM_COLOR);
 
-        TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(mMessageView, size24, size26, 1,
-                TypedValue.COMPLEX_UNIT_PX);
+        TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(mMessageView, size24, size26, 1, TypedValue.COMPLEX_UNIT_PX);
 
         marginLayoutParams = (MarginLayoutParams) mMessageView.getLayoutParams();
         marginLayoutParams.topMargin = MESSAGE_TOP_MARGIN;

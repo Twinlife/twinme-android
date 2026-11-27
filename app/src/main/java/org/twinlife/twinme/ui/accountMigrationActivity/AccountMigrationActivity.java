@@ -188,6 +188,7 @@ public class AccountMigrationActivity extends TwinmeImmersiveActivityImpl {
     private View mContentView;
     private View mContainerRecyclerView;
     private TextView mInfoView;
+    private TextView mFooterView;
     private TextView mCancelTextView;
     private RecyclerView mMigrationRecyclerView;
     private DefaultConfirmView mMigrationCancelView;
@@ -396,8 +397,7 @@ public class AccountMigrationActivity extends TwinmeImmersiveActivityImpl {
         viewGroup.addView(mMigrationCancelView);
         mMigrationCancelView.show();
 
-        Window window = getWindow();
-        window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+        setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     @SuppressLint({"DefaultLocale", "SetTextI18n"})
@@ -443,6 +443,8 @@ public class AccountMigrationActivity extends TwinmeImmersiveActivityImpl {
 
             if (mState == State.STOPPED || mState == State.TERMINATED || mState == State.CANCELED || mState == State.ERROR) {
                 mNeedRestart = mState == State.STOPPED;
+                mHeaderItem.update(this, mState, migrationStatus);
+                mMigrationAdapter.updateItems(mState, migrationStatus);
                 updateViews(migrationStatus);
                 return;
             }
@@ -533,7 +535,7 @@ public class AccountMigrationActivity extends TwinmeImmersiveActivityImpl {
                 alertMessageView.show();
 
                 int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-                setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+                setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
             }
         }
 
@@ -675,6 +677,15 @@ public class AccountMigrationActivity extends TwinmeImmersiveActivityImpl {
         marginLayoutParams = (ViewGroup.MarginLayoutParams) mInfoView.getLayoutParams();
         marginLayoutParams.leftMargin = Design.TEXT_MARGIN;
         marginLayoutParams.rightMargin = Design.TEXT_MARGIN;
+
+        mFooterView = findViewById(R.id.account_migration_activity_footer_view);
+        Design.updateTextFont(mFooterView, Design.FONT_MEDIUM36);
+        mFooterView.setTextColor(Design.FONT_COLOR_DEFAULT);
+
+        marginLayoutParams = (ViewGroup.MarginLayoutParams) mFooterView.getLayoutParams();
+        marginLayoutParams.leftMargin = Design.TEXT_MARGIN;
+        marginLayoutParams.rightMargin = Design.TEXT_MARGIN;
+        marginLayoutParams.bottomMargin = (int) (DESIGN_CANCEL_MARGIN * Design.HEIGHT_RATIO);
 
         View containerStateView = findViewById(R.id.account_migration_activity_container_recycler_view);
         mContainerRecyclerView = containerStateView;
@@ -834,6 +845,8 @@ public class AccountMigrationActivity extends TwinmeImmersiveActivityImpl {
             mMigrationCancelView.animationCloseConfirmView();
         }
 
+        mFooterView.setVisibility(mState == State.STOPPED || mState == State.TERMINATED ? View.VISIBLE : View.GONE);
+
         if (mState == null || mState == State.CANCELED) {
             mStartView.setVisibility(View.GONE);
             mDeclineView.setVisibility(View.GONE);
@@ -856,11 +869,13 @@ public class AccountMigrationActivity extends TwinmeImmersiveActivityImpl {
             mStartView.setVisibility(View.GONE);
             mDeclineView.setVisibility(View.GONE);
             mCancelButton.setVisibility(View.GONE);
+            mMigrationRecyclerView.scrollToPosition(mMigrationAdapter.getItemCount() - 1);
             if (mState == State.STOPPED) {
                 mContentView.setOnClickListener(view -> terminateActivity());
                 mMigrationRecyclerView.postDelayed(terminateRunnable, CLOSE_ACTIVITY_TIMEOUT);
             }
         }
+        updateInfo();
         updateRecyclerViewLayout();
     }
 
@@ -872,6 +887,8 @@ public class AccountMigrationActivity extends TwinmeImmersiveActivityImpl {
         final RelativeLayout.LayoutParams layoutParams = (RelativeLayout.LayoutParams) mContainerRecyclerView.getLayoutParams();
         if (mStartView.getVisibility() == View.VISIBLE) {
             layoutParams.addRule(RelativeLayout.ABOVE, R.id.account_migration_activity_accept_view);
+        } else if (mFooterView.getVisibility() == View.VISIBLE) {
+            layoutParams.addRule(RelativeLayout.ABOVE, R.id.account_migration_activity_footer_view);
         } else if (mCancelButton.getVisibility() == View.VISIBLE) {
             layoutParams.addRule(RelativeLayout.ABOVE, R.id.account_migration_activity_cancel_view);
         } else {
@@ -889,7 +906,12 @@ public class AccountMigrationActivity extends TwinmeImmersiveActivityImpl {
             return;
         }
 
-        if (mHeaderItem.getInfo() != null && !mHeaderItem.getInfo().isEmpty()) {
+        if (mFooterView.getVisibility() == View.VISIBLE) {
+            Design.updateTextFont(mInfoView, Design.FONT_MEDIUM40);
+            mInfoView.setTextColor(Design.FONT_COLOR_DEFAULT);
+            mInfoView.setText(mHeaderItem.getTitle());
+            mFooterView.setText(mHeaderItem.getInfo());
+        } else if (mHeaderItem.getInfo() != null && !mHeaderItem.getInfo().isEmpty()) {
             Design.updateTextFont(mInfoView, Design.FONT_MEDIUM32);
             SpannableStringBuilder spannableStringBuilder = new SpannableStringBuilder();
             spannableStringBuilder.append(mHeaderItem.getTitle());

@@ -48,7 +48,6 @@ public class GroupCapabilitiesActivity extends AbstractCapabilitiesActivity impl
     private static final boolean DEBUG = false;
 
     private UUID mGroupId;
-    private Group mGroup;
 
     private GroupService mGroupService;
 
@@ -110,7 +109,7 @@ public class GroupCapabilitiesActivity extends AbstractCapabilitiesActivity impl
                 mCapabilities.updateSchedule(s -> s.setEnabled(false));
             }
 
-            mGroupService.updateGroup(mGroup.getName(), null, null, null, mCapabilities);
+            mGroupService.updateGroup(mCapabilities);
         }
 
         super.onPause();
@@ -147,8 +146,6 @@ public class GroupCapabilitiesActivity extends AbstractCapabilitiesActivity impl
             Log.d(LOG_TAG, "onGetGroup group=" + group);
         }
 
-        mGroup = group;
-
         final String capabilities = group.getCapabilities().toAttributeValue();
         mCapabilities = capabilities == null ? new Capabilities() : new Capabilities(capabilities);
 
@@ -170,6 +167,10 @@ public class GroupCapabilitiesActivity extends AbstractCapabilitiesActivity impl
             }
         } else {
             mScheduleEnable = false;
+        }
+
+        if (mUIInitialized) {
+            mCapabilitiesAdapter.refreshItems();
         }
     }
 
@@ -263,7 +264,6 @@ public class GroupCapabilitiesActivity extends AbstractCapabilitiesActivity impl
         settingsRecyclerView.setBackgroundColor(Design.LIGHT_GREY_BACKGROUND_COLOR);
 
         mProgressBarView = findViewById(R.id.group_capabilities_activity_progress_bar);
-
         mUIInitialized = true;
     }
 

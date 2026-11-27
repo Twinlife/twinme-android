@@ -22,6 +22,7 @@ import org.twinlife.twinme.skin.Design;
 import org.twinlife.twinme.ui.conversationActivity.SelectValueViewHolder;
 import org.twinlife.twinme.ui.premiumServicesActivity.UIPremiumFeature;
 import org.twinlife.twinme.ui.rooms.InformationViewHolder;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 import org.twinlife.twinme.utils.CommonUtils;
 import org.twinlife.twinme.utils.SectionTitleViewHolder;
 
@@ -121,7 +122,7 @@ public class ConversationNotificationsAdapter extends RecyclerView.Adapter<Recyc
             capabilityViewHolder.onBind(item.geText(), item.getType().ordinal(), isEnabled, isSelected, onCheckedChangeListener);
         } else if (viewType == SECTION && viewHolder instanceof SectionTitleViewHolder) {
             SectionTitleViewHolder sectionTitleViewHolder = (SectionTitleViewHolder) viewHolder;
-            sectionTitleViewHolder.onBind(item.geText(), false, null, null);
+            sectionTitleViewHolder.onBind(item.geText(), true, null, null);
         } else if (viewType == INFO && viewHolder instanceof InformationViewHolder) {
             InformationViewHolder informationViewHolder = (InformationViewHolder) viewHolder;
             informationViewHolder.onBind(item.geText(), false);
@@ -138,6 +139,22 @@ public class ConversationNotificationsAdapter extends RecyclerView.Adapter<Recyc
 
             selectValueViewHolder.onBind(item.geText(), value, false, Design.WHITE_COLOR);
         }
+
+        if (viewHolder instanceof AbstractViewHolder) {
+            final AbstractViewHolder containerHolder = (AbstractViewHolder) viewHolder;
+            final boolean hasPrevious = position > 0 && isContainerItem(position - 1);
+            final boolean hasNext = position + 1 < mItems.size() && isContainerItem(position + 1);
+            containerHolder.configureContainer(Design.BOTTOM_SHEET_BACKGROUND_COLOR, AbstractViewHolder.DisplayMode.INSET, hasPrevious, hasNext);
+        }
+    }
+
+    private boolean isContainerItem(int position) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "isContainerItem: position=" + position);
+        }
+
+        final int viewType = getItemViewType(position);
+        return viewType == SWITCH || viewType == VALUE;
     }
 
     @Override

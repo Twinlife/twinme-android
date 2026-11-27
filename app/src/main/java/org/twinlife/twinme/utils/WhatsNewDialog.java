@@ -122,7 +122,7 @@ public class WhatsNewDialog extends Dialog implements CustomProgressBarView.Obse
         float[] outerRadii = new float[]{radius, radius, radius, radius, 0, 0, 0, 0};
 
         ShapeDrawable scrollIndicatorBackground = new ShapeDrawable(new RoundRectShape(outerRadii, null, null));
-        scrollIndicatorBackground.getPaint().setColor(Design.POPUP_BACKGROUND_COLOR);
+        scrollIndicatorBackground.getPaint().setColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         containerLayout.setBackground(scrollIndicatorBackground);
 
         View slideMarkView = findViewById(R.id.whats_new_dialog_slide_mark_view);

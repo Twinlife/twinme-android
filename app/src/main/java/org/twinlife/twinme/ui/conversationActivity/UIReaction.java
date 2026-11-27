@@ -24,7 +24,11 @@ public class UIReaction {
         HUNGER,
         SURPRISED,
         SCREAMING,
-        FIRE;
+        FIRE,
+        THANKS,
+        ANGRY,
+        CELEBRATION,
+        APPLAUSE;
 
         // Avoid cloning the values array multiple times per reaction.
         private static final ReactionType[] VALUES = values();
@@ -93,6 +97,26 @@ public class UIReaction {
                 mImage = R.drawable.reaction_fire;
                 break;
 
+            case THANKS:
+                mReactionType = ReactionType.THANKS;
+                mImage = R.drawable.reaction_thanks;
+                break;
+
+            case ANGRY:
+                mReactionType = ReactionType.ANGRY;
+                mImage = R.drawable.reaction_angry;
+                break;
+
+            case CELEBRATION:
+                mReactionType = ReactionType.CELEBRATION;
+                mImage = R.drawable.reaction_celebration;
+                break;
+
+            case APPLAUSE:
+                mReactionType = ReactionType.APPLAUSE;
+                mImage = R.drawable.reaction_applause;
+                break;
+
             default:
                 mImage = R.drawable.reaction_unknown;
                 mColorFilter = Design.BLACK_COLOR;
@@ -159,6 +183,22 @@ public class UIReaction {
 
             case FIRE:
                 image = R.drawable.notification_reaction_fire;
+                break;
+
+            case THANKS:
+                image = R.drawable.notification_reaction_thanks;
+                break;
+
+            case ANGRY:
+                image = R.drawable.notification_reaction_angry;
+                break;
+
+            case CELEBRATION:
+                image = R.drawable.notification_reaction_celebration;
+                break;
+
+            case APPLAUSE:
+                image = R.drawable.notification_reaction_applause;
                 break;
 
             default:

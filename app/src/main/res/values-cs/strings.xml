@@ -23,11 +23,6 @@
     <string name="application_color">Barva</string>
     <string name="application_configuration">Konfigurace</string>
     <string name="application_confirm_deletion">Potvrdit odstranění</string>
-    <string name="application_connected">Zabezpečené připojení aktivní.</string>
-    <string name="application_connection_status_no_network">Bez přístupu k internetu.</string>
-    <string name="application_connection_status_no_network_message">Zkontrolujte připojení k síti.</string>
-    <string name="application_connection_status_no_services">Bez přístupu k službě.</string>
-    <string name="application_connection_status_no_services_message">Zkuste použít VPN.</string>
     <string name="application_contact_not_found">Tento kontakt odstranil svůj vztah s vámi a již není dostupný.</string>
     <string name="application_continue_without_premium_services">Pokračovat bez prémiových služeb</string>
     <string name="application_create_group_no_profile">Musíte dokončit profil, který vás představuje ve skupině. Pokračovat?</string>
@@ -61,27 +56,16 @@
     <string name="application_name_hint">Název</string>
     <string name="application_network_connecting">Připojování ke službě Skred</string>
     <string name="application_network_connectivity">Síťové připojení existuje</string>
-    <string name="application_network_status_airplane_message">Režim Letadlo je aktivní.</string>
-    <string name="application_network_status_airplane_resolution">Vypněte prosím režim Letadlo a připojte se k Wi-Fi nebo mobilní síti.</string>
     <string name="application_network_status_connected_no_internet">Žádný přístup ke službě Skred.</string>
-    <string name="application_network_status_connected_resolution">Zkuste se připojit k jiné síti.</string>
-    <string name="application_network_status_connection_timeout">Nelze navázat připojení k internetu.</string>
-    <string name="application_network_status_no_internet">Žádné internetové připojení.</string>
-    <string name="application_network_status_wifi_disabled">Wi‑Fi je vypnutá.</string>
-    <string name="application_network_status_wifi_disabled_no_mobile">Wi‑Fi je vypnutá a není k dispozici mobilní internet.</string>
-    <string name="application_network_status_wifi_disabled_no_mobile_resolution">Zapněte prosím Wi‑Fi.</string>
-    <string name="application_network_status_wifi_disabled_resolution">Zapněte prosím Wi‑Fi nebo aktivujte mobilní data.</string>
     <string name="application_new_feature">Nové!</string>
     <string name="application_no">Ne</string>
     <string name="application_no_network_connectivity">Žádné síťové připojení</string>
     <string name="application_no_service">Žádná služba</string>
     <string name="application_not_authorized_operation">Nepovolená operace</string>
     <string name="application_not_authorized_operation_by_your_contact">Operace není povolena vaším kontaktem.</string>
-    <string name="application_not_connected">Probíhá zabezpečené připojení…</string>
     <string name="application_not_signed_in">Nepřipojeno ke službě Skred</string>
     <string name="application_now">Nyní</string>
     <string name="application_one_item_selected">1 položka vybrána</string>
-    <string name="application_operation_failure">Operace selhala</string>
     <string name="application_operation_irreversible">Tato operace je nevratná</string>
     <string name="application_permission_camera">Pro pořízení nové fotografie nebo videa je vyžadováno povolení přístupu ke kameře.</string>
     <string name="application_permission_scan_code">Pro skenování QR kódu je nutný přístup ke kameře.</string>
@@ -312,6 +296,7 @@
     <string name="backup_view_content_info">Zálohy nezahrnují konverzace, oznámení a historii.</string>
     <string name="backup_view_copy_clipboard">Kopírovat do schránky</string>
     <string name="backup_view_error_words">Zadaná slova neumožňují dešifrování zálohy.</string>
+    <string name="backup_view_empty_database_error">Neexistují žádná data k zálohování.</string>
     <string name="backup_view_generate_key">Vygenerovat nový šifrovací klíč</string>
     <string name="backup_view_generate_word">Generovat</string>
     <string name="backup_view_last_backup">Poslední záloha z %1$s</string>
@@ -400,6 +385,8 @@
     <string name="calls_view_all_call_segmented_control">Vše</string>
     <string name="calls_view_call_again_message">Chcete zavolat znovu %1$s?</string>
     <string name="calls_view_call_again_title">Zavolat zpět</string>
+    <string name="calls_view_create_call_link_title">Vytvářejte odkazy pro volání</string>
+    <string name="calls_view_create_call_link_subtitle">Přijímejte externí hovory nebo přenášejte hovory do prohlížeče.</string>
     <string name="calls_view_create_link">Vytvořit odkaz „klikni a volej“</string>
     <string name="calls_view_incoming_call">Příchozí hovor</string>
     <string name="calls_view_missed_call">Zmeškaný hovor</string>
@@ -484,7 +471,6 @@
     <string name="contacts_view_add_contact_subtitle">Pozvěte někoho, aby naskenoval váš pozvánkový kód, nebo naskenujte jeho…</string>
     <string name="contacts_view_invite_contact_title">Pozvat kontakt</string>
     <string name="contacts_view_scan_contact_title">Naskenovat nebo zadat pozvánkový kód</string>
-    <string name="contacts_view_title">Kontakty</string>
 
     <!-- ConversationActivity -->
     <string name="conversation_view_audio_call">Hlasový hovor</string>
@@ -521,7 +507,6 @@
     <string name="conversation_view_menu_item_view_copy_title">Kopírovat</string>
     <string name="conversation_view_menu_item_view_delete_title">Odstranit</string>
     <string name="conversation_view_menu_item_view_forward_title">Přeposlat</string>
-    <string name="conversation_view_menu_item_view_info_title">Info</string>
     <string name="conversation_view_menu_item_view_operation_not_allowed">Operace není povolena odesílatelem</string>
     <string name="conversation_view_menu_item_view_reply_title">Odpovědět</string>
     <string name="conversation_view_menu_item_view_save_message">Uloženo!</string>
@@ -530,6 +515,7 @@
     <string name="conversation_view_message">Napište zprávu</string>
     <string name="conversation_view_photo_camera">Fotoaparát</string>
     <string name="conversation_view_record_confirm_send_record">Stiskněte znovu pro odeslání</string>
+    <string name="conversation_view_record_micro_already_in_use">Nahrávání není možné; mikrofon je již využíván jinou službou nebo aplikací.</string>
     <string name="conversation_view_record_start_record">Podržte pro nahrávání</string>
     <string name="conversation_view_record_title">Nahrát</string>
     <string name="conversation_view_reduce_menu_lower">Standardní</string>
@@ -576,6 +562,8 @@
     <string name="conversations_view_no_conversation_message">Zprávy šifrované end‑to‑end jsou vyměňovány peer‑to‑peer, přímo mezi zařízeními, bez prostředního serveru = žádné stopy v cloudu.</string>
     <string name="conversations_view_no_result_found">Pro „%1$s“ nebyly nalezeny žádné výsledky.</string>
     <string name="conversations_view_start">Začít konverzaci</string>
+    <string name="conversations_view_start_subtitle">Zahajte konverzaci s jedním ze svých kontaktů nebo vytvořte skupinu.</string>
+    <string name="conversations_view_start_title">Zahájit konverzaci</string>
     <string name="conversations_view_title">Konverzace</string>
     <string name="conversations_view_you">Vy</string>
 
@@ -745,6 +733,7 @@
 
     <!-- FatalErrorActivity -->
     <string name="fatal_error_view_error_code_message">Fatální chyba, kód %1$d.\nRestartujte prosím aplikaci a pokud můžete, nahlaste problém prostřednictvím zpětné vazby. Omlouváme se za nepříjemnosti.</string>
+    <string name="fatal_error_view_error_database_downgrade">Pro přístup k datům je nutné aplikaci aktualizovat, protože tato verze je nepodporuje.</string>
     <string name="fatal_error_view_error_message">Fatální chyba: %1$s<br /> Musíte zavřít aplikaci.</string>
 
     <!-- FeedbackActivity -->
@@ -985,6 +974,7 @@
     <string name="notifications_view_title">Oznámení</string>
 
     <!-- PersonalizationActivity -->
+    <string name="personalization_view_customization">Přizpůsobení</string>
     <string name="personalization_view_font">Písma</string>
     <string name="personalization_view_font_extra_large">Extra velké</string>
     <string name="personalization_view_font_large">Velké</string>
@@ -1123,6 +1113,7 @@
     <string name="restore_view_content_contact_deleted_message">Data smazaná po záloze nelze obnovit.</string>
     <string name="restore_view_content_profile_reset">Pozvánkový kód byl změněn.</string>
     <string name="restore_view_content_profile_reset_message">Pozvánkový kód spojený se zálohovaným profilem je neplatný. Během obnovy bude vygenerován nový pozvánkový kód.</string>
+    <string name="restore_view_empty_database_error">Záloha je prázdná, a proto ji nelze obnovit.</string>
     <string name="restore_view_enter_words">Zadejte sekvenci 12 slov umožňující dešifrování zálohy.</string>
     <string name="restore_view_error_message">Chyba při obnově zálohy.</string>
     <string name="restore_view_error_message_verify_backup">Chyba při ověřování zálohy.</string>
@@ -1207,6 +1198,7 @@
     <string name="settings_view_sound_effects_title">Zvukové efekty</string>
     <string name="settings_view_sound_enabled_title">ZVUKOVÁ OZNÁMENÍ</string>
     <string name="settings_view_sound_vibrations_title">Zvuky a vibrace</string>
+    <string name="settings_view_sounds_and_effects_title">Zvuky a efekty</string>
     <string name="settings_view_system_notifications_title">Systémová oznámení</string>
     <string name="settings_view_system_settings_title">Systémová nastavení</string>
     <string name="settings_view_turn_off_notification_sounds">Vypnout zvuky oznámení</string>
@@ -1308,9 +1300,7 @@
     <string name="show_contact_view_history_title">Historie</string>
     <string name="show_contact_view_identity_title">Znám mě jako</string>
     <string name="show_contact_view_last_calls">Poslední hovory</string>
-    <string name="show_contact_view_pending">Čeká se</string>
     <string name="show_contact_view_pending_message">Tento vztah se právě vytváří. Prosím vyčkejte.</string>
-    <string name="show_contact_view_revoked">Odstraněn</string>
     <string name="show_contact_view_settings_coach_mark">Definujte, co může váš kontakt v tomto vztahu dělat.</string>
     <string name="show_contact_view_share_contact">Sdílet tento kontakt</string>
     <string name="show_contact_view_space">Prostor:</string>

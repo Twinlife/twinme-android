@@ -37,7 +37,7 @@ public class UIMoveContactViewHolder extends UIContactViewHolder<UIMoveContact> 
 
     UIMoveContactViewHolder(AbstractTwinmeService service, View view, @IdRes int nameId, @IdRes int avatarId, @IdRes int certifiedId, @IdRes int separatorId, boolean showSelection) {
 
-        super(service, view, nameId, avatarId, 0, 0, 0, 0, certifiedId, separatorId, Design.FONT_REGULAR32);
+        super(service, view, 0, nameId, avatarId, 0, 0, 0, 0, certifiedId, separatorId, Design.FONT_REGULAR32);
 
         mSelectedView = view.findViewById(R.id.contacts_space_activity_contact_selected_image);
         mSelectedView.setColorFilter(Design.getMainStyle());

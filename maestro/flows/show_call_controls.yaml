@@ -1,0 +1,16 @@
+# The call screen hides its controls after a few seconds: tap the middle of the screen to show
+# them again. Only taps when they are hidden, since a tap on visible controls would hide them.
+# The hang-up button is the reference: it is shown with the controls, before and after connection.
+appId: org.twinlife.device.android.twinme.debug
+---
+- runFlow:
+    when:
+      notVisible:
+        id: ".*:id/call_activity_hangup_view"
+    commands:
+      - tapOn:
+          point: "50%,50%"
+      - extendedWaitUntil:
+          visible:
+            id: ".*:id/call_activity_hangup_view"
+          timeout: 5000

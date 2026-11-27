@@ -191,7 +191,7 @@ public class PrivacyActivity extends AbstractSettingsActivity {
         menuSelectValueView.openMenu(MenuSelectValueView.MenuType.LOCKSCREEN, getTwinmeApplication().screenLockTimeout());
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void selectShareInvitationMode() {
@@ -241,6 +241,6 @@ public class PrivacyActivity extends AbstractSettingsActivity {
         menuSelectValueView.openMenu(MenuSelectValueView.MenuType.SHARE_INVITATION_MODE, getTwinmeApplication().getShareInvitationMode().toInteger());
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 }

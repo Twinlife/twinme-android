@@ -62,7 +62,7 @@ public class AnnotationsAdapter extends RecyclerView.Adapter<AnnotationInfoViewH
 
         UIAnnotation uiAnnotation = mUIAnnotations.get(position);
         boolean hideSeparator = position + 1 == mUIAnnotations.size();
-        viewHolder.onBind(mActivity, uiAnnotation, Design.POPUP_BACKGROUND_COLOR, hideSeparator);
+        viewHolder.onBind(mActivity, uiAnnotation, Design.BOTTOM_SHEET_BACKGROUND_COLOR, hideSeparator);
     }
 
     @Override

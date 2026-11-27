@@ -27,6 +27,7 @@ import org.twinlife.twinme.ui.rooms.InformationViewHolder;
 import org.twinlife.twinme.ui.settingsActivity.SettingSwitchViewHolder;
 import org.twinlife.twinme.ui.settingsActivity.SettingValueViewHolder;
 import org.twinlife.twinme.ui.settingsActivity.UISetting;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 import org.twinlife.twinme.utils.SectionTitleViewHolder;
 
 import java.util.ArrayList;
@@ -137,7 +138,7 @@ public class PrivacyAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             informationViewHolder.onBind(item.getText(), false);
         } else if (viewType == TITLE && viewHolder instanceof SectionTitleViewHolder) {
             SectionTitleViewHolder sectionTitleViewHolder = (SectionTitleViewHolder) viewHolder;
-            sectionTitleViewHolder.onBind(item.getText(), false);
+            sectionTitleViewHolder.onBind(item.getText(), true);
         } else if (viewType == CHECKBOX && viewHolder instanceof SettingSwitchViewHolder) {
             SettingSwitchViewHolder settingsViewHolder = (SettingSwitchViewHolder) viewHolder;
             UISetting<Boolean> uiSetting = null;
@@ -175,8 +176,24 @@ public class PrivacyAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                 value = mPrivacyActivity.getString(R.string.contact_capabilities_view_camera_control_allow);
             }
 
-            selectValueViewHolder.onBind(item.getText(), value, false, Design.WHITE_COLOR);
+            selectValueViewHolder.onBind(item.getText(), value, false, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         }
+
+        if (viewHolder instanceof AbstractViewHolder) {
+            final AbstractViewHolder containerHolder = (AbstractViewHolder) viewHolder;
+            final boolean hasPrevious = position > 0 && isContainerItem(position - 1);
+            final boolean hasNext = position + 1 < mPrivacyItems.size() && isContainerItem(position + 1);
+            containerHolder.configureContainer(Design.BOTTOM_SHEET_BACKGROUND_COLOR, AbstractViewHolder.DisplayMode.INSET, hasPrevious, hasNext);
+        }
+    }
+
+    private boolean isContainerItem(int position) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "isContainerItem: position=" + position);
+        }
+
+        final int viewType = getItemViewType(position);
+        return viewType == CHECKBOX || viewType == VALUE;
     }
 
     @Override

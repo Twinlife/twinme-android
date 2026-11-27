@@ -137,11 +137,11 @@ public class MenuSendOptionAdapter extends RecyclerView.Adapter<RecyclerView.Vie
 
             int finalTag = tag;
             CompoundButton.OnCheckedChangeListener onCheckedChangeListener = (compoundButton, value) -> mMenuSendOptionView.onOptionChangeValue(finalTag, value);
-            menuSwitchViewHolder.onBind(title, icon, tag, isOn, true, mForceDarkMode, Design.POPUP_BACKGROUND_COLOR, hideSeparator, onCheckedChangeListener);
+            menuSwitchViewHolder.onBind(title, icon, tag, isOn, true, mForceDarkMode, Design.BOTTOM_SHEET_BACKGROUND_COLOR, hideSeparator, onCheckedChangeListener);
         } else if (viewType == VALUE && viewHolder instanceof SelectValueViewHolder) {
             SelectValueViewHolder selectValueViewHolder = (SelectValueViewHolder) viewHolder;
             selectValueViewHolder.itemView.setOnClickListener(v -> mMenuSendOptionView.onAllowEphemeralClick());
-            selectValueViewHolder.onBind(mActivity.getString(R.string.application_timeout), Utils.formatTimeout(mActivity, mTimeout), mForceDarkMode, Design.POPUP_BACKGROUND_COLOR);
+            selectValueViewHolder.onBind(mActivity.getString(R.string.application_timeout), Utils.formatTimeout(mActivity, mTimeout), mForceDarkMode, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         }
     }
 

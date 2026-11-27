@@ -376,7 +376,7 @@ public class ShareContactActivity extends AbstractTwinmeActivity implements Cont
         setBackgroundColor(Design.LIGHT_GREY_BACKGROUND_COLOR);
         applyInsets(R.id.share_contact_activity_layout, R.id.share_contact_activity_tool_bar, R.id.share_contact_activity_list_view, Design.TOOLBAR_COLOR, false);
 
-        mShareContactAdapter = new ShareContactAdapter(this, mContactService, Design.ITEM_VIEW_HEIGHT, mUIContacts, R.layout.contacts_fragment_contact_item, R.id.contacts_fragment_contact_item_name_view, R.id.contacts_fragment_contact_item_avatar_view, R.id.contacts_fragment_contact_item_tag_view, R.id.contacts_fragment_contact_item_tag_title_view, R.id.contacts_fragment_contact_item_certified_image_view, R.id.contacts_fragment_contact_item_separator_view);
+        mShareContactAdapter = new ShareContactAdapter(this, mContactService, Design.ITEM_VIEW_HEIGHT, mUIContacts, org.twinlife.twinme.android.R.layout.contacts_fragment_contact_item, org.twinlife.twinme.android.R.id.contacts_fragment_contact_item_name_view, org.twinlife.twinme.android.R.id.contacts_fragment_contact_item_avatar_view, org.twinlife.twinme.android.R.id.contacts_fragment_contact_item_tag_view, org.twinlife.twinme.android.R.id.contacts_fragment_contact_item_tag_title_view, org.twinlife.twinme.android.R.id.contacts_fragment_contact_item_certified_image_view, org.twinlife.twinme.android.R.id.contacts_fragment_contact_item_separator_view);
         LinearLayoutManager linearLayoutManager = new LinearLayoutManager(this, RecyclerView.VERTICAL, false);
         RecyclerView recyclerView = findViewById(R.id.share_contact_activity_list_view);
         recyclerView.setLayoutManager(linearLayoutManager);
@@ -520,7 +520,7 @@ public class ShareContactActivity extends AbstractTwinmeActivity implements Cont
         onboardingConfirmView.show();
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void updateBottomView() {

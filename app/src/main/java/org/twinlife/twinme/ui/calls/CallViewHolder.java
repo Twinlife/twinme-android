@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2019-2020 twinlife SA.
+ *  Copyright (c) 2019-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -19,7 +19,6 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
 
 import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinlife.ConversationService.CallDescriptor;
@@ -27,13 +26,14 @@ import org.twinlife.twinme.models.Originator;
 import org.twinlife.twinme.services.AbstractTwinmeService;
 import org.twinlife.twinme.skin.CircularImageDescriptor;
 import org.twinlife.twinme.skin.Design;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 import org.twinlife.twinme.ui.users.UIOriginator;
 import org.twinlife.twinme.utils.CircularImageView;
 import org.twinlife.twinme.utils.CommonUtils;
 import org.twinlife.twinme.utils.RoundedView;
 import org.twinlife.twinme.utils.Utils;
 
-public class CallViewHolder extends RecyclerView.ViewHolder {
+public class CallViewHolder extends AbstractViewHolder {
     private static final String LOG_TAG = "CallViewHolder";
     private static final boolean DEBUG = false;
 
@@ -62,19 +62,19 @@ public class CallViewHolder extends RecyclerView.ViewHolder {
     private final ImageView mTypeImageView;
     private final TextView mTypeView;
     private final TextView mDateView;
+    private final TextView mTimeView;
     private final View mCertifiedView;
     private final View mSeparatorView;
     private final AbstractTwinmeService mService;
 
     CallViewHolder(@NonNull AbstractTwinmeService service, View view) {
-        super(view);
+        super(view, R.id.calls_fragment_call_item_view, R.id.calls_fragment_call_item_separator_view);
 
         mService = service;
 
         ViewGroup.LayoutParams layoutParams = view.getLayoutParams();
         layoutParams.height = ITEM_VIEW_HEIGHT;
         view.setLayoutParams(layoutParams);
-        view.setBackgroundColor(Design.WHITE_COLOR);
 
         mNoAvatarView = view.findViewById(R.id.calls_fragment_call_item_no_avatar_view);
         mNoAvatarView.setColor(Color.parseColor(Design.DEFAULT_COLOR));
@@ -132,6 +132,14 @@ public class CallViewHolder extends RecyclerView.ViewHolder {
         marginLayoutParams.rightMargin = Design.NAME_TRAILING;
 
         mDateView.setMaxWidth((int)(DESIGN_DATE_WIDTH * Design.WIDTH_RATIO));
+
+        mTimeView = view.findViewById(R.id.calls_fragment_call_item_time_view);
+        Design.updateTextFont(mTimeView, Design.FONT_MEDIUM26);
+        mTimeView.setTextColor(TEXT_VIEW_COLOR);
+
+        marginLayoutParams = (ViewGroup.MarginLayoutParams) mTimeView.getLayoutParams();
+        marginLayoutParams.rightMargin = Design.NAME_TRAILING;
+        mTimeView.setMaxWidth((int)(DESIGN_DATE_WIDTH * Design.WIDTH_RATIO));
 
         mCertifiedView = view.findViewById(R.id.calls_fragment_call_item_certified_image_view);
 
@@ -219,7 +227,8 @@ public class CallViewHolder extends RecyclerView.ViewHolder {
             mNameView.setTextColor(Design.FONT_COLOR_DEFAULT);
         }
 
-        mDateView.setText(Utils.formatCallTimeInterval(mDateView.getContext(), callDescriptor.getCreatedTimestamp()));
+        mDateView.setText(Utils.formatCallDate(callDescriptor.getCreatedTimestamp()));
+        mTimeView.setText(Utils.formatCallTime(context, callDescriptor.getCreatedTimestamp()));
 
         if (hideSeparator) {
             mSeparatorView.setVisibility(View.GONE);
@@ -238,7 +247,6 @@ public class CallViewHolder extends RecyclerView.ViewHolder {
 
     private void updateColor() {
 
-        itemView.setBackgroundColor(Design.WHITE_COLOR);
         mSeparatorView.setBackgroundColor(Design.SEPARATOR_COLOR);
     }
 
@@ -247,5 +255,6 @@ public class CallViewHolder extends RecyclerView.ViewHolder {
         Design.updateTextFont(mNameView, Design.FONT_MEDIUM34);
         Design.updateTextFont(mTypeView, Design.FONT_MEDIUM28);
         Design.updateTextFont(mDateView, Design.FONT_MEDIUM26);
+        Design.updateTextFont(mTimeView, Design.FONT_MEDIUM26);
     }
 }

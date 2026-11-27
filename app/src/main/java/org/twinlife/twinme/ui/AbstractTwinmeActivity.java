@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2018-2025 twinlife SA.
+ *  Copyright (c) 2018-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -12,7 +12,6 @@
 package org.twinlife.twinme.ui;
 
 import android.annotation.SuppressLint;
-import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -34,7 +33,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
-import android.view.Window;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -61,7 +59,6 @@ import org.twinlife.twinme.models.Space;
 import org.twinlife.twinme.services.AbstractTwinmeService;
 import org.twinlife.twinme.services.AccountMigrationService;
 import org.twinlife.twinme.skin.Design;
-import org.twinlife.twinme.skin.DisplayMode;
 import org.twinlife.twinme.ui.accountMigrationActivity.AccountMigrationActivity;
 import org.twinlife.twinme.ui.callActivity.CallActivity;
 import org.twinlife.twinme.ui.externalCallActivity.ShowExternalCallActivity;
@@ -284,6 +281,7 @@ public class AbstractTwinmeActivity extends TwinmeActivityImpl implements Abstra
 
         if (getTwinmeApplication().showLockScreen() && mCanShowLockScreen) {
             Intent intent = new Intent();
+            intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
             intent.setClass(this, LockScreenActivity.class);
             startActivity(intent);
         }
@@ -458,11 +456,10 @@ public class AbstractTwinmeActivity extends TwinmeActivityImpl implements Abstra
         alertMessageView.show();
 
         if (isFullScreen) {
-            Window window = getWindow();
-            window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+            setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         } else {
             int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-            setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+            setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         }
     }
 
@@ -517,7 +514,7 @@ public class AbstractTwinmeActivity extends TwinmeActivityImpl implements Abstra
         float radius = 14f * Resources.getSystem().getDisplayMetrics().density;
         float[] outerRadii = new float[]{radius, radius, radius, radius, radius, radius, radius, radius};
         ShapeDrawable popupViewBackground = new ShapeDrawable(new RoundRectShape(outerRadii, null, null));
-        popupViewBackground.getPaint().setColor(Design.POPUP_BACKGROUND_COLOR);
+        popupViewBackground.getPaint().setColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         roundedView.setBackground(popupViewBackground);
 
         ImageView imageView = toastLayout.findViewById(R.id.toast_image);
@@ -629,7 +626,7 @@ public class AbstractTwinmeActivity extends TwinmeActivityImpl implements Abstra
             // The external activity operation does not exist.  This happens frequently on some Android devices.
             // Raise a toast but not immediately because it will not be displayed: we must schedule the toast in some post().
             Handler handler = new Handler(Looper.getMainLooper());
-            handler.post(() -> toast(getString(R.string.application_operation_failure)));
+            handler.post(() -> toast(getString(org.twinlife.twinme.android.R.string.application_operation_failure)));
             return false;
         }
     }
@@ -649,7 +646,7 @@ public class AbstractTwinmeActivity extends TwinmeActivityImpl implements Abstra
             // The external activity operation does not exist.  This happens frequently on some Android devices.
             // Raise a toast but not immediately because it will not be displayed: we must schedule the toast in some post().
             Handler handler = new Handler(Looper.getMainLooper());
-            handler.post(() -> toast(getString(R.string.application_operation_failure)));
+            handler.post(() -> toast(getString(org.twinlife.twinme.android.R.string.application_operation_failure)));
         } catch (SecurityException exception) {
 
             // Execution of external activity is forbidden due to some security constraints.
@@ -674,7 +671,7 @@ public class AbstractTwinmeActivity extends TwinmeActivityImpl implements Abstra
             // The external activity operation does not exist.  This happens frequently on some Android devices.
             // Raise a toast but not immediately because it will not be displayed: we must schedule the toast in some post().
             Handler handler = new Handler(Looper.getMainLooper());
-            handler.post(() -> toast(getString(R.string.application_operation_failure)));
+            handler.post(() -> toast(getString(org.twinlife.twinme.android.R.string.application_operation_failure)));
         } catch (SecurityException exception) {
 
             // Execution of external activity is forbidden due to some security constraints.

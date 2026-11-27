@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2025 twinlife SA.
+ *  Copyright (c) 2025-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -13,19 +13,22 @@ import android.view.ViewGroup;
 import android.widget.CompoundButton;
 
 import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
 
 import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinme.skin.Design;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 import org.twinlife.twinme.utils.SwitchView;
 
-public class CleanupSwitchViewHolder extends RecyclerView.ViewHolder {
+public class CleanupSwitchViewHolder extends AbstractViewHolder {
 
     public interface Observer {
 
         void onCleanupExpirationChangeValue(boolean value);
     }
 
+    private static final int DESIGN_LEFT_MARGIN = 34;
+    private static final int DESIGN_RIGHT_MARGIN = 32;
+    private static final int DESIGN_VERTICAL_MARGIN = 3;
     private static final float DESIGN_ITEM_VIEW_HEIGHT = 120f;
     private static final int ITEM_VIEW_HEIGHT;
 
@@ -41,14 +44,13 @@ public class CleanupSwitchViewHolder extends RecyclerView.ViewHolder {
 
     public CleanupSwitchViewHolder(@NonNull View view, Observer observer) {
 
-        super(view);
+        super(view, R.id.settings_activity_item_container_view, R.id.settings_activity_item_separator_view);
 
         mObserver = observer;
 
         ViewGroup.LayoutParams layoutParams = view.getLayoutParams();
         layoutParams.height = ITEM_VIEW_HEIGHT;
         view.setLayoutParams(layoutParams);
-        view.setBackgroundColor(Design.WHITE_COLOR);
 
         mSwitchView = view.findViewById(R.id.settings_activity_item_checkbox);
         Design.updateTextFont(mSwitchView, Design.FONT_REGULAR32);
@@ -56,6 +58,12 @@ public class CleanupSwitchViewHolder extends RecyclerView.ViewHolder {
 
         mOnCheckedChangeListener = (compoundButton, value) -> mObserver.onCleanupExpirationChangeValue(value);
         mSwitchView.setOnCheckedChangeListener(mOnCheckedChangeListener);
+
+        ViewGroup.MarginLayoutParams marginLayoutParams = (ViewGroup.MarginLayoutParams) mSwitchView.getLayoutParams();
+        marginLayoutParams.leftMargin = (int) (DESIGN_LEFT_MARGIN * Design.WIDTH_RATIO);
+        marginLayoutParams.rightMargin = (int) (DESIGN_RIGHT_MARGIN * Design.WIDTH_RATIO);
+        marginLayoutParams.topMargin = (int) (DESIGN_VERTICAL_MARGIN * Design.HEIGHT_RATIO);
+        marginLayoutParams.bottomMargin = (int) (DESIGN_VERTICAL_MARGIN * Design.HEIGHT_RATIO);
     }
 
     public void onBind(String title, boolean isSelected) {
@@ -76,7 +84,6 @@ public class CleanupSwitchViewHolder extends RecyclerView.ViewHolder {
 
     private void updateColor() {
 
-        itemView.setBackgroundColor(Design.WHITE_COLOR);
         mSwitchView.setTextColor(Design.FONT_COLOR_DEFAULT);
     }
 }

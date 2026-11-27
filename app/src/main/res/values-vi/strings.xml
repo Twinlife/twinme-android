@@ -25,11 +25,6 @@
     <string name="application_color">Màu sắc</string>
     <string name="application_configuration">Cấu hình</string>
     <string name="application_confirm_deletion">Xác nhận xóa</string>
-    <string name="application_connected">Kết nối bảo mật đã được kích hoạt.</string>
-    <string name="application_connection_status_no_network">Không có kết nối Internet.</string>
-    <string name="application_connection_status_no_network_message">Kiểm tra kết nối mạng của bạn.</string>
-    <string name="application_connection_status_no_services">Không thể truy cập dịch vụ.</string>
-    <string name="application_connection_status_no_services_message">Hãy thử sử dụng VPN.</string>
     <string name="application_contact_not_found">Liên hệ này đã xóa liên hệ này với bạn và không thể liên lạc được nữa.</string>
     <string name="application_continue_without_premium_services">Tiếp tục mà không cần dịch vụ cao cấp</string>
     <string name="application_create_group_no_profile">Bạn cần hoàn tất hồ sơ cá nhân để đại diện cho mình trong nhóm này. Tiếp tục?</string>
@@ -60,30 +55,19 @@
     <string name="application_name_hint">Tên</string>
     <string name="application_network_connecting">Đang kết nối với dịch vụ Skred</string>
     <string name="application_network_connectivity">Đã có kết nối mạng</string>
-    <string name="application_network_status_airplane_message">Chế độ máy bay đang bật.</string>
-    <string name="application_network_status_airplane_resolution">Vui lòng tắt chế độ máy bay và kết nối với mạng Wi-Fi hoặc dữ liệu di động.</string>
     <string name="application_network_status_connected_no_internet">Không thể kết nối tới dịch vụ Skred.\nVui lòng kiểm tra kết nối Internet của bạn.</string>
-    <string name="application_network_status_connected_resolution">Thử kết nối với một mạng khác.</string>
-    <string name="application_network_status_connection_timeout">Không thể thiết lập kết nối Internet.</string>
-    <string name="application_network_status_no_internet">Không có kết nối Internet.\nVui lòng kết nối Wi-Fi hoặc mạng di động.</string>
-    <string name="application_network_status_wifi_disabled">Wi-Fi đã bị tắt.</string>
-    <string name="application_network_status_wifi_disabled_no_mobile">Wi-Fi đã bị tắt và không có kết nối dữ liệu di động.</string>
-    <string name="application_network_status_wifi_disabled_no_mobile_resolution">Vui lòng bật Wi-Fi.</string>
-    <string name="application_network_status_wifi_disabled_resolution">Vui lòng bật Wi-Fi hoặc kích hoạt kết nối dữ liệu di động.</string>
     <string name="application_new_feature">Mới!</string>
     <string name="application_no">Không</string>
     <string name="application_no_network_connectivity">Không có kết nối mạng</string>
     <string name="application_no_service">Không có dịch vụ</string>
     <string name="application_not_authorized_operation">Hành động không được phép</string>
     <string name="application_not_authorized_operation_by_your_contact">Hành động không được liên hệ của bạn cho phép.</string>
-    <string name="application_not_connected">Đang thiết lập kết nối bảo mật…</string>
     <string name="application_not_signed_in">Không kết nối với dịch vụ Skred</string>
     <string name="application_now">Bây giờ</string>
     <string name="application_location">Định vị</string>
     <string name="application_location_enabled">Kích hoạt dịch vụ Vị trí trên thiết bị của bạn.</string>
     <string name="application_low_usage_message">Cảnh báo, nếu bạn không sử dụng ứng dụng thường xuyên, hệ điều hành có thể không đánh thức nó để trao đổi tin nhắn!</string>
     <string name="application_one_item_selected">1 mục đã chọn</string>
-    <string name="application_operation_failure">Thao tác thất bại</string>
     <string name="application_operation_irreversible">Thao tác này không thể hoàn tác</string>
     <string name="application_permission_camera">Cần cấp quyền truy cập máy ảnh để chụp ảnh hoặc quay video mới.</string>
     <string name="application_permission_scan_code">Cần cấp quyền truy cập máy ảnh để quét mã QR.</string>
@@ -312,6 +296,7 @@
     <string name="backup_view_content_info">Bản sao lưu không bao gồm các cuộc trò chuyện, thông báo và lịch sử.</string>
     <string name="backup_view_copy_clipboard">Sao chép vào bộ nhớ tạm</string>
     <string name="backup_view_error_words">Các từ đã nhập không cho phép giải mã bản sao lưu.</string>
+    <string name="backup_view_empty_database_error">Không có dữ liệu để sao lưu.</string>
     <string name="backup_view_generate_key">Tạo khóa mã hóa mới</string>
     <string name="backup_view_generate_word">Tạo</string>
     <string name="backup_view_last_backup">Sao lưu lần cuối vào ngày %1$s</string>
@@ -400,6 +385,8 @@
     <string name="calls_view_all_call_segmented_control">Tất cả</string>
     <string name="calls_view_call_again_message">Bạn có muốn gọi lại %1$s không?</string>
     <string name="calls_view_call_again_title">Gọi lại</string>
+    <string name="calls_view_create_call_link_title">Tạo liên kết cuộc gọi</string>
+    <string name="calls_view_create_call_link_subtitle">Nhận các cuộc gọi từ bên ngoài hoặc chuyển cuộc gọi sang trình duyệt.</string>
     <string name="calls_view_create_link">Tạo liên kết \"nhấn để gọi\"</string>
     <string name="calls_view_incoming_call">Cuộc gọi đến</string>
     <string name="calls_view_missed_call">Cuộc gọi nhỡ</string>
@@ -476,7 +463,6 @@
     <string name="contacts_view_add_contact_subtitle">Mời ai đó quét mã mời của bạn hoặc quét mã của họ…</string>
     <string name="contacts_view_invite_contact_title">Mời một liên hệ</string>
     <string name="contacts_view_scan_contact_title">Quét hoặc nhập mã mời</string>
-    <string name="contacts_view_title">Liên hệ</string>
 
     <!-- ConversationFilesActivity -->
     <string name="conversation_view_video_camera">Máy quay video</string>
@@ -530,7 +516,6 @@
     <string name="conversation_view_menu_item_view_copy_title">Sao chép</string>
     <string name="conversation_view_menu_item_view_delete_title">Xóa</string>
     <string name="conversation_view_menu_item_view_forward_title">Chuyển tiếp</string>
-    <string name="conversation_view_menu_item_view_info_title">Thông tin</string>
     <string name="conversation_view_menu_item_view_operation_not_allowed">Người gửi không cho phép thao tác này</string>
     <string name="conversation_view_menu_item_view_reply_title">Trả lời</string>
     <string name="conversation_view_menu_item_view_save_message">Đã lưu!</string>
@@ -539,6 +524,7 @@
     <string name="conversation_view_message">Nhập tin nhắn</string>
     <string name="conversation_view_photo_camera">Máy ảnh chụp ảnh</string>
     <string name="conversation_view_record_confirm_send_record">Nhấn lần nữa để gửi</string>
+    <string name="conversation_view_record_micro_already_in_use">Không thể ghi âm; micrô hiện đang được sử dụng bởi một dịch vụ hoặc ứng dụng khác.</string>
     <string name="conversation_view_record_start_record">Nhấn giữ để ghi âm</string>
     <string name="conversation_view_record_title">Ghi âm</string>
     <string name="conversation_view_reduce_menu_lower">Chuẩn</string>
@@ -570,6 +556,8 @@
     <string name="conversations_view_no_conversation_message">Tin nhắn được mã hóa đầu-cuối được trao đổi trực tiếp từ thiết bị này đến thiết bị kia, không qua máy chủ trung gian = không để lại dấu vết trên đám mây.</string>
     <string name="conversations_view_no_result_found">Không tìm thấy kết quả nào cho \'%1$s\'.</string>
     <string name="conversations_view_start">Bắt đầu cuộc trò chuyện</string>
+    <string name="conversations_view_start_subtitle">Bắt đầu cuộc trò chuyện với một trong các liên hệ của bạn hoặc tạo một nhóm.</string>
+    <string name="conversations_view_start_title">Bắt đầu cuộc trò chuyện</string>
     <string name="conversations_view_title">Cuộc trò chuyện</string>
     <string name="conversations_view_you">Bạn</string>
 
@@ -735,6 +723,7 @@
 
     <!-- FatalErrorActivity -->
     <string name="fatal_error_view_error_code_message">Lỗi nghiêm trọng, mã lỗi %1$d.\nVui lòng khởi động lại ứng dụng và gửi phản hồi nếu có thể. Xin lỗi vì sự bất tiện.</string>
+    <string name="fatal_error_view_error_database_downgrade">Bạn cần cập nhật ứng dụng để truy cập dữ liệu, vì phiên bản hiện tại không hỗ trợ tính năng này.</string>
     <string name="fatal_error_view_error_message">Lỗi nghiêm trọng: %1$s\nBạn phải đóng ứng dụng.</string>
 
     <!-- FeedbackActivity -->
@@ -899,7 +888,7 @@
     <string name="notification_center_cancel">Đóng</string>
     <string name="notification_center_cleanup_conversation">Một số tin nhắn cũ đã bị xóa.</string>
     <string name="notification_center_conference_join_call">Một người tham gia đã kết nối vào cuộc gọi.</string>
-    <string name="notification_center_connection_request">Bağlantı isteği</string>
+    <string name="notification_center_connection_request">Yêu cầu kết nối</string>
     <string name="notification_center_deleted_contact">Liên hệ đã xóa</string>
     <string name="notification_center_file_message">Đã gửi cho bạn một tệp</string>
     <string name="notification_center_file_message_received">Tệp mới</string>
@@ -971,6 +960,7 @@
 
     <!-- PersonalizationActivity -->
     <string name="notifications_view_title">Thông báo</string>
+    <string name="personalization_view_customization">Tùy chỉnh</string>
     <string name="personalization_view_font">Phông chữ</string>
     <string name="personalization_view_font_extra_large">Rất lớn</string>
     <string name="personalization_view_font_large">Lớn</string>
@@ -1106,6 +1096,7 @@
     <string name="restore_view_content_contact_deleted_message">Dữ liệu bị xóa sau khi sao lưu không thể khôi phục.</string>
     <string name="restore_view_content_profile_reset">Mã mời đã thay đổi.</string>
     <string name="restore_view_content_profile_reset_message">Mã mời liên kết với hồ sơ đã sao lưu không hợp lệ. Mã mời mới sẽ được tạo trong quá trình khôi phục.</string>
+    <string name="restore_view_empty_database_error">Bản sao lưu trống nên không thể khôi phục được.</string>
     <string name="restore_view_enter_words">Nhập chuỗi 12 từ cho phép giải mã bản sao lưu.</string>
     <string name="restore_view_error_message">Lỗi khi khôi phục bản sao lưu.</string>
     <string name="restore_view_error_message_verify_backup">Lỗi xác minh sao lưu.</string>
@@ -1227,6 +1218,7 @@
     <string name="settings_view_sound_effects_title">Hiệu ứng âm thanh</string>
     <string name="settings_view_sound_enabled_title">THÔNG BÁO ÂM THANH</string>
     <string name="settings_view_sound_vibrations_title">Âm thanh và Rung</string>
+    <string name="settings_view_sounds_and_effects_title">Âm thanh &amp; hiệu ứng</string>
     <string name="settings_view_system_notifications_title">Thông báo hệ thống</string>
     <string name="settings_view_system_settings_title">Cài đặt hệ thống</string>
     <string name="settings_view_turn_off_notification_sounds">Tắt âm thanh thông báo</string>
@@ -1292,9 +1284,7 @@
     <string name="show_contact_view_identity_title">Biết tôi với tên</string>
     <string name="show_contact_view_last_calls">Cuộc gọi gần đây</string>
     <string name="show_contact_view_cleanup">Dọn dẹp</string>
-    <string name="show_contact_view_pending">Đang chờ</string>
     <string name="show_contact_view_pending_message">Mối quan hệ này đang được thiết lập. Vui lòng đợi.</string>
-    <string name="show_contact_view_revoked">Đã xóa</string>
     <string name="show_contact_view_settings_coach_mark">Xác định quyền của liên hệ này trong mối quan hệ với bạn.</string>
     <string name="show_contact_view_share_contact">Chia sẻ liên hệ này</string>
     <string name="show_contact_view_space">Không gian:</string>

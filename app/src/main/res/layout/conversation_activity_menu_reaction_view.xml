@@ -3,10 +3,11 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
 
-    <RelativeLayout
+    <org.twinlife.twinme.ui.conversationActivity.MenuReactionContentView
         android:id="@+id/menu_reaction_content_view"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:clipToPadding="false"
         android:layout_centerVertical="true">
 
         <androidx.recyclerview.widget.RecyclerView
@@ -15,6 +16,19 @@
             android:layout_height="match_parent"
             android:layout_gravity="start"
             android:choiceMode="singleChoice"
+            android:clipToPadding="false"
             android:divider="?attr/separator_color" />
-    </RelativeLayout>
+
+        <View
+            android:id="@+id/menu_reaction_left_gradient"
+            android:layout_width="32dp"
+            android:layout_height="match_parent"
+            android:layout_alignParentStart="true" />
+
+        <View
+            android:id="@+id/menu_reaction_right_gradient"
+            android:layout_width="32dp"
+            android:layout_height="match_parent"
+            android:layout_alignParentEnd="true" />
+    </org.twinlife.twinme.ui.conversationActivity.MenuReactionContentView>
 </RelativeLayout>

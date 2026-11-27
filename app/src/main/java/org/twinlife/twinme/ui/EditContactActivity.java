@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2015-2024 twinlife SA.
+ *  Copyright (c) 2015-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -27,7 +27,6 @@ import android.view.View;
 import android.view.View.OnClickListener;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
-import android.view.Window;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -418,7 +417,7 @@ public class EditContactActivity extends AbstractEditActivity implements EditCon
         }
 
         String contactDescription = mDescriptionView.getText().toString().trim();
-        if (contactDescription.isEmpty()) {
+        if (contactDescription.isEmpty() && mContact.getPeerDescription() != null) {
             contactDescription = mContact.getPeerDescription();
         }
 
@@ -478,8 +477,7 @@ public class EditContactActivity extends AbstractEditActivity implements EditCon
         viewGroup.addView(deleteConfirmView);
         deleteConfirmView.show();
 
-        Window window = getWindow();
-        window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+        setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void updateContact() {

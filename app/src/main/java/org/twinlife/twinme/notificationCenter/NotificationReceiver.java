@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2024 twinlife SA.
+ *  Copyright (c) 2024-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -102,7 +102,7 @@ public class NotificationReceiver extends BroadcastReceiver {
         }
 
         // Start the foreground PeerService to ensure we have a connection and the message is sent right away.
-        PeerService.startService(context, 0, System.currentTimeMillis());
+        PeerService.startService(context, -1, System.currentTimeMillis());
 
         twinmeContext.getOriginator(contactUUID, (status, originator) -> {
             if (status != ErrorCode.SUCCESS || originator == null) {

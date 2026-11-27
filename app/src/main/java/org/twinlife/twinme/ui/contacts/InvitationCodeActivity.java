@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2025 twinlife SA.
+ *  Copyright (c) 2025-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -40,6 +40,7 @@ import org.twinlife.twinme.services.InvitationCodeService;
 import org.twinlife.twinme.skin.Design;
 import org.twinlife.twinme.ui.AbstractTwinmeActivity;
 import org.twinlife.twinme.ui.ApplicationAssertPoint;
+import org.twinlife.twinme.ui.Intents;
 import org.twinlife.twinme.ui.TwinmeApplication;
 import org.twinlife.twinme.utils.AbstractBottomSheetView;
 import org.twinlife.twinme.utils.DefaultConfirmView;
@@ -64,6 +65,8 @@ public class InvitationCodeActivity extends AbstractTwinmeActivity implements In
 
     private InvitationCodeService mInvitationCodeService;
 
+    private boolean mAuthenticatorMode = false;
+
     //
     // Override TwinmeActivityImpl methods
     //
@@ -75,6 +78,8 @@ public class InvitationCodeActivity extends AbstractTwinmeActivity implements In
         }
 
         super.onCreate(savedInstanceState);
+
+        mAuthenticatorMode = getIntent().getBooleanExtra(Intents.INTENT_AUTHENTICATOR_MODE, false);
 
         initViews();
 
@@ -119,7 +124,7 @@ public class InvitationCodeActivity extends AbstractTwinmeActivity implements In
             mInvitationCodeService.getInvitations();
         }
 
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM  && !mAuthenticatorMode) {
             showFirstOnboarding();
         }
     }
@@ -132,7 +137,9 @@ public class InvitationCodeActivity extends AbstractTwinmeActivity implements In
 
         super.onApplyInsetsFinish();
 
-        showFirstOnboarding();
+        if (!mAuthenticatorMode) {
+            showFirstOnboarding();
+        }
     }
 
     @Override
@@ -142,6 +149,10 @@ public class InvitationCodeActivity extends AbstractTwinmeActivity implements In
         }
 
         super.onCreateOptionsMenu(menu);
+
+        if (mAuthenticatorMode) {
+            return false;
+        }
 
         MenuInflater inflater = getMenuInflater();
         inflater.inflate(org.twinlife.twinme.android.R.menu.onboarding_menu, menu);
@@ -157,6 +168,14 @@ public class InvitationCodeActivity extends AbstractTwinmeActivity implements In
         }
 
         return true;
+    }
+
+    public boolean isAuthenticatorMode() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "isAuthenticatorMode");
+        }
+
+        return mAuthenticatorMode;
     }
 
     //
@@ -234,7 +253,7 @@ public class InvitationCodeActivity extends AbstractTwinmeActivity implements In
             }
         }
 
-        mInvitationCodeAdapter.notifyDataSetChanged();
+        mInvitationCodeAdapter.updateInvitationCodes(mUIInvitationCodeList);
     }
 
     @Override
@@ -267,7 +286,7 @@ public class InvitationCodeActivity extends AbstractTwinmeActivity implements In
             }
         }
 
-        mInvitationCodeAdapter.notifyDataSetChanged();
+        mInvitationCodeAdapter.updateInvitationCodes(mUIInvitationCodeList);
     }
 
     @Override
@@ -309,7 +328,7 @@ public class InvitationCodeActivity extends AbstractTwinmeActivity implements In
         showToolBar(true);
         showBackButton(true);
 
-        setBackgroundColor(Design.GREY_BACKGROUND_COLOR);
+        setBackgroundColor(Design.WHITE_COLOR);
 
         applyInsets(R.id.invitation_code_activity_layout, R.id.invitation_code_activity_tool_bar, R.id.invitation_code_activity_list_view, Design.TOOLBAR_COLOR, false);
 
@@ -319,7 +338,7 @@ public class InvitationCodeActivity extends AbstractTwinmeActivity implements In
         codeInvitationRecyclerView.setLayoutManager(linearLayoutManager);
         codeInvitationRecyclerView.setItemViewCacheSize(Design.ITEM_LIST_CACHE_SIZE);
         codeInvitationRecyclerView.setItemAnimator(null);
-        codeInvitationRecyclerView.setBackgroundColor(Design.GREY_BACKGROUND_COLOR);
+        codeInvitationRecyclerView.setBackgroundColor(Design.WHITE_COLOR);
 
         SwipeItemTouchHelper.OnSwipeItemClickListener onSwipeItemClickListener = new SwipeItemTouchHelper.OnSwipeItemClickListener() {
             @Override
@@ -329,13 +348,16 @@ public class InvitationCodeActivity extends AbstractTwinmeActivity implements In
 
             @Override
             public void onRightActionClick(int adapterPosition) {
-                // Account for title and "create code" rows
-                adapterPosition -= 2;
-                if (adapterPosition >= 0 && adapterPosition < mUIInvitationCodeList.size()) {
-                    onUIInvitationCodeDeleteClick(mUIInvitationCodeList.get(adapterPosition));
-                } else {
+
+                UIInvitationCodeItem item = mInvitationCodeAdapter.getItem(adapterPosition);
+                if (item == null) {
                     getTwinmeContext().assertion(ApplicationAssertPoint.INVALID_POSITION,
                             AssertPoint.createLength(mUIInvitationCodeList.size()).put(adapterPosition));
+                    return;
+                }
+
+                if (item.getInvitationCode() != null) {
+                    onUIInvitationCodeDeleteClick(item.getInvitationCode());
                 }
             }
 
@@ -351,10 +373,10 @@ public class InvitationCodeActivity extends AbstractTwinmeActivity implements In
 
         InvitationCodeAdapter.OnInvitationCodeListener invitationCodeListener = new InvitationCodeAdapter.OnInvitationCodeListener() {
             @Override
-            public void onInvitationCodeClick(int position) {
+            public void onInvitationCodeClick(UIInvitationCode uiInvitationCode) {
 
-                if (position >= 0) {
-                    onUIInvitationCodeClick(mUIInvitationCodeList.get(position));
+                if (uiInvitationCode != null) {
+                    onUIInvitationCodeClick(uiInvitationCode);
                 }
             }
 
@@ -398,7 +420,7 @@ public class InvitationCodeActivity extends AbstractTwinmeActivity implements In
         mProgressBarView.setVisibility(View.VISIBLE);
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
 
         mInvitationCodeService.createInvitationWithCode(isFeatureSubscribed(org.twinlife.twinme.TwinmeApplication.Feature.GROUP_CALL));
     }
@@ -468,7 +490,7 @@ public class InvitationCodeActivity extends AbstractTwinmeActivity implements In
         defaultConfirmView.show();
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void showShareView(UIInvitationCode invitationCode) {
@@ -480,7 +502,12 @@ public class InvitationCodeActivity extends AbstractTwinmeActivity implements In
         InvitationCodeShareView invitationCodeShareView = new InvitationCodeShareView(this, null);
         invitationCodeShareView.setTitle(invitationCode.getCode());
 
-        String message = getString(R.string.invitation_code_view_onboarding_message) + "\n\n" + getString(R.string.invitation_code_view_success_message);
+        String message;
+        if (mAuthenticatorMode) {
+            message = getString(org.twinlife.twinme.android.R.string.authenticator_view_mini_code_message);
+        } else {
+            message = getString(R.string.invitation_code_view_onboarding_message) + "\n\n" + getString(R.string.invitation_code_view_success_message);
+        }
         invitationCodeShareView.setMessage(message);
 
         AbstractBottomSheetView.Observer observer = new AbstractBottomSheetView.Observer() {
@@ -490,7 +517,7 @@ public class InvitationCodeActivity extends AbstractTwinmeActivity implements In
 
                 if (mUIInvitationCode != null) {
                     mUIInvitationCodeList.add(0, mUIInvitationCode);
-                    mInvitationCodeAdapter.notifyDataSetChanged();
+                    mInvitationCodeAdapter.updateInvitationCodes(mUIInvitationCodeList);
                     mUIInvitationCode = null;
                 }
             }
@@ -501,6 +528,7 @@ public class InvitationCodeActivity extends AbstractTwinmeActivity implements In
 
                 if (mUIInvitationCode != null) {
                     mInvitationCodeService.deleteInvitation(mUIInvitationCode.getInvitation());
+                    mInvitationCodeAdapter.updateInvitationCodes(mUIInvitationCodeList);
                     mUIInvitationCode = null;
                 }
             }
@@ -511,6 +539,7 @@ public class InvitationCodeActivity extends AbstractTwinmeActivity implements In
 
                 if (mUIInvitationCode != null) {
                     mInvitationCodeService.deleteInvitation(mUIInvitationCode.getInvitation());
+                    mInvitationCodeAdapter.updateInvitationCodes(mUIInvitationCodeList);
                     mUIInvitationCode = null;
                 }
             }
@@ -526,7 +555,7 @@ public class InvitationCodeActivity extends AbstractTwinmeActivity implements In
         invitationCodeShareView.show();
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void showFirstOnboarding() {

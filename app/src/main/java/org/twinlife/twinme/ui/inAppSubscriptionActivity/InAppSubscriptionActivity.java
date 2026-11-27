@@ -100,6 +100,15 @@ public class InAppSubscriptionActivity extends AbstractTwinmeActivity implements
     private static final float DESIGN_CLOSE_SIZE = 120f;
     private static final float DESIGN_SUBSCRIBE_WIDTH = 530f;
     private static final float DESIGN_SUBSCRIBE_HEIGHT = 100f;
+    private static final float DESIGN_ACTION_WIDTH = 530f;
+    private static final float DESIGN_ACTION_HEIGHT = 80f;
+    private static final float DESIGN_ACTION_MARGIN = 20f;
+    private static final float DESIGN_ACTION_ICON_SIZE = 42f;
+    private static final float DESIGN_ACTION_ICON_MARGIN = 16f;
+    private static final float DESIGN_ACTION_TITLE_MARGIN = 24f;
+    private static final float DESIGN_ACTION_ACCESSORY_WIDTH = 16f;
+    private static final float DESIGN_ACTION_ACCESSORY_HEIGHT = 26f;
+
     private static final float DESIGN_IMAGE_BOTTOM_MARGIN = 6f;
     private static final int DESIGN_PREMIUM_IMAGE_WIDTH = 292;
     private static final int DESIGN_PREMIUM_IMAGE_HEIGHT = 160;
@@ -190,6 +199,10 @@ public class InAppSubscriptionActivity extends AbstractTwinmeActivity implements
         if (mDescriptionStep != 0) {
             mDescriptionStep = 4;
             nextDescription();
+        }
+
+        if (!mIsSubscribed && isFeatureSubscribed(TwinmeApplication.Feature.GROUP_CALL)) {
+            finish();
         }
     }
 
@@ -774,31 +787,28 @@ public class InAppSubscriptionActivity extends AbstractTwinmeActivity implements
         mLaterView.setOnClickListener(v -> onLaterClick());
         mLaterView.setAlpha(0f);
 
+        layoutParams = mLaterView.getLayoutParams();
+        layoutParams.height = (int) (DESIGN_SUBSCRIBE_HEIGHT * Design.HEIGHT_RATIO);
+
         TextView laterTextView = findViewById(R.id.in_app_subscription_activity_later_title_view);
         laterTextView.setTypeface(Design.FONT_BOLD32.typeface);
         laterTextView.setTextSize(TypedValue.COMPLEX_UNIT_PX, Design.FONT_BOLD32.size);
         laterTextView.setTextColor(Design.FONT_COLOR_DEFAULT);
         laterTextView.setAllCaps(true);
 
+        ViewGroup.MarginLayoutParams marginLayoutParams = (ViewGroup.MarginLayoutParams) laterTextView.getLayoutParams();
+        marginLayoutParams.leftMargin = Design.TEXT_MARGIN;
+        marginLayoutParams.rightMargin = Design.TEXT_MARGIN;
+
         mRestoreView = findViewById(R.id.in_app_subscription_activity_restore_view);
         mRestoreView.setOnClickListener(v -> onRestoreClick());
         mRestoreView.setAlpha(0f);
-
-        TextView restoreTextView = findViewById(R.id.in_app_subscription_activity_restore_title_view);
-        restoreTextView.setTypeface(Design.FONT_BOLD32.typeface);
-        restoreTextView.setTextSize(TypedValue.COMPLEX_UNIT_PX, Design.FONT_BOLD32.size);
-        restoreTextView.setTextColor(Design.FONT_COLOR_DEFAULT);
-        restoreTextView.setAllCaps(true);
+        setupActionView(mRestoreView, R.id.in_app_subscription_activity_restore_icon_view, R.id.in_app_subscription_activity_restore_title_view, R.id.in_app_subscription_activity_restore_accessory_view);
 
         mInviteView = findViewById(R.id.in_app_subscription_activity_invite_view);
         mInviteView.setOnClickListener(v -> onInviteClick());
         mInviteView.setAlpha(0f);
-
-        TextView inviteTextView = findViewById(R.id.in_app_subscription_activity_invite_title_view);
-        inviteTextView.setTypeface(Design.FONT_BOLD32.typeface);
-        inviteTextView.setTextSize(TypedValue.COMPLEX_UNIT_PX, Design.FONT_BOLD32.size);
-        inviteTextView.setTextColor(Design.FONT_COLOR_DEFAULT);
-        inviteTextView.setAllCaps(true);
+        setupActionView(mInviteView, R.id.in_app_subscription_activity_invite_icon_view, R.id.in_app_subscription_activity_invite_title_view, R.id.in_app_subscription_activity_invite_accessory_view);
 
         mPremiumImageView = findViewById(R.id.in_app_subscription_activity_premium_image_view);
         mPremiumImageView.setAlpha(0f);
@@ -845,6 +855,51 @@ public class InAppSubscriptionActivity extends AbstractTwinmeActivity implements
         if (!mIsSubscribed && mProductList != null) {
             mBillingManager.fetchPurchases();
         }
+    }
+
+    private void setupActionView(@NonNull View actionView, int iconId, int titleId, int accessoryId) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "setupActionView: titleId=" + titleId);
+        }
+
+        RelativeLayout.LayoutParams actionParams = (RelativeLayout.LayoutParams) actionView.getLayoutParams();
+        actionParams.width = (int) (DESIGN_ACTION_WIDTH * Design.WIDTH_RATIO);
+        actionParams.height = (int) (DESIGN_ACTION_HEIGHT * Design.HEIGHT_RATIO);
+        actionParams.topMargin = (int) (DESIGN_ACTION_MARGIN * Design.HEIGHT_RATIO);
+        actionView.setLayoutParams(actionParams);
+
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(Design.REPLY_BACKGROUND_COLOR);
+        background.setCornerRadius(Design.CONTAINER_RADIUS * getResources().getDisplayMetrics().density);
+        actionView.setBackground(background);
+        actionView.setContentDescription(((TextView) findViewById(titleId)).getText());
+
+        ImageView iconView = findViewById(iconId);
+        iconView.setColorFilter(Design.FONT_COLOR_DEFAULT);
+
+        RelativeLayout.LayoutParams iconParams = (RelativeLayout.LayoutParams) iconView.getLayoutParams();
+        iconParams.width = (int) (DESIGN_ACTION_ICON_SIZE * Design.HEIGHT_RATIO);
+        iconParams.height = (int) (DESIGN_ACTION_ICON_SIZE * Design.HEIGHT_RATIO);
+        iconParams.leftMargin = (int) (DESIGN_ACTION_ICON_MARGIN * Design.WIDTH_RATIO);
+        iconView.setLayoutParams(iconParams);
+
+        ImageView accessoryView = findViewById(accessoryId);
+
+        RelativeLayout.LayoutParams accessoryParams = (RelativeLayout.LayoutParams) accessoryView.getLayoutParams();
+        accessoryParams.width = (int) (DESIGN_ACTION_ACCESSORY_WIDTH * Design.HEIGHT_RATIO);
+        accessoryParams.height = (int) (DESIGN_ACTION_ACCESSORY_HEIGHT * Design.HEIGHT_RATIO);
+        accessoryParams.rightMargin = (int) (DESIGN_ACTION_ICON_MARGIN * Design.WIDTH_RATIO);
+        accessoryView.setLayoutParams(accessoryParams);
+
+        TextView titleView = findViewById(titleId);
+        titleView.setTypeface(Design.FONT_MEDIUM34.typeface);
+        titleView.setTextSize(TypedValue.COMPLEX_UNIT_PX, Design.FONT_MEDIUM34.size);
+        titleView.setTextColor(Design.FONT_COLOR_DEFAULT);
+
+        RelativeLayout.LayoutParams titleParams = (RelativeLayout.LayoutParams) titleView.getLayoutParams();
+        titleParams.leftMargin = (int) (DESIGN_ACTION_TITLE_MARGIN * Design.WIDTH_RATIO);
+        titleParams.rightMargin = (int) (DESIGN_ACTION_TITLE_MARGIN * Design.WIDTH_RATIO);
+        titleView.setLayoutParams(titleParams);
     }
 
     private void onInviteClick() {
@@ -952,7 +1007,7 @@ public class InAppSubscriptionActivity extends AbstractTwinmeActivity implements
             defaultConfirmView.show();
 
             Window window = getWindow();
-            window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+            window.setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         }
     }
 

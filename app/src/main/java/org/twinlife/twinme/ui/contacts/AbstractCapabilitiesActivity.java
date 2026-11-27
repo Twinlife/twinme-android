@@ -181,7 +181,7 @@ public class AbstractCapabilitiesActivity extends AbstractTwinmeActivity {
                 break;
         }
 
-        mCapabilitiesAdapter.notifyDataSetChanged();
+        mCapabilitiesAdapter.refreshItems();
         setUpdated();
     }
 

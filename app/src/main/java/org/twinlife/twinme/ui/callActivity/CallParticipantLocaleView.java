@@ -4,6 +4,7 @@
  *
  *  Contributors:
  *   Fabrice Trescartes (Fabrice.Trescartes@twin.life)
+ *   Romain Kolb (romain.kolb@skyrock.com)
  */
 
 package org.twinlife.twinme.ui.callActivity;
@@ -459,6 +460,9 @@ class CallParticipantLocaleView extends AbstractCallParticipantView {
             drawBorder = true;
             radius = SMALL_CONTAINER_RADIUS;
         }
+        // Keep the corner radius and the stroke constant on screen while the view is scaled by the thumbnail transition.
+        final float drawScale = getDrawScaleCompensation();
+        radius = Math.round(radius * drawScale);
 
         Path path = new Path();
         path.addRoundRect(new RectF(0, 0, getWidth(), getHeight()), radius, radius, Path.Direction.CW);
@@ -477,6 +481,7 @@ class CallParticipantLocaleView extends AbstractCallParticipantView {
             if (strokeWidth > DESIGN_STROKE_WIDTH) {
                 strokeWidth = DESIGN_STROKE_WIDTH;
             }
+            strokeWidth *= drawScale;
             paint.setStrokeWidth(strokeWidth);
             paint.setAntiAlias(true);
             canvas.drawPath(path, paint);

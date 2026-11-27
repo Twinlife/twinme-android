@@ -120,6 +120,7 @@ public class InvitationRoomActivity extends AbstractTwinmeActivity implements In
 
     private boolean mDeferredSaveTwincode = false;
 
+    @Nullable
     private InvitationRoomService mInvitationRoomService;
 
     //
@@ -132,20 +133,19 @@ public class InvitationRoomActivity extends AbstractTwinmeActivity implements In
 
         super.onCreate(savedInstanceState);
 
-        Intent intent = getIntent();
-        UUID roomId = Utils.UUIDFromString(intent.getStringExtra(Intents.INTENT_CONTACT_ID));
+        final Intent intent = getIntent();
+        final UUID roomId = Utils.UUIDFromString(intent.getStringExtra(Intents.INTENT_CONTACT_ID));
+        final String link = intent.getStringExtra(Intents.INTENT_INVITATION_LINK);
+        mRoomName = intent.getStringExtra(Intents.INTENT_ROOM_NAME);
 
         if (roomId == null) {
             finish();
             return;
         }
 
-        mRoomName = intent.getStringExtra(Intents.INTENT_ROOM_NAME);
-
         initViews();
 
-        final Uri link = Uri.parse(intent.getStringExtra(Intents.INTENT_INVITATION_LINK));
-        mInvitationRoomService = new InvitationRoomService(this, getTwinmeContext(), this, roomId, link);
+        mInvitationRoomService = new InvitationRoomService(this, getTwinmeContext(), this, roomId, link != null ? Uri.parse(link) : null);
     }
 
     @Override
@@ -154,6 +154,9 @@ public class InvitationRoomActivity extends AbstractTwinmeActivity implements In
             Log.d(LOG_TAG, "onDestroy");
         }
 
+        if (mInvitationRoomService != null) {
+            mInvitationRoomService.dispose();
+        }
         super.onDestroy();
     }
 
@@ -310,7 +313,7 @@ public class InvitationRoomActivity extends AbstractTwinmeActivity implements In
         float[] outerRadii = new float[]{radius, radius, radius, radius, radius, radius, radius, radius};
 
         ShapeDrawable containerViewBackground = new ShapeDrawable(new RoundRectShape(outerRadii, null, null));
-        containerViewBackground.getPaint().setColor(Design.POPUP_BACKGROUND_COLOR);
+        containerViewBackground.getPaint().setColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         mContainerView.setBackground(containerViewBackground);
 
         mQRCodeView = findViewById(R.id.invitation_room_activity_qrcode_view);
@@ -455,7 +458,7 @@ public class InvitationRoomActivity extends AbstractTwinmeActivity implements In
             Log.d(LOG_TAG, "updateRoom");
         }
 
-        if (mRoom != null && mRoom.getPublicPeerTwincodeOutboundId() != null) {
+        if (mRoom != null && mRoom.getPublicPeerTwincodeOutboundId() != null && mInvitationRoomService != null) {
             mNameView.setText(mRoom.getName());
             mInvitationRoomService.getImage(mRoom, (Bitmap avatar) -> {
                 if (avatar != null) {
@@ -604,7 +607,7 @@ public class InvitationRoomActivity extends AbstractTwinmeActivity implements In
             if (bitmapToSave != null) {
                 new SaveTwincodeBackgroundAction(this, bitmapToSave, R.string.capture_view_qrcode_saved).start();
             } else {
-                toast(getString(R.string.application_operation_failure));
+                toast(getString(org.twinlife.twinme.android.R.string.application_operation_failure));
             }
         }
 

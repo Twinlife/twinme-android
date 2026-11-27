@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2020-2021 twinlife SA.
+ *  Copyright (c) 2020-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -29,6 +29,7 @@ import org.twinlife.twinme.ui.users.UIContact;
 import org.twinlife.twinme.ui.users.UIContactViewHolder;
 import org.twinlife.twinme.ui.users.UIInvitation;
 import org.twinlife.twinme.ui.users.UIInvitationViewHolder;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 import org.twinlife.twinme.utils.SectionTitleViewHolder;
 
 import java.util.ArrayList;
@@ -209,13 +210,13 @@ public class GroupMemberListAdapter extends RecyclerView.Adapter<RecyclerView.Vi
 
         if (viewType == ADMIN_TITLE && viewHolder instanceof SectionTitleViewHolder) {
             SectionTitleViewHolder sectionTitleViewHolder = (SectionTitleViewHolder) viewHolder;
-            sectionTitleViewHolder.onBind(mListActivity.getString(R.string.group_member_view_section_administrator), false);
+            sectionTitleViewHolder.onBind(mListActivity.getString(R.string.group_member_view_section_administrator), true);
         } else if (viewType == MEMBERS_TITLE && viewHolder instanceof SectionTitleViewHolder) {
             SectionTitleViewHolder sectionTitleViewHolder = (SectionTitleViewHolder) viewHolder;
-            sectionTitleViewHolder.onBind(mListActivity.getString(R.string.group_member_view_section_member), false);
+            sectionTitleViewHolder.onBind(mListActivity.getString(R.string.group_member_view_section_member), true);
         } else if (viewType == INVITATION_TITLE && viewHolder instanceof SectionTitleViewHolder) {
             SectionTitleViewHolder sectionTitleViewHolder = (SectionTitleViewHolder) viewHolder;
-            sectionTitleViewHolder.onBind(mListActivity.getString(R.string.group_member_view_section_invitation), false);
+            sectionTitleViewHolder.onBind(mListActivity.getString(R.string.group_member_view_section_invitation), true);
         } else if (viewType == ADMIN && viewHolder instanceof UIContactViewHolder) {
             UIContactViewHolder<UIContact> contactViewHolder = (UIContactViewHolder<UIContact>) viewHolder;
             if (mAdmin != null) {
@@ -234,6 +235,17 @@ public class GroupMemberListAdapter extends RecyclerView.Adapter<RecyclerView.Vi
             UIInvitation uiInvitation = mUIInvitations.get(invitationViewHolder.getBindingAdapterPosition() - mMinInvitationPosition);
             invitationViewHolder.itemView.setOnClickListener(view -> mOnGroupMemberClickListener.onInvitationClick(uiInvitation));
             invitationViewHolder.onBind(mListActivity, uiInvitation, hideSeparator);
+        }
+
+        if (viewHolder instanceof UIContactViewHolder) {
+            final UIContactViewHolder<?> contactViewHolder = (UIContactViewHolder<?>) viewHolder;
+            if (contactViewHolder.hasContainer()) {
+                final boolean hasPrevious = position > 0 && getItemViewType(position - 1) == viewType;
+                final boolean hasNext = position + 1 < getItemCount()
+                        && getItemViewType(position + 1) == viewType;
+                contactViewHolder.configureContainer(Design.BOTTOM_SHEET_BACKGROUND_COLOR,
+                        AbstractViewHolder.DisplayMode.INSET, hasPrevious, hasNext);
+            }
         }
     }
 
@@ -254,7 +266,9 @@ public class GroupMemberListAdapter extends RecyclerView.Adapter<RecyclerView.Vi
                 ViewGroup.LayoutParams layoutParams = convertView.getLayoutParams();
                 layoutParams.height = mItemHeight;
                 convertView.setLayoutParams(layoutParams);
-                return new UIContactViewHolder<UIContact>(mService, convertView, mNameId, mAvatarId, 0, 0, 0, 0, 0, mSeparatorId, Design.FONT_REGULAR34);
+                return new UIContactViewHolder<UIContact>(mService, convertView,
+                        R.id.group_member_activity_member_item_container_view, mNameId, mAvatarId,
+                        0, 0, 0, 0, 0, mSeparatorId, Design.FONT_REGULAR34);
             }
             case INVITATION: {
                 convertView = inflater.inflate(mResource, parent, false);

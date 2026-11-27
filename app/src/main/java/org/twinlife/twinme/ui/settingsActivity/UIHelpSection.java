@@ -38,6 +38,11 @@ public class UIHelpSection extends UIHelpItem {
         return mItems;
     }
 
+    public HelpSectionType getHelpSectionType() {
+
+        return mHelpSectionType;
+    }
+
     private void initInfo(Context context) {
 
         switch (mHelpSectionType) {

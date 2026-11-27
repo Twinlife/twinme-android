@@ -24,6 +24,7 @@ import org.twinlife.twinlife.PeerConnectionService;
 import org.twinlife.twinlife.ProxyDescriptor;
 import org.twinlife.twinme.FeatureUtils;
 import org.twinlife.twinme.skin.Design;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 import org.twinlife.twinme.ui.Settings;
 import org.twinlife.twinme.ui.conversationActivity.SelectValueViewHolder;
 import org.twinlife.twinme.ui.rooms.InformationViewHolder;
@@ -126,6 +127,7 @@ public class SettingsAdvancedAdapter extends RecyclerView.Adapter<RecyclerView.V
             case SECURITY_SECTION:
             case CONVERSATION_SECTION:
             case DEBUG_SECTION:
+            case AUTHENTICATOR_SECTION:
                 return TITLE;
 
             case CONNEXION_STATUS:
@@ -141,6 +143,8 @@ public class SettingsAdvancedAdapter extends RecyclerView.Adapter<RecyclerView.V
 
             case PROXY_ADD:
             case DEVELOPER_SETTINGS:
+            case AUTHENTICATOR_PAIRED_SERVICES:
+            case AUTHENTICATOR_ADD_SERVICE:
                 return SUBSECTION;
 
             case SECURITY_LEVEL:
@@ -206,6 +210,10 @@ public class SettingsAdvancedAdapter extends RecyclerView.Adapter<RecyclerView.V
             SettingSectionViewHolder settingSectionViewHolder = (SettingSectionViewHolder) viewHolder;
             if (item.getType() == UIAdvancedSettingItem.AdvancedSettingItemType.PROXY_ADD) {
                 settingSectionViewHolder.itemView.setOnClickListener(view -> mActivity.onAddProxyClick());
+            } else if (item.getType() == UIAdvancedSettingItem.AdvancedSettingItemType.AUTHENTICATOR_PAIRED_SERVICES) {
+                settingSectionViewHolder.itemView.setOnClickListener(view -> mActivity.onAuthenticatorsClick());
+            } else if (item.getType() == UIAdvancedSettingItem.AdvancedSettingItemType.AUTHENTICATOR_ADD_SERVICE) {
+                settingSectionViewHolder.itemView.setOnClickListener(view -> mActivity.onAddAuthenticatorClick());
             } else {
                 settingSectionViewHolder.itemView.setOnClickListener(view -> mActivity.onDevelopersSettingsClick());
             }
@@ -232,6 +240,22 @@ public class SettingsAdvancedAdapter extends RecyclerView.Adapter<RecyclerView.V
             selectValueViewHolder.itemView.setOnClickListener(view -> mActivity.onSecurityLevelClick());
             selectValueViewHolder.onBind(item.getText(), value, false, Design.WHITE_COLOR);
         }
+
+        if (viewHolder instanceof AbstractViewHolder) {
+            final AbstractViewHolder containerHolder = (AbstractViewHolder) viewHolder;
+            final boolean hasPrevious = position > 0 && isContainerItem(position - 1);
+            final boolean hasNext = position + 1 < mItems.size() && isContainerItem(position + 1);
+            containerHolder.configureContainer(Design.BOTTOM_SHEET_BACKGROUND_COLOR, AbstractViewHolder.DisplayMode.INSET, hasPrevious, hasNext);
+        }
+    }
+
+    private boolean isContainerItem(int position) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "isContainerItem: position=" + position);
+        }
+
+        final int viewType = getItemViewType(position);
+        return viewType != TITLE && viewType != INFO;
     }
 
     @Override
@@ -315,11 +339,17 @@ public class SettingsAdvancedAdapter extends RecyclerView.Adapter<RecyclerView.V
         mItems.add(new UIAdvancedSettingItem(UIAdvancedSettingItem.AdvancedSettingItemType.LINK_PREVIEW, mActivity.getString(R.string.conversation_settings_view_link_preview_message), -1));
         mItems.add(new UIAdvancedSettingItem(UIAdvancedSettingItem.AdvancedSettingItemType.MAP_PREVIEW, mActivity.getString(R.string.settings_view_show_maps), -1));
 
+        if (mActivity.getTwinmeApplication().showAuthenticationSection()) {
+            mItems.add(new UIAdvancedSettingItem(UIAdvancedSettingItem.AdvancedSettingItemType.AUTHENTICATOR_SECTION, mActivity.getString(org.twinlife.twinme.android.R.string.authenticator_view_authentication_application), -1));
+            mItems.add(new UIAdvancedSettingItem(UIAdvancedSettingItem.AdvancedSettingItemType.AUTHENTICATOR_PAIRED_SERVICES, mActivity.getString(org.twinlife.twinme.android.R.string.authenticator_view_paired_sites), -1));
+            mItems.add(new UIAdvancedSettingItem(UIAdvancedSettingItem.AdvancedSettingItemType.AUTHENTICATOR_ADD_SERVICE, mActivity.getString(R.string.invitation_code_view_create_code), -1));
+        }
+
         if (BuildConfig.DEBUG) {
             mItems.add(new UIAdvancedSettingItem(UIAdvancedSettingItem.AdvancedSettingItemType.DEBUG_SECTION, mActivity.getString(R.string.settings_advanced_view_debug), -1));
             mItems.add(new UIAdvancedSettingItem(UIAdvancedSettingItem.AdvancedSettingItemType.DEVELOPER_SETTINGS, mActivity.getString(R.string.settings_advanced_view_developer_settings), -1));
         }
 
-        notifyItemRangeChanged(0, mItems.size());
+        notifyDataSetChanged();
     }
 }

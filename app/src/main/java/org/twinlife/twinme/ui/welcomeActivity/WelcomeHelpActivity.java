@@ -45,7 +45,7 @@ public class WelcomeHelpActivity extends AbstractOnboardingActivity {
     private static final int MIN_CONTENT_VIEW_HEIGHT = 256;
     private static final int MIN_CONTENT_CELL_HEIGHT = 662;
 
-    private static final int DESIGN_LOGO_HEIGHT = 68;
+    private static final int DESIGN_LOGO_SIZE = 68;
 
     private final List<UIWelcome> mUIWelcome = new ArrayList<>();
 
@@ -104,7 +104,7 @@ public class WelcomeHelpActivity extends AbstractOnboardingActivity {
         float[] outerRadii = new float[]{radius, radius, radius, radius, 0, 0, 0, 0};
 
         ShapeDrawable scrollIndicatorBackground = new ShapeDrawable(new RoundRectShape(outerRadii, null, null));
-        scrollIndicatorBackground.getPaint().setColor(Design.POPUP_BACKGROUND_COLOR);
+        scrollIndicatorBackground.getPaint().setColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         mActionView.setBackground(scrollIndicatorBackground);
 
         ViewGroup.LayoutParams layoutParams = slideMarkView.getLayoutParams();
@@ -126,7 +126,8 @@ public class WelcomeHelpActivity extends AbstractOnboardingActivity {
         ImageView logoImageView = findViewById(R.id.welcome_help_activity_logo);
 
         layoutParams = logoImageView.getLayoutParams();
-        layoutParams.height = (int) (DESIGN_LOGO_HEIGHT * Design.HEIGHT_RATIO);
+        layoutParams.width = (int) (DESIGN_LOGO_SIZE * Design.WIDTH_RATIO);
+        layoutParams.height = (int) (DESIGN_LOGO_SIZE * Design.HEIGHT_RATIO);
 
         marginLayoutParams = (ViewGroup.MarginLayoutParams) logoImageView.getLayoutParams();
         marginLayoutParams.topMargin = (int) (DESIGN_ONBOARDING_TOP_MARGIN * Design.HEIGHT_RATIO);

@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2023-2025 twinlife SA.
+ *  Copyright (c) 2023-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -15,6 +15,7 @@ import android.animation.PropertyValuesHolder;
 import android.content.Context;
 import android.content.res.Resources;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.ShapeDrawable;
 import android.graphics.drawable.shapes.RoundRectShape;
 import android.util.AttributeSet;
@@ -39,8 +40,24 @@ public class MenuReactionView extends RelativeLayout {
     private static final boolean DEBUG = false;
 
     private static final float DESIGN_MENU_MARGIN = 12f;
-    private static final float DESIGN_REACTION_WIDTH = 76f;
     private static final float DESIGN_REACTION_HEIGHT = 92f;
+    private static final float DESIGN_GRADIENT_WIDTH = 32f;
+    private static final float GRADIENT_OPACITY = 0.8f;
+    private static final float VISIBLE_REACTIONS = 7.5f;
+    private static final int[] REACTION_ORDER = {
+            UIReaction.ReactionType.LIKE.ordinal(),
+            UIReaction.ReactionType.LOVE.ordinal(),
+            UIReaction.ReactionType.HUNGER.ordinal(),
+            UIReaction.ReactionType.SURPRISED.ordinal(),
+            UIReaction.ReactionType.CRY.ordinal(),
+            UIReaction.ReactionType.THANKS.ordinal(),
+            UIReaction.ReactionType.FIRE.ordinal(),
+            UIReaction.ReactionType.APPLAUSE.ordinal(),
+            UIReaction.ReactionType.CELEBRATION.ordinal(),
+            UIReaction.ReactionType.ANGRY.ordinal(),
+            UIReaction.ReactionType.SCREAMING.ordinal(),
+            UIReaction.ReactionType.UNLIKE.ordinal()
+    };
 
     private static final long ANIMATION_DURATION = 100;
 
@@ -48,8 +65,9 @@ public class MenuReactionView extends RelativeLayout {
 
     private final List<View> animationList = new ArrayList<>();
     private final List<UIReaction> mUIReactions = new ArrayList<>();
-    private View mMenuView;
+    private MenuReactionContentView mMenuView;
     private MenuReactionAdapter mMenuReactionAdapter;
+    private LinearLayoutManager mLinearLayoutManager;
 
     private boolean isAnimationEnded = false;
 
@@ -81,11 +99,13 @@ public class MenuReactionView extends RelativeLayout {
         super(context, attrs, defStyle);
     }
 
-    public void openMenu() {
+    public void openMenu(int selectedReactionType) {
         if (DEBUG) {
             Log.d(LOG_TAG, "openMenu");
         }
 
+        initReactions(selectedReactionType);
+        mLinearLayoutManager.scrollToPosition(0);
         isAnimationEnded = false;
 
         animationList.clear();
@@ -142,7 +162,7 @@ public class MenuReactionView extends RelativeLayout {
             Log.d(LOG_TAG, "getMenuWidth");
         }
 
-        return (int) ((DESIGN_REACTION_WIDTH * Design.WIDTH_RATIO * mUIReactions.size()) + (DESIGN_MENU_MARGIN * Design.WIDTH_RATIO * 2));
+        return (int) (ReactionViewHolder.getItemWidth() * VISIBLE_REACTIONS) + (int) (DESIGN_MENU_MARGIN * Design.WIDTH_RATIO * 2);
     }
 
     private void initViews() {
@@ -156,46 +176,68 @@ public class MenuReactionView extends RelativeLayout {
 
         mMenuReactionAdapter = new MenuReactionAdapter(mConversationActivity, onReactionClickListener, mUIReactions);
 
-        LinearLayoutManager linearLayoutManager = new LinearLayoutManager(mConversationActivity, RecyclerView.HORIZONTAL, false);
+        mLinearLayoutManager = new LinearLayoutManager(mConversationActivity, RecyclerView.HORIZONTAL, false);
         RecyclerView listView = findViewById(R.id.menu_reaction_list_view);
         listView.setBackgroundColor(Color.TRANSPARENT);
-        listView.setLayoutManager(linearLayoutManager);
+        listView.setLayoutManager(mLinearLayoutManager);
         listView.setItemAnimator(null);
         listView.setAdapter(mMenuReactionAdapter);
 
-        MarginLayoutParams marginLayoutParams = (MarginLayoutParams) listView.getLayoutParams();
-        marginLayoutParams.leftMargin = (int) (DESIGN_MENU_MARGIN * Design.WIDTH_RATIO);
-        marginLayoutParams.rightMargin = (int) (DESIGN_MENU_MARGIN * Design.WIDTH_RATIO);
-        marginLayoutParams.setMarginStart((int) (DESIGN_MENU_MARGIN * Design.WIDTH_RATIO));
-        marginLayoutParams.setMarginEnd((int) (DESIGN_MENU_MARGIN * Design.WIDTH_RATIO));
-
-        initReactions();
+        listView.setPadding((int) (DESIGN_MENU_MARGIN * Design.WIDTH_RATIO), 0, (int) (DESIGN_MENU_MARGIN * Design.WIDTH_RATIO), 0);
 
         ViewGroup.LayoutParams layoutParams = mMenuView.getLayoutParams();
         layoutParams.width = getMenuWidth();
         layoutParams.height = (int) (DESIGN_REACTION_HEIGHT * Design.HEIGHT_RATIO);
 
         float radius = Design.CONTAINER_RADIUS * Resources.getSystem().getDisplayMetrics().density;
+        mMenuView.setCornerRadius(radius);
         float[] outerRadii = new float[]{radius, radius, radius, radius, radius, radius, radius, radius};
         ShapeDrawable menuViewBackground = new ShapeDrawable(new RoundRectShape(outerRadii, null, null));
         menuViewBackground.getPaint().setColor(Design.MENU_REACTION_BACKGROUND_COLOR);
         mMenuView.setBackground(menuViewBackground);
+
+        View leftGradientView = findViewById(R.id.menu_reaction_left_gradient);
+        View rightGradientView = findViewById(R.id.menu_reaction_right_gradient);
+
+        int backgroundColor = Design.MENU_REACTION_BACKGROUND_COLOR;
+        int gradientColor = Color.argb((int) (Color.alpha(backgroundColor) * GRADIENT_OPACITY),
+                Color.red(backgroundColor), Color.green(backgroundColor), Color.blue(backgroundColor));
+
+        GradientDrawable leftGradientDrawable = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{gradientColor, Color.TRANSPARENT});
+        leftGradientView.setBackground(leftGradientDrawable);
+
+        GradientDrawable rightGradientDrawable = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{Color.TRANSPARENT, gradientColor});
+        rightGradientView.setBackground(rightGradientDrawable);
+
+        int gradientWidth = (int) (DESIGN_GRADIENT_WIDTH * Design.WIDTH_RATIO);
+
+        layoutParams = leftGradientView.getLayoutParams();
+        layoutParams.width = gradientWidth;
+
+        layoutParams = rightGradientView.getLayoutParams();
+        layoutParams.width = gradientWidth;
     }
 
-    private void initReactions() {
+    private void initReactions(int selectedReactionType) {
         if (DEBUG) {
             Log.d(LOG_TAG, "initReactions");
         }
 
         mUIReactions.clear();
-        mUIReactions.add(new UIReaction(UIReaction.ReactionType.LIKE, R.drawable.reaction_like));
-        mUIReactions.add(new UIReaction(UIReaction.ReactionType.UNLIKE, R.drawable.reaction_unlike));
-        mUIReactions.add(new UIReaction(UIReaction.ReactionType.LOVE, R.drawable.reaction_love));
-        mUIReactions.add(new UIReaction(UIReaction.ReactionType.CRY, R.drawable.reaction_cry));
-        mUIReactions.add(new UIReaction(UIReaction.ReactionType.HUNGER, R.drawable.reaction_hunger));
-        mUIReactions.add(new UIReaction(UIReaction.ReactionType.SURPRISED, R.drawable.reaction_surprised));
-        mUIReactions.add(new UIReaction(UIReaction.ReactionType.SCREAMING, R.drawable.reaction_screaming));
-        mUIReactions.add(new UIReaction(UIReaction.ReactionType.FIRE, R.drawable.reaction_fire));
-        mMenuReactionAdapter.setReactions(mUIReactions);
+        for (int reaction : REACTION_ORDER) {
+            mUIReactions.add(new UIReaction(reaction));
+        }
+
+        final int insertIndex = (int) VISIBLE_REACTIONS - 1;
+        for (int index = insertIndex; index < mUIReactions.size(); index++) {
+            if (mUIReactions.get(index).getReactionType().ordinal() == selectedReactionType) {
+                UIReaction selectedReaction = mUIReactions.remove(index);
+                mUIReactions.add(insertIndex, selectedReaction);
+                break;
+            }
+        }
+        mMenuReactionAdapter.setReactions(mUIReactions, selectedReactionType);
     }
 }

@@ -24,6 +24,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinlife.ConversationService;
+import org.twinlife.twinlife.ErrorCode;
 import org.twinlife.twinlife.util.Utils;
 import org.twinlife.twinme.TwinmeApplication;
 import org.twinlife.twinme.export.ExportState;
@@ -144,7 +145,7 @@ public class CleanUpActivity extends AbstractTwinmeActivity implements CleanUpSe
             ViewGroup viewGroup = findViewById(R.id.cleanup_activity_layout);
 
             PremiumFeatureConfirmView premiumFeatureConfirmView = new PremiumFeatureConfirmView(this, null);
-            premiumFeatureConfirmView.initWithPremiumFeature(new UIPremiumFeature(this, UIPremiumFeature.FeatureType.CONVERSATION));
+            premiumFeatureConfirmView.initWithPremiumFeature(new UIPremiumFeature(this, UIPremiumFeature.FeatureType.CONVERSATION), getTwinmeApplication());
 
             AbstractBottomSheetView.Observer observer = new AbstractBottomSheetView.Observer() {
                 @Override
@@ -177,7 +178,7 @@ public class CleanUpActivity extends AbstractTwinmeActivity implements CleanUpSe
             premiumFeatureConfirmView.show();
 
             int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-            setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+            setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         } else if (canCleanup()) {
             if (mContact != null) {
                 mCleanupService.getImage(mContact, this::showConfirmView);
@@ -261,9 +262,9 @@ public class CleanUpActivity extends AbstractTwinmeActivity implements CleanUpSe
     }
 
     @Override
-    public void onError(@NonNull String message) {
+    public void onError(@NonNull ErrorCode errorCode, @NonNull String message) {
         if (DEBUG) {
-            Log.d(LOG_TAG, "onError: " + message);
+            Log.d(LOG_TAG, "onError: errorCode=" + errorCode + " message=" + message);
         }
 
     }
@@ -468,7 +469,7 @@ public class CleanUpActivity extends AbstractTwinmeActivity implements CleanUpSe
         menuCleanUpExpirationView.openMenu(mUICleanUpExpiration);
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     public boolean canCleanup() {
@@ -527,7 +528,7 @@ public class CleanUpActivity extends AbstractTwinmeActivity implements CleanUpSe
             deleteSpaceConfirmView.show();
 
             int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-            setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+            setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         } else {
             DeleteConfirmView deleteConfirmView = new DeleteConfirmView(this, null);
             if (mContact == null && mGroup == null) {
@@ -567,7 +568,7 @@ public class CleanUpActivity extends AbstractTwinmeActivity implements CleanUpSe
             deleteConfirmView.show();
 
             int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-            setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+            setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         }
     }
 

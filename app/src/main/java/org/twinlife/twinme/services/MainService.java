@@ -28,6 +28,7 @@ import org.twinlife.twinlife.RepositoryObject;
 import org.twinlife.twinlife.TrustMethod;
 import org.twinlife.twinlife.TwincodeURI;
 import org.twinlife.twinlife.util.Utils;
+import org.twinlife.twinme.TwinmeApplication;
 import org.twinlife.twinme.TwinmeContext;
 import org.twinlife.twinme.models.CallReceiver;
 import org.twinlife.twinme.models.Contact;
@@ -92,6 +93,8 @@ public class MainService extends AbstractTwinmeService {
         void onGetSpacesNotifications(@NonNull Map<Space, NotificationStat> spacesNotifications);
 
         void onSubscribeSuccess();
+
+        void onSubscribeCancel();
 
         void onSubscribeFailed(@NonNull ErrorCode errorCode);
 
@@ -215,23 +218,6 @@ public class MainService extends AbstractTwinmeService {
         }
     }
 
-    private class MainServiceAccountServiceObserver extends AccountService.DefaultServiceObserver {
-
-        @Override
-        public void onSubscribeUpdate(long requestId, @NonNull ErrorCode errorCode) {
-            if (DEBUG) {
-                Log.d(LOG_TAG, "MainServiceAccountServiceObserver.onSubscribeUpdate: requestId=" + requestId + " errorCode=" + errorCode);
-            }
-
-            if (getOperation(requestId) == null) {
-
-                return;
-            }
-
-            MainService.this.onSubscribeUpdate(errorCode);
-        }
-    }
-
     @NonNull
     private final Observer mObserver;
 
@@ -247,8 +233,6 @@ public class MainService extends AbstractTwinmeService {
 
     private boolean mCreateLevel = false;
 
-    private final MainServiceAccountServiceObserver mMainServiceAccountServiceObserver;
-
     public MainService(@NonNull AbstractTwinmeActivity activity, @NonNull TwinmeContext twinmeContext, @NonNull Observer observer) {
         super(LOG_TAG, activity, twinmeContext, observer);
         if (DEBUG) {
@@ -256,8 +240,6 @@ public class MainService extends AbstractTwinmeService {
         }
 
         mObserver = observer;
-
-        mMainServiceAccountServiceObserver = new MainServiceAccountServiceObserver();
 
         mTwinmeContextObserver = new TwinmeContextObserver();
 
@@ -273,8 +255,6 @@ public class MainService extends AbstractTwinmeService {
         }
 
         super.onTwinlifeReady();
-
-        mTwinmeContext.getAccountService().addServiceObserver(mMainServiceAccountServiceObserver);
     }
 
     protected void onTwinlifeOnline() {
@@ -294,10 +274,6 @@ public class MainService extends AbstractTwinmeService {
     public void dispose() {
         if (DEBUG) {
             Log.d(LOG_TAG, "dispose");
-        }
-
-        if (mTwinmeContext.hasTwinlife()) {
-            mTwinmeContext.getAccountService().removeServiceObserver(mMainServiceAccountServiceObserver);
         }
 
         super.dispose();
@@ -490,10 +466,7 @@ public class MainService extends AbstractTwinmeService {
                 Log.d(LOG_TAG, "TwinmeContext.getPendingNotifications");
             }
 
-            mTwinmeContext.getSpaceNotificationStats((ErrorCode errorCode, NotificationStat stat) -> {
-                onGetSpaceNotificationStats(stat);
-                onOperation();
-            });
+            mTwinmeContext.getSpaceNotificationStats((ErrorCode errorCode, NotificationStat stat) -> onGetSpaceNotificationStats(stat));
             return;
         }
         if ((mState & GET_PENDING_NOTIFICATIONS_DONE) == 0) {
@@ -619,8 +592,7 @@ public class MainService extends AbstractTwinmeService {
             if ((mState & SUBSCRIBE_FEATURE) == 0) {
                 mState |= SUBSCRIBE_FEATURE;
 
-                long requestId = newOperation(SUBSCRIBE_FEATURE);
-                mTwinmeContext.getAccountService().subscribeFeature(requestId, mMerchantIdentification, mProductId, mPurchaseToken, mPurchaseOrderId);
+                mTwinmeContext.getAccountService().subscribeFeature(mMerchantIdentification, mProductId, mPurchaseToken, mPurchaseOrderId, this::onSubscribeUpdate);
                 return;
             }
             if ((mState & SUBSCRIBE_FEATURE_DONE) == 0) {
@@ -742,9 +714,9 @@ public class MainService extends AbstractTwinmeService {
         runOnUiThread(() -> mObserver.onUpdatePendingNotifications(hasPendingNotifications));
     }
 
-    private void onSubscribeUpdate(@NonNull ErrorCode errorCode) {
+    private void onSubscribeUpdate(@NonNull ErrorCode errorCode, @Nullable AccountService.Subscription subscription) {
         if (DEBUG) {
-            Log.d(LOG_TAG, "onSubscribeUpdate: " + errorCode);
+            Log.d(LOG_TAG, "onSubscribeFeature: errorCode=" + errorCode);
         }
 
         // When we are offline or failed to send the request, we must retry.
@@ -757,12 +729,19 @@ public class MainService extends AbstractTwinmeService {
         mState |= SUBSCRIBE_FEATURE_DONE;
 
         runOnUiThread(() -> {
-            if (errorCode == ErrorCode.SUCCESS) {
-                mObserver.onSubscribeSuccess();
-            } else {
-                mObserver.onSubscribeFailed(errorCode);
+            if (mObserver != null) {
+                if (errorCode == ErrorCode.SUCCESS) {
+                    if (mTwinmeApplication.isFeatureSubscribed(TwinmeApplication.Feature.GROUP_CALL)) {
+                        mObserver.onSubscribeSuccess();
+                    } else {
+                        mObserver.onSubscribeCancel();
+                    }
+                } else {
+                    mObserver.onSubscribeFailed(errorCode);
+                }
             }
         });
+        onOperation();
     }
 
     private void onCreateCallReceiver(@NonNull CallReceiver callReceiver) {

@@ -12,8 +12,11 @@ package org.twinlife.twinme.ui.groups;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.graphics.drawable.ShapeDrawable;
+import android.graphics.drawable.shapes.RoundRectShape;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -75,9 +78,9 @@ public class AddGroupMemberActivity extends AbstractGroupActivity implements OnC
     private UISelectableContactListAdapter mUIContactListAdapter;
     private AddGroupMemberListAdapter mSelectedUIContactListAdapter;
     private View mSearchView;
-    private View mActionSaveView;
     private RecyclerView mSelectedUIContactRecyclerView;
     private RecyclerView mUIContactRecyclerView;
+    private View mBottomView;
     private EditText mSearchEditText;
     private View mClearSearchView;
     private final List<UISelectableContact> mUIContacts = new ArrayList<>();
@@ -145,6 +148,31 @@ public class AddGroupMemberActivity extends AbstractGroupActivity implements OnC
         mGroupService.getContacts();
     }
 
+    @Override
+    public void onApplyInsetsFinish() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "onApplyInsetsFinish");
+        }
+
+        super.onApplyInsetsFinish();
+
+        if (mBottomView != null) {
+            ViewGroup.MarginLayoutParams marginLayoutParams = (ViewGroup.MarginLayoutParams) mBottomView.getLayoutParams();
+            int bottomMargin = getBarBottomInset();
+            if (marginLayoutParams.bottomMargin != bottomMargin) {
+                marginLayoutParams.bottomMargin = bottomMargin;
+                mBottomView.requestLayout();
+            }
+
+            marginLayoutParams = (ViewGroup.MarginLayoutParams) mUIContactRecyclerView.getLayoutParams();
+            if (mUISelected.isEmpty() && !mFromCreateGroup) {
+                marginLayoutParams.bottomMargin = bottomMargin;
+            } else {
+                marginLayoutParams.bottomMargin = 0;
+            }
+        }
+    }
+
     //
     // Override Activity methods
     //
@@ -178,33 +206,6 @@ public class AddGroupMemberActivity extends AbstractGroupActivity implements OnC
         if (hasFocus && mUIInitialized && !mUIPostInitialized) {
             postInitViews();
         }
-    }
-
-    @Override
-    public boolean onCreateOptionsMenu(@NonNull Menu menu) {
-        if (DEBUG) {
-            Log.d(LOG_TAG, "onCreateOptionsMenu: menu=" + menu);
-        }
-
-        super.onCreateOptionsMenu(menu);
-
-        MenuInflater inflater = getMenuInflater();
-        inflater.inflate(R.menu.add_group_member_menu, menu);
-
-        MenuItem menuItem = menu.findItem(R.id.add_action);
-
-        TextView titleView = (TextView) menuItem.getActionView();
-        String title = String.valueOf(menuItem.getTitle());
-
-        if (titleView != null) {
-            Design.updateTextFont(titleView, Design.FONT_BOLD36);
-            titleView.setTextColor(Color.WHITE);
-            titleView.setText(title);
-            titleView.setPadding(0, 0, Design.TOOLBAR_TEXT_ITEM_PADDING, 0);
-            titleView.setOnClickListener(view -> onSaveClicked());
-        }
-
-        return true;
     }
 
     //
@@ -391,7 +392,10 @@ public class AddGroupMemberActivity extends AbstractGroupActivity implements OnC
         setTitle(getString(R.string.add_group_member_view_title));
         setBackgroundColor(Design.LIGHT_GREY_BACKGROUND_COLOR);
 
-        applyInsets(R.id.add_group_member_activity_layout, R.id.add_group_member_activity_tool_bar, R.id.add_group_member_activity_list_view, Design.TOOLBAR_COLOR, false);
+        applyInsets(R.id.add_group_member_activity_layout, R.id.add_group_member_activity_tool_bar, R.id.add_group_member_activity_background, Design.TOOLBAR_COLOR, false);
+
+        View backgroundView = findViewById(R.id.add_group_member_activity_background);
+        backgroundView.setBackgroundColor(Design.WHITE_COLOR);
 
         TextView subTitleView = findViewById(R.id.toolbar_subtitle);
         if (subTitleView != null) {
@@ -452,13 +456,6 @@ public class AddGroupMemberActivity extends AbstractGroupActivity implements OnC
             return false;
         });
 
-        mActionSaveView = findViewById(R.id.add_group_member_activity_layout_save_view);
-        mActionSaveView.setBackgroundColor(Design.WHITE_COLOR);
-
-        layoutParams = mActionSaveView.getLayoutParams();
-        layoutParams.height = Design.SELECTED_ITEM_VIEW_HEIGHT;
-        mActionSaveView.setLayoutParams(layoutParams);
-
         // List of contacts the user has.
         LinearLayoutManager uiContactLinearLayoutManager = new LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false);
         mUIContactRecyclerView = findViewById(R.id.add_group_member_activity_list_view);
@@ -474,6 +471,36 @@ public class AddGroupMemberActivity extends AbstractGroupActivity implements OnC
         mSelectedUIContactRecyclerView.setLayoutManager(selectedUIContactLinearLayoutManager);
         mSelectedUIContactRecyclerView.setItemViewCacheSize(Design.ITEM_LIST_CACHE_SIZE);
         mSelectedUIContactRecyclerView.setItemAnimator(null);
+
+        mBottomView = findViewById(R.id.add_group_member_activity_bottom_view);
+        mBottomView.setBackgroundColor(Design.WHITE_COLOR);
+
+        View separatorView = findViewById(R.id.add_group_member_activity_bottom_header_view);
+        separatorView.setBackgroundColor(Design.SEPARATOR_COLOR);
+
+        View doneView = findViewById(R.id.add_group_member_activity_done_view);
+        doneView.setOnClickListener(view -> onSaveClicked());
+
+        layoutParams = doneView.getLayoutParams();
+        layoutParams.height = Design.BUTTON_HEIGHT;
+
+        ViewGroup.MarginLayoutParams doneLayoutParams = (ViewGroup.MarginLayoutParams) layoutParams;
+        doneLayoutParams.rightMargin = Design.TOOLBAR_IMAGE_ITEM_PADDING;
+
+        float radius = (int) (Design.BUTTON_HEIGHT * 0.5) * Resources.getSystem().getDisplayMetrics().density;
+        float[] outerRadii = new float[]{radius, radius, radius, radius, radius, radius, radius, radius};
+
+        ShapeDrawable doneBackground = new ShapeDrawable(new RoundRectShape(outerRadii, null, null));
+        doneBackground.getPaint().setColor(Design.getMainStyle());
+        doneView.setBackground(doneBackground);
+
+        TextView doneTextView = findViewById(R.id.add_group_member_activity_done_text_view);
+        Design.updateTextFont(doneTextView, Design.FONT_BOLD36);
+        doneTextView.setTextColor(Color.WHITE);
+
+        ViewGroup.MarginLayoutParams doneMarginLayoutParams = (ViewGroup.MarginLayoutParams) doneTextView.getLayoutParams();
+        doneMarginLayoutParams.leftMargin = Design.TEXT_MARGIN;
+        doneMarginLayoutParams.rightMargin = Design.TEXT_MARGIN;
 
         mProgressBarView = findViewById(R.id.add_group_member_activity_progress_bar);
 
@@ -513,8 +540,6 @@ public class AddGroupMemberActivity extends AbstractGroupActivity implements OnC
             if (!mAddInvitationList && !mUIContacts.isEmpty() && !mInvitedContacts.isEmpty()) {
                 mAddInvitationList = true;
 
-
-
                 AtomicInteger avatarCounter = new AtomicInteger(mInvitedContacts.size());
                 List<Originator> contacts = mUIContactListAdapter.getContacts();
 
@@ -535,20 +560,18 @@ public class AddGroupMemberActivity extends AbstractGroupActivity implements OnC
                 }
             }
 
+            ViewGroup.MarginLayoutParams marginLayoutParams = (ViewGroup.MarginLayoutParams) mUIContactRecyclerView.getLayoutParams();
+            int bottomMargin = getBarBottomInset();
             if (mUISelected.isEmpty() && !mFromCreateGroup) {
                 mUIContactRecyclerView.requestLayout();
-                mActionSaveView.setVisibility(View.GONE);
+                mBottomView.setVisibility(View.GONE);
+                marginLayoutParams.bottomMargin = bottomMargin;
                 hideSubTitle();
             } else {
-                mActionSaveView.setVisibility(View.VISIBLE);
-
-                ViewGroup.LayoutParams layoutParams = mSelectedUIContactRecyclerView.getLayoutParams();
-                layoutParams.height = Design.SELECTED_ITEM_VIEW_HEIGHT;
-                layoutParams.width = (mUISelected.size() + 1) * Design.SELECTED_ITEM_VIEW_HEIGHT;
-                mSelectedUIContactRecyclerView.setLayoutParams(layoutParams);
-
+                mBottomView.setVisibility(View.VISIBLE);
                 mSelectedUIContactRecyclerView.requestLayout();
                 mSelectedUIContactListAdapter.notifyDataSetChanged();
+                marginLayoutParams.bottomMargin = 0;
                 showSubTitle();
 
                 int memberCount = mUISelected.size();
@@ -686,7 +709,7 @@ public class AddGroupMemberActivity extends AbstractGroupActivity implements OnC
         mSearchEditText.setHintTextColor(Design.GREY_COLOR);
         mSelectedUIContactListAdapter.notifyItemRangeChanged(0, mUISelected.size());
         mUIContactListAdapter.notifyItemRangeChanged(0, mUIContacts.size());
-        mActionSaveView.setBackgroundColor(Design.WHITE_COLOR);
+        mBottomView.setBackgroundColor(Design.WHITE_COLOR);
         mSearchView.setBackgroundColor(Design.TOOLBAR_COLOR);
         mUIContactRecyclerView.setBackgroundColor(Design.LIGHT_GREY_BACKGROUND_COLOR);
 

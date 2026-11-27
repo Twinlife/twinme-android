@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2019-2023 twinlife SA.
+ *  Copyright (c) 2019-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -19,8 +19,10 @@ import androidx.core.content.res.ResourcesCompat;
 
 import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinme.skin.Design;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
+import androidx.annotation.NonNull;
 
-class InfoCopyItemViewHolder extends BaseItemViewHolder {
+class InfoCopyItemViewHolder extends AbstractViewHolder {
 
     private static final float DESIGN_ITEM_VIEW_HEIGHT = 120f;
     private static final float DESIGN_ICON_MARGIN = 34f;
@@ -32,12 +34,16 @@ class InfoCopyItemViewHolder extends BaseItemViewHolder {
         ITEM_VIEW_HEIGHT = (int) (DESIGN_ITEM_VIEW_HEIGHT * Design.HEIGHT_RATIO);
     }
 
+    private final BaseItemActivity mBaseItemActivity;
+
     private final TextView mTextView;
     private final ImageView mCopyAllowedImageView;
 
     InfoCopyItemViewHolder(BaseItemActivity baseItemActivity, View view) {
 
-        super(baseItemActivity, view);
+        super(view, R.id.info_copy_item_container_view, R.id.info_copy_item_separator);
+
+        mBaseItemActivity = baseItemActivity;
 
         ViewGroup.LayoutParams layoutParams = view.getLayoutParams();
         layoutParams.height = ITEM_VIEW_HEIGHT;
@@ -61,8 +67,7 @@ class InfoCopyItemViewHolder extends BaseItemViewHolder {
         marginLayoutParams.rightMargin = (int) (DESIGN_ICON_MARGIN * Design.WIDTH_RATIO);
     }
 
-    @Override
-    void onBind(Item item) {
+    void onBind(@NonNull Item item) {
 
         if (!(item instanceof InfoCopyItem)) {
             return;
@@ -70,10 +75,10 @@ class InfoCopyItemViewHolder extends BaseItemViewHolder {
 
         InfoCopyItem infoCopyItem = (InfoCopyItem) item;
         if (infoCopyItem.getItem().isClearLocalItem() || !infoCopyItem.getItem().getCopyAllowed()) {
-            mTextView.setText(getString(R.string.info_item_view_may_not_be_copied));
+            mTextView.setText(mBaseItemActivity.getString(R.string.info_item_view_may_not_be_copied));
             mCopyAllowedImageView.setImageDrawable(ResourcesCompat.getDrawable(itemView.getResources(), R.drawable.not_allowed_copy, null));
         } else {
-            mTextView.setText(getString(R.string.info_item_view_may_be_copied));
+            mTextView.setText(mBaseItemActivity.getString(R.string.info_item_view_may_be_copied));
             mCopyAllowedImageView.setImageDrawable(ResourcesCompat.getDrawable(itemView.getResources(), R.drawable.allowed_copy, null));
         }
     }

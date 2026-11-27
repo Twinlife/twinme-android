@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2016-2025 twinlife SA.
+ *  Copyright (c) 2016-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -19,10 +19,7 @@ import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.ShapeDrawable;
 import android.graphics.drawable.shapes.RoundRectShape;
-import android.media.AudioManager;
 import android.os.CountDownTimer;
-import android.os.Handler;
-import android.os.Looper;
 import android.text.TextUtils;
 import android.util.Log;
 import android.util.TypedValue;
@@ -35,11 +32,13 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.OptIn;
 import androidx.media3.common.AudioAttributes;
 import androidx.media3.common.C;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
+import androidx.media3.common.util.UnstableApi;
 import androidx.media3.exoplayer.ExoPlayer;
 
 import org.twinlife.device.android.twinme.R;
@@ -48,8 +47,6 @@ import org.twinlife.twinlife.ConversationService.ImageDescriptor;
 import org.twinlife.twinlife.ConversationService.NamedFileDescriptor;
 import org.twinlife.twinlife.ConversationService.ObjectDescriptor;
 import org.twinlife.twinlife.ConversationService.VideoDescriptor;
-import org.twinlife.twinme.audio.AudioDevice;
-import org.twinlife.twinme.audio.ProximitySensor;
 import org.twinlife.twinme.audio.TwinmeAudioManager;
 import org.twinlife.twinme.skin.Design;
 import org.twinlife.twinme.utils.AudioTrack;
@@ -102,8 +99,6 @@ public class AudioItemViewHolder extends ItemViewHolder {
 
     private CountDownTimer mTimer;
 
-    @Nullable
-    private ProximitySensor mProximitySensor = null;
     @Nullable
     private TwinmeAudioManager mTwinmeAudioManager = null;
 
@@ -550,9 +545,9 @@ public class AudioItemViewHolder extends ItemViewHolder {
 
         if (mExoPlayer != null && mExoPlayer.getPlaybackState() == Player.STATE_READY) {
             mExoPlayer.setPlaybackSpeed(getBaseItemActivity().getTwinmeApplication().audioItemPlaybackSpeed());
+            startProximitySensor();
             mExoPlayer.play();
             startCountdown();
-            startProximitySensor();
             mPlayButton.setVisibility(View.INVISIBLE);
             mStopButton.setVisibility(View.VISIBLE);
             mSpeedView.setVisibility(View.VISIBLE);
@@ -562,7 +557,7 @@ public class AudioItemViewHolder extends ItemViewHolder {
         mExoPlayer = new ExoPlayer.Builder(getBaseItemActivity()).build();
         AudioAttributes audioAttributes = new AudioAttributes.Builder()
                 .setContentType(C.AUDIO_CONTENT_TYPE_SPEECH)
-                .setUsage(C.USAGE_VOICE_COMMUNICATION)
+                .setUsage(TwinmeAudioManager.getProximityRoutingAudioUsage())
                 .build();
         mExoPlayer.setAudioAttributes(audioAttributes, false);
         mExoPlayer.setPlaybackSpeed(getBaseItemActivity().getTwinmeApplication().audioItemPlaybackSpeed());
@@ -585,14 +580,16 @@ public class AudioItemViewHolder extends ItemViewHolder {
                         mExoPlayer.seekTo(position);
                     }
 
+                    startProximitySensor();
                     mExoPlayer.play();
 
                     startCountdown();
-                    startProximitySensor();
 
                     mPlayButton.setVisibility(View.INVISIBLE);
                     mStopButton.setVisibility(View.VISIBLE);
                     mSpeedView.setVisibility(View.VISIBLE);
+                } else if (Player.STATE_ENDED == playbackState) {
+                    onPlaybackEnded();
                 }
             }
 
@@ -648,9 +645,9 @@ public class AudioItemViewHolder extends ItemViewHolder {
         }
 
         mCounterDown = new CountDownTimer((long) (counterStartValue / getBaseItemActivity().getTwinmeApplication().audioItemPlaybackSpeed()), 100) {
-            private final Handler handler = new Handler(Looper.getMainLooper());
 
             @SuppressLint("DefaultLocale")
+            @Override
             public void onTick(long millisUntilFinished) {
 
                 if (mExoPlayer != null) {
@@ -659,42 +656,54 @@ public class AudioItemViewHolder extends ItemViewHolder {
                         float audioTrackWidth = DESIGN_AUDIO_TRACK_WIDTH * Design.WIDTH_RATIO;
                         float progressWidth = (int) (audioTrackWidth * progressTrack);
 
-                        handler.post(() -> setProgressTrack((int) progressWidth));
+                        mAudioTrackView.post(() -> setProgressTrack((int) progressWidth));
                     }
 
                     int remaining = (int) (mExoPlayer.getDuration() - mExoPlayer.getCurrentPosition()) / 1000;
+                    if (remaining < 0) {
+                        remaining = 0;
+                    }
                     String format = "mm:ss";
                     int hour = 60 * 60;
                     if (remaining > hour) {
                         format = "hh:mm:ss";
                     }
                     mCounter.setText(Utils.formatInterval(remaining, format));
-
-                    if (remaining <= 0) {
-                        onFinish();
-                        cancel();
-                    }
                 }
             }
 
+            @Override
             public void onFinish() {
-
-                stopProximitySensor();
-
-                mPlayerPosition = 0;
-                mCounter.setText(mDuration);
-                mStopButton.setVisibility(View.INVISIBLE);
-                mPlayButton.setVisibility(View.VISIBLE);
-                mSpeedView.setVisibility(View.GONE);
-
-                float audioTrackWidth = DESIGN_AUDIO_TRACK_WIDTH * Design.WIDTH_RATIO;
-
-                handler.post(() -> setProgressTrack((int) audioTrackWidth));
-                handler.postDelayed(() -> setProgressTrack(0), 500);
             }
         };
 
         mCounterDown.start();
+    }
+
+    private void onPlaybackEnded() {
+
+        if (mCounterDown != null) {
+            mCounterDown.cancel();
+            mCounterDown = null;
+        }
+
+        if (mExoPlayer != null) {
+            mExoPlayer.release();
+            mExoPlayer = null;
+        }
+
+        stopProximitySensor();
+
+        mPlayerPosition = 0;
+        mCounter.setText(mDuration);
+        mStopButton.setVisibility(View.INVISIBLE);
+        mPlayButton.setVisibility(View.VISIBLE);
+        mSpeedView.setVisibility(View.GONE);
+
+        float audioTrackWidth = DESIGN_AUDIO_TRACK_WIDTH * Design.WIDTH_RATIO;
+
+        mAudioTrackView.post(() -> setProgressTrack((int) audioTrackWidth));
+        mAudioTrackView.postDelayed(() -> setProgressTrack(0), 500);
     }
 
     private void setProgressTrack(int progressTrack) {
@@ -773,39 +782,22 @@ public class AudioItemViewHolder extends ItemViewHolder {
         }
     }
 
+    @OptIn(markerClass = UnstableApi.class)
     private void startProximitySensor() {
         if (mTwinmeAudioManager == null) {
             mTwinmeAudioManager = TwinmeAudioManager.create(getBaseItemActivity(), getBaseItemActivity().getTwinmeContext());
         }
-        if (mProximitySensor == null) {
-            mProximitySensor = ProximitySensor.create(getBaseItemActivity(), this::onProximitySensorChangedState);
-        }
-        mProximitySensor.start();
+        mTwinmeAudioManager.startProximityRouting(device -> {
+            if (mExoPlayer != null) {
+                mExoPlayer.setPreferredAudioDevice(device);
+            }
+        });
     }
 
     private void stopProximitySensor() {
-        if (mProximitySensor != null) {
-            mProximitySensor.stop();
-            mProximitySensor = null;
-        }
         if (mTwinmeAudioManager != null) {
-            mTwinmeAudioManager.setCommunicationDevice(AudioDevice.SPEAKER_PHONE);
-            mTwinmeAudioManager.setMode(AudioManager.MODE_NORMAL);
+            mTwinmeAudioManager.stopProximityRouting();
             mTwinmeAudioManager = null;
-        }
-    }
-
-    private void onProximitySensorChangedState() {
-        if (mProximitySensor == null || mTwinmeAudioManager == null) {
-            return;
-        }
-
-        if (mProximitySensor.sensorReportsNearState()) {
-            mTwinmeAudioManager.setMode(AudioManager.MODE_IN_COMMUNICATION);
-            mTwinmeAudioManager.setCommunicationDevice(AudioDevice.EARPIECE);
-        } else {
-            mTwinmeAudioManager.setCommunicationDevice(AudioDevice.SPEAKER_PHONE);
-            mTwinmeAudioManager.setMode(AudioManager.MODE_NORMAL);
         }
     }
 }

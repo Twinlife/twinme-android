@@ -814,7 +814,7 @@ public class ShowSpaceActivity extends AbstractTwinmeActivity implements ShowSpa
             spaceActionConfirmView.show();
 
             Window window = getWindow();
-            window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+            window.setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
 
         } else {
             Intent intent = new Intent();
@@ -992,7 +992,7 @@ public class ShowSpaceActivity extends AbstractTwinmeActivity implements ShowSpa
         spaceActionConfirmView.show();
 
         Window window = getWindow();
-        window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+        window.setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void updateAvatarSize(float deltaY) {

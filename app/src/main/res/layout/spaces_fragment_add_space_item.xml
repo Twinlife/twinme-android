@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <RelativeLayout
+        android:id="@+id/spaces_fragment_add_space_item_container_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <RelativeLayout
+            android:id="@+id/spaces_fragment_add_space_item_add_view"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_centerVertical="true">
+
+            <org.twinlife.twinme.utils.RoundedView
+                android:id="@+id/spaces_fragment_add_space_item_rounded_view"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_centerVertical="true" />
+
+            <ImageView
+                android:id="@+id/spaces_fragment_add_space_item_image_view"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:scaleType="fitCenter"
+                android:layout_centerInParent="true"
+                android:src="@drawable/action_bar_add_space"
+                app:tint="#FFFFFF" />
+        </RelativeLayout>
+
+        <TextView
+            android:id="@+id/spaces_fragment_add_space_item_title_view"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerVertical="true"
+            android:gravity="start"
+            android:layout_toEndOf="@id/spaces_fragment_add_space_item_add_view"
+            android:layout_toStartOf="@+id/spaces_fragment_add_space_item_accessory_view"
+            android:text="@string/spaces_view_create_new_space" />
+
+        <ImageView
+            android:id="@+id/spaces_fragment_add_space_item_accessory_view"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_centerVertical="true"
+            android:layout_alignParentEnd="true"
+            android:src="@drawable/end_chevron"
+            app:tint="@color/accessory_color" />
+
+        <View
+            android:id="@+id/spaces_fragment_add_space_item_separator_view"
+            android:layout_width="match_parent"
+            android:layout_height="0.5dp"
+            android:background="?attr/separator_color"
+            android:layout_alignParentBottom="true" />
+
+    </RelativeLayout>
+
+</RelativeLayout>

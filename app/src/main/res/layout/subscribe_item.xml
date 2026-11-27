@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="120dp"
+    android:background="?attr/white_color">
+
+    <RelativeLayout
+        android:id="@+id/subscribe_item_container_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <TextView
+            android:id="@+id/subscribe_item_title_view"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_toStartOf="@id/subscribe_item_status_view"
+            android:ellipsize="end"
+            android:gravity="start|center_vertical"
+            android:maxLines="1" />
+
+        <TextView
+            android:id="@+id/subscribe_item_status_view"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerVertical="true"
+            android:layout_toStartOf="@id/subscribe_item_accessory_view"
+            android:gravity="center"
+            android:visibility="gone" />
+
+        <ImageView
+            android:id="@+id/subscribe_item_accessory_view"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:scaleType="fitCenter"
+            android:src="@drawable/end_chevron" />
+
+        <View
+            android:id="@+id/subscribe_item_separator_view"
+            android:layout_width="match_parent"
+            android:layout_height="0.5dp"
+            android:layout_alignParentBottom="true"
+            android:background="?attr/separator_color" />
+
+    </RelativeLayout>
+
+</RelativeLayout>

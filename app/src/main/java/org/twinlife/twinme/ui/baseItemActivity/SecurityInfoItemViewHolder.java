@@ -47,7 +47,7 @@ public class SecurityInfoItemViewHolder extends BaseItemViewHolder {
 
         mGradientDrawable = new GradientDrawable();
         mGradientDrawable.mutate();
-        mGradientDrawable.setColor(Design.POPUP_BACKGROUND_COLOR);
+        mGradientDrawable.setColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         mGradientDrawable.setShape(GradientDrawable.RECTANGLE);
         mTextView.setBackground(mGradientDrawable);
     }

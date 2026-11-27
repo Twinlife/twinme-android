@@ -8,6 +8,7 @@
 
 package org.twinlife.twinme.ui.calls;
 
+import android.graphics.Color;
 import android.util.TypedValue;
 import android.view.View;
 import android.view.ViewGroup;
@@ -43,7 +44,7 @@ public class SectionCallViewHolder extends RecyclerView.ViewHolder {
         ViewGroup.LayoutParams layoutParams = view.getLayoutParams();
         layoutParams.height = ITEM_VIEW_HEIGHT;
         view.setLayoutParams(layoutParams);
-        view.setBackgroundColor(Design.LIGHT_GREY_BACKGROUND_COLOR);
+        view.setBackgroundColor(Color.TRANSPARENT);
 
         mSectionTitleView = view.findViewById(R.id.calls_fragment_section_call_item_title_view);
         Design.updateTextFont(mSectionTitleView, Design.FONT_BOLD26);
@@ -65,7 +66,7 @@ public class SectionCallViewHolder extends RecyclerView.ViewHolder {
         mSeparatorView.setBackgroundColor(Design.SEPARATOR_COLOR);
     }
 
-    public void onBind(String title, boolean showRightView, boolean hideSection) {
+    public void onBind(String title, boolean showRightView, boolean hideSection, boolean hideSeparator) {
 
         ViewGroup.LayoutParams layoutParams = itemView.getLayoutParams();
         if (!hideSection) {
@@ -85,6 +86,12 @@ public class SectionCallViewHolder extends RecyclerView.ViewHolder {
             mRightTitleView.setVisibility(View.GONE);
         }
 
+        if (hideSeparator) {
+            mSeparatorView.setVisibility(View.GONE);
+        } else {
+            mSeparatorView.setVisibility(View.VISIBLE);
+        }
+
         updateFont();
         updateColor();
     }
@@ -101,7 +108,7 @@ public class SectionCallViewHolder extends RecyclerView.ViewHolder {
 
     private void updateColor() {
 
-        itemView.setBackgroundColor(Design.LIGHT_GREY_BACKGROUND_COLOR);
+        itemView.setBackgroundColor(Color.TRANSPARENT);
         mSectionTitleView.setTextColor(Design.FONT_COLOR_DEFAULT);
         mRightTitleView.setTextColor(Design.getMainStyle());
         mSeparatorView.setBackgroundColor(Design.SEPARATOR_COLOR);

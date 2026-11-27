@@ -19,12 +19,15 @@ import androidx.core.content.res.ResourcesCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.twinlife.device.android.twinme.R;
+import org.twinlife.twinme.skin.Design;
 import org.twinlife.twinme.ui.exportActivity.ExportContentViewHolder;
 import org.twinlife.twinme.ui.exportActivity.UIExport;
 import org.twinlife.twinme.ui.rooms.InformationViewHolder;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 import org.twinlife.twinme.utils.SectionTitleViewHolder;
 
 import java.util.List;
+import java.util.ArrayList;
 
 public class CleanUpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     private static final String LOG_TAG = "CleanUpAdapter";
@@ -41,22 +44,6 @@ public class CleanUpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 
     private final OnCleanupClickListener mOnCleanupClickListener;
 
-    private static int ITEM_COUNT = 16;
-
-    private static final int SECTION_STORAGE = 0;
-    private static final int SECTION_CONTENT = 6;
-    private static final int SECTION_EXPIRATION = 12;
-
-    private static final int POSITION_STORAGE_CHART = 1;
-    private static final int POSITION_CONTENT_INFORMATION = 7;
-    private static final int POSITION_CONTENT_FILE = 8;
-    private static final int POSITION_CONTENT_FILE_INFORMATION = 9;
-    private static final int POSITION_CONTENT_MESSAGES = 10;
-    private static final int POSITION_CONTENT_MESSAGES_INFORMATION = 11;
-    private static final int POSITION_EXPIRATION_ALL = 13;
-    private static int POSITION_EXPIRATION_CUSTOM = 14;
-    private static int POSITION_CLEAN_ACTION = 15;
-
     private static final int TITLE = 0;
     private static final int INFO = 1;
     private static final int CONTENT = 2;
@@ -66,12 +53,22 @@ public class CleanUpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
     private static final int VALUE = 6;
     private static final int SWITCH = 7;
 
+    @NonNull
+    private final List<UICleanUpItem> mItems = new ArrayList<>();
+    @NonNull
     private List<UIExport> mExports;
+    @NonNull
     private List<UIStorage> mStorages;
+    @NonNull
     private UICleanUpExpiration mUICleanUpExpiration;
     private final CleanupSwitchViewHolder.Observer mCleanupExpirationSwitchObserver;
 
-    public CleanUpAdapter(CleanUpActivity listActivity, List<UIExport> exports, List<UIStorage> storages, UICleanUpExpiration cleanUpExpiration, OnCleanupClickListener onCleanupClickListener, CleanupSwitchViewHolder.Observer cleanupExpirationSwitchObserver) {
+    public CleanUpAdapter(@NonNull final CleanUpActivity listActivity,
+                          @NonNull final List<UIExport> exports,
+                          @NonNull final List<UIStorage> storages,
+                          @NonNull final UICleanUpExpiration cleanUpExpiration,
+                          @NonNull final OnCleanupClickListener onCleanupClickListener,
+                          @NonNull final CleanupSwitchViewHolder.Observer cleanupExpirationSwitchObserver) {
 
         mCleanupActivity = listActivity;
         mExports = exports;
@@ -80,17 +77,7 @@ public class CleanUpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         mOnCleanupClickListener = onCleanupClickListener;
         mCleanupExpirationSwitchObserver = cleanupExpirationSwitchObserver;
 
-        if (mUICleanUpExpiration.getExpirationType() == UICleanUpExpiration.ExpirationType.ALL) {
-            POSITION_EXPIRATION_CUSTOM = -1;
-            POSITION_CLEAN_ACTION = 14;
-            ITEM_COUNT = 15;
-        } else {
-            POSITION_EXPIRATION_CUSTOM = 14;
-            POSITION_CLEAN_ACTION = 15;
-            ITEM_COUNT = 16;
-        }
-
-        setHasStableIds(true);
+        loadItems();
     }
 
     public void updateData(List<UIExport> exports, List<UIStorage> storages) {
@@ -100,7 +87,8 @@ public class CleanUpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 
         mExports = exports;
         mStorages = storages;
-        notifyDataSetChanged();
+        loadItems();
+        notifyItemRangeChanged(0, mItems.size());
     }
 
     public void setCleanUpExpiration(UICleanUpExpiration cleanUpExpiration) {
@@ -110,17 +98,8 @@ public class CleanUpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 
         mUICleanUpExpiration = cleanUpExpiration;
 
-        if (mUICleanUpExpiration.getExpirationType() == UICleanUpExpiration.ExpirationType.ALL) {
-            POSITION_EXPIRATION_CUSTOM = -1;
-            POSITION_CLEAN_ACTION = 14;
-            ITEM_COUNT = 15;
-        } else {
-            POSITION_EXPIRATION_CUSTOM = 14;
-            POSITION_CLEAN_ACTION = 15;
-            ITEM_COUNT = 16;
-        }
-
-        notifyItemRangeChanged(POSITION_EXPIRATION_ALL, 2);
+        loadItems();
+        notifyItemRangeChanged(0, mItems.size());
     }
 
     @Override
@@ -129,7 +108,7 @@ public class CleanUpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             Log.d(LOG_TAG, "getItemCount");
         }
 
-        return ITEM_COUNT;
+        return mItems.size();
     }
 
     @Override
@@ -138,22 +117,36 @@ public class CleanUpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             Log.d(LOG_TAG, "getItemViewType: " + position);
         }
 
-        if (position == SECTION_STORAGE || position == SECTION_CONTENT || position == SECTION_EXPIRATION) {
-            return TITLE;
-        } else if (position == POSITION_CONTENT_INFORMATION || position == POSITION_CONTENT_MESSAGES_INFORMATION || position == POSITION_CONTENT_FILE_INFORMATION) {
-            return INFO;
-        } else if (position == POSITION_STORAGE_CHART) {
-            return STORAGE_CHART;
-        } else if (position == POSITION_CLEAN_ACTION) {
-            return ACTION;
-        } else if (position == POSITION_EXPIRATION_ALL) {
-            return SWITCH;
-        } else if (position == POSITION_EXPIRATION_CUSTOM) {
-            return VALUE;
-        } else if (position == POSITION_CONTENT_FILE || position == POSITION_CONTENT_MESSAGES) {
-            return CONTENT;
-        } else {
-            return STORAGE;
+        UICleanUpItem item = mItems.get(position);
+
+        switch (item.getType()) {
+            case STORAGE_TITLE:
+            case CONTENT_TITLE:
+            case EXPIRATION_TITLE:
+                return TITLE;
+
+            case CONTENT_INFORMATION:
+            case CONTENT_FILE_INFORMATION:
+            case CONTENT_MESSAGES_INFORMATION:
+                return INFO;
+
+            case STORAGE_CHART:
+                return STORAGE_CHART;
+
+            case CLEAN_ACTION:
+                return ACTION;
+
+            case EXPIRATION_ALL:
+                return SWITCH;
+
+            case EXPIRATION_CUSTOM:
+                return VALUE;
+
+            case CONTENT:
+                return CONTENT;
+
+            default:
+                return STORAGE;
         }
     }
 
@@ -163,51 +156,42 @@ public class CleanUpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             Log.d(LOG_TAG, "onBindViewHolder: viewHolder=" + viewHolder + " position=" + position);
         }
 
+        UICleanUpItem item = mItems.get(position);
         int viewType = getItemViewType(position);
+
+        if (viewHolder instanceof AbstractViewHolder) {
+            final AbstractViewHolder containerHolder = (AbstractViewHolder) viewHolder;
+            final boolean hasPrevious = position > 0 && isContainerItem(position - 1);
+            final boolean hasNext = position + 1 < mItems.size() && isContainerItem(position + 1);
+            containerHolder.configureContainer(Design.BOTTOM_SHEET_BACKGROUND_COLOR, AbstractViewHolder.DisplayMode.INSET, hasPrevious, hasNext);
+        }
 
         if (viewType == TITLE && viewHolder instanceof SectionTitleViewHolder) {
             SectionTitleViewHolder sectionTitleViewHolder = (SectionTitleViewHolder) viewHolder;
-            if (position == SECTION_STORAGE) {
-                sectionTitleViewHolder.onBind(mCleanupActivity.getString(R.string.cleanup_view_storage_title), true);
-            } else if (position == SECTION_CONTENT) {
-                sectionTitleViewHolder.onBind(mCleanupActivity.getString(R.string.export_view_content_title), true);
-            } else {
-                sectionTitleViewHolder.onBind(mCleanupActivity.getString(R.string.cleanup_view_expiration), true);
-            }
+            sectionTitleViewHolder.onBind(item.getText(), true);
         } else if (viewType == INFO && viewHolder instanceof InformationViewHolder) {
             InformationViewHolder informationViewHolder = (InformationViewHolder) viewHolder;
-            if (position == POSITION_CONTENT_INFORMATION) {
-                informationViewHolder.onBind(mCleanupActivity.getString(R.string.cleanup_view_select_content), true);
-            } else if (position == POSITION_CONTENT_FILE_INFORMATION) {
-                if (mCleanupActivity.isLocalCleanUpOnly()) {
-                    informationViewHolder.onBind(mCleanupActivity.getString(R.string.cleanup_view_medias_and_files_info), true);
-                } else {
-                    informationViewHolder.onBind(mCleanupActivity.getString(R.string.cleanup_view_medias_and_files_info_both), true);
-                }
-            } else {
-                informationViewHolder.onBind(mCleanupActivity.getString(R.string.cleanup_view_messages_info), true);
-            }
+            informationViewHolder.onBind(item.getText(), true);
         } else if (viewType == CONTENT && viewHolder instanceof ExportContentViewHolder) {
             ExportContentViewHolder exportContentViewHolder = (ExportContentViewHolder) viewHolder;
-            UIExport export;
-            if (position == POSITION_CONTENT_FILE) {
-                export = mExports.get(0);
-            } else {
-                export = mExports.get(1);
+            UIExport export = item.getExport();
+            if (export != null) {
+                Drawable drawable = ResourcesCompat.getDrawable(mCleanupActivity.getResources(), export.getImage(), mCleanupActivity.getTheme());
+                exportContentViewHolder.itemView.setOnClickListener(view -> mOnCleanupClickListener.onContentClick(export));
+                exportContentViewHolder.onBind(export, drawable);
             }
-            Drawable drawable = ResourcesCompat.getDrawable(mCleanupActivity.getResources(), export.getImage(), mCleanupActivity.getTheme());
-            exportContentViewHolder.itemView.setOnClickListener(view -> mOnCleanupClickListener.onContentClick(export));
-            exportContentViewHolder.onBind(export, drawable);
         } else if (viewType == STORAGE && viewHolder instanceof StorageViewHolder) {
             StorageViewHolder storageViewHolder = (StorageViewHolder) viewHolder;
-            UIStorage storage = mStorages.get(position - POSITION_STORAGE_CHART - 1);
-            storageViewHolder.onBind(storage);
+            UIStorage storage = item.getStorage();
+            if (storage != null) {
+                storageViewHolder.onBind(storage);
+            }
         } else if (viewType == STORAGE_CHART && viewHolder instanceof StorageChartViewHolder) {
             StorageChartViewHolder storageChartViewHolder = (StorageChartViewHolder) viewHolder;
             storageChartViewHolder.onBind(mStorages);
         } else if (viewType == SWITCH && viewHolder instanceof CleanupSwitchViewHolder) {
             CleanupSwitchViewHolder cleanupSwitchViewHolder = (CleanupSwitchViewHolder) viewHolder;
-            cleanupSwitchViewHolder.onBind(mCleanupActivity.getString(R.string.cleanup_view_all), mUICleanUpExpiration.getExpirationType() == UICleanUpExpiration.ExpirationType.ALL);
+            cleanupSwitchViewHolder.onBind(item.getText(), mUICleanUpExpiration.getExpirationType() == UICleanUpExpiration.ExpirationType.ALL);
         } else if (viewType == VALUE && viewHolder instanceof ExpirationViewHolder) {
             ExpirationViewHolder expirationViewHolder = (ExpirationViewHolder) viewHolder;
             expirationViewHolder.itemView.setOnClickListener(view -> mOnCleanupClickListener.onSelectExpiration());
@@ -262,11 +246,56 @@ public class CleanUpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         }
 
         int position = viewHolder.getBindingAdapterPosition();
-        int viewType = getItemViewType(position);
-
-        if (viewType == ACTION && position != -1 && viewHolder instanceof CleanUpActionViewHolder) {
+        if (position != RecyclerView.NO_POSITION && getItemViewType(position) == ACTION && viewHolder instanceof CleanUpActionViewHolder) {
             CleanUpActionViewHolder cleanUpActionViewHolder = (CleanUpActionViewHolder) viewHolder;
             cleanUpActionViewHolder.onBind(mCleanupActivity.canCleanup());
         }
+    }
+
+    private boolean isContainerItem(int position) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "isContainerItem: position=" + position);
+        }
+
+        final int viewType = getItemViewType(position);
+        return viewType != TITLE && viewType != INFO && viewType != ACTION;
+    }
+
+    private void loadItems() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "initItems");
+        }
+
+        mItems.clear();
+        mItems.add(new UICleanUpItem(UICleanUpItem.CleanUpItemType.STORAGE_TITLE, mCleanupActivity.getString(R.string.cleanup_view_storage_title)));
+        mItems.add(new UICleanUpItem(UICleanUpItem.CleanUpItemType.STORAGE_CHART, null));
+
+        for (UIStorage storage : mStorages) {
+            mItems.add(new UICleanUpItem(storage));
+        }
+
+        mItems.add(new UICleanUpItem(UICleanUpItem.CleanUpItemType.CONTENT_TITLE, mCleanupActivity.getString(R.string.export_view_content_title)));
+        mItems.add(new UICleanUpItem(UICleanUpItem.CleanUpItemType.CONTENT_INFORMATION, mCleanupActivity.getString(R.string.cleanup_view_select_content)));
+
+        if (!mExports.isEmpty()) {
+            mItems.add(new UICleanUpItem(mExports.get(0)));
+            mItems.add(new UICleanUpItem(UICleanUpItem.CleanUpItemType.CONTENT_FILE_INFORMATION,
+                    mCleanupActivity.getString(mCleanupActivity.isLocalCleanUpOnly() ? R.string.cleanup_view_medias_and_files_info : R.string.cleanup_view_medias_and_files_info_both)));
+        }
+
+        if (mExports.size() > 1) {
+            mItems.add(new UICleanUpItem(mExports.get(1)));
+            mItems.add(new UICleanUpItem(UICleanUpItem.CleanUpItemType.CONTENT_MESSAGES_INFORMATION, mCleanupActivity.getString(R.string.cleanup_view_messages_info)));
+
+        }
+
+        mItems.add(new UICleanUpItem(UICleanUpItem.CleanUpItemType.EXPIRATION_TITLE, mCleanupActivity.getString(R.string.cleanup_view_expiration)));
+        mItems.add(new UICleanUpItem(UICleanUpItem.CleanUpItemType.EXPIRATION_ALL, mCleanupActivity.getString(R.string.cleanup_view_all)));
+
+        if (mUICleanUpExpiration.getExpirationType() != UICleanUpExpiration.ExpirationType.ALL) {
+            mItems.add(new UICleanUpItem(UICleanUpItem.CleanUpItemType.EXPIRATION_CUSTOM, null));
+        }
+
+        mItems.add(new UICleanUpItem(UICleanUpItem.CleanUpItemType.CLEAN_ACTION, null));
     }
 }

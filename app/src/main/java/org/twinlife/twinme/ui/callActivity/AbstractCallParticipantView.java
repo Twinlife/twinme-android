@@ -1,15 +1,17 @@
 /*
- *  Copyright (c) 2022 twinlife SA.
+ *  Copyright (c) 2022-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
  *   Fabrice Trescartes (Fabrice.Trescartes@twin.life)
+ *   Romain Kolb (romain.kolb@skyrock.com)
  */
 
 package org.twinlife.twinme.ui.callActivity;
 
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
+import android.animation.LayoutTransition;
 import android.animation.ObjectAnimator;
 import android.animation.PropertyValuesHolder;
 import android.content.Context;
@@ -22,6 +24,8 @@ import android.view.MotionEvent;
 import android.view.ScaleGestureDetector;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewParent;
+import android.view.ViewTreeObserver;
 import android.view.animation.AccelerateDecelerateInterpolator;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -239,6 +243,16 @@ public abstract class AbstractCallParticipantView extends PercentRelativeLayout 
     private float mY = 0;
     protected float mWidth = 0;
     protected float mHeight = 0;
+    // Transition of the local video from fullscreen to the thumbnail when the outgoing call is accepted:
+    // the view is scaled down from its fullscreen layout and the thumbnail layout is applied when the
+    // animation ends (a SurfaceView can be animated smoothly with a transform, not with layout changes).
+    private boolean mThumbnailTransition = false;
+    private float mThumbnailTransitionX = 0;
+    private float mThumbnailTransitionY = 0;
+    private float mThumbnailTransitionWidth = 0;
+    private float mThumbnailTransitionHeight = 0;
+    @Nullable
+    private Runnable mRestoreParentLayoutAnimations;
     protected float mVideoZoom = 1.0f;
     protected float mPeerVideoZoom = 1.0f;
     protected CallStatus mCallStatus;
@@ -390,7 +404,7 @@ public abstract class AbstractCallParticipantView extends PercentRelativeLayout 
             mScaleDetector.onTouchEvent(event);
         }
 
-        if (mIsDraggable) {
+        if (mIsDraggable && !mThumbnailTransition) {
             switch (event.getAction()) {
                 case MotionEvent.ACTION_DOWN:
                     mDeltaX = view.getX() - event.getRawX();
@@ -438,6 +452,7 @@ public abstract class AbstractCallParticipantView extends PercentRelativeLayout 
         }
 
         boolean isOrientationChanged = mIsLandscape != isLandscape;
+        final CallStatus previousStatus = mCallStatus;
 
         mParentViewWidth = parentViewWidth;
         mParentViewHeight = parentViewHeight;
@@ -454,6 +469,14 @@ public abstract class AbstractCallParticipantView extends PercentRelativeLayout 
 
         if (!CallStatus.isTerminated(mCallStatus)) {
             mIsMainParticipant = mainParticipant;
+        }
+
+        // Once a 1-1 call is terminated, the local thumbnail is about to be hidden: keep its current
+        // geometry instead of moving it to the pre-connection full-screen position.
+        if (CallStatus.isTerminated(mCallStatus) && !isRemoteParticipant() && mNumberParticipants == 2) {
+            mHideName = hideName;
+            updateViews();
+            return;
         }
 
         if (!isMainParticipant() && mNumberParticipants == 2) {
@@ -485,7 +508,19 @@ public abstract class AbstractCallParticipantView extends PercentRelativeLayout 
             mY = getParticipantY();
         }
 
-        if (!isVideoInFitMode() || mCallParticipantViewMode != CallParticipantViewMode.SMALL_LOCALE_VIDEO || mNumberParticipants > 2 ) {
+        boolean applyGeometry = true;
+        if (mThumbnailTransition) {
+            if (mX == mThumbnailTransitionX && mY == mThumbnailTransitionY && mWidth == mThumbnailTransitionWidth && mHeight == mThumbnailTransitionHeight) {
+                // Same target: let the running transition finish, it applies the thumbnail layout at the end.
+                applyGeometry = false;
+            } else {
+                cancelThumbnailTransition();
+            }
+        } else if (startThumbnailTransition(previousStatus)) {
+            applyGeometry = false;
+        }
+
+        if (applyGeometry && (!isVideoInFitMode() || mCallParticipantViewMode != CallParticipantViewMode.SMALL_LOCALE_VIDEO || mNumberParticipants > 2)) {
 
             setX(mX);
             setY(mY);
@@ -501,7 +536,7 @@ public abstract class AbstractCallParticipantView extends PercentRelativeLayout 
             mIsDraggable = false;
         }
 
-        if (mIsDraggable && (mClosestCornerUnit.x != 0 || isOrientationChanged)) {
+        if (applyGeometry && mIsDraggable && (mClosestCornerUnit.x != 0 || isOrientationChanged)) {
             if (mClosestCornerUnit.x == 0) {
                 mClosestCornerUnit = closestCornerUnit();
             }
@@ -515,6 +550,248 @@ public abstract class AbstractCallParticipantView extends PercentRelativeLayout 
         }
         mHideName = hideName;
         updateViews();
+    }
+
+    /**
+     * Start the transition of the local video from fullscreen to the thumbnail when the outgoing 1-1 video call
+     * becomes active. The thumbnail geometry (mX, mY, mWidth, mHeight) must be computed before.
+     *
+     * @param previousStatus the call status before this update.
+     * @return true if the transition was started, in which case the geometry must not be applied now.
+     */
+    private boolean startThumbnailTransition(@Nullable CallStatus previousStatus) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "startThumbnailTransition: previousStatus=" + previousStatus);
+        }
+
+        if (isRemoteParticipant() || mNumberParticipants != 2 || !mIsVideoCall || isMainParticipant()
+                || mCallParticipantViewMode != CallParticipantViewMode.SMALL_LOCALE_VIDEO
+                || !CallStatus.isActive(mCallStatus) || CallStatus.isActive(previousStatus)
+                || getVisibility() != VISIBLE || getWidth() <= (int) mWidth || getHeight() <= (int) mHeight) {
+
+            return false;
+        }
+
+        final ViewParent viewParent = getParent();
+        if (!(viewParent instanceof ViewGroup)) {
+
+            return false;
+        }
+        final ViewGroup parent = (ViewGroup) viewParent;
+
+        mThumbnailTransition = true;
+        mThumbnailTransitionX = mX;
+        mThumbnailTransitionY = mY;
+        mThumbnailTransitionWidth = mWidth;
+        mThumbnailTransitionHeight = mHeight;
+
+        final int fullWidth = getWidth();
+        final int fullHeight = getHeight();
+        final float fullX = getX();
+        final float fullY = getY();
+
+        // Wait for the current layout pass: the parent's LayoutTransition has already registered this view
+        // for the change animations of this pass (the remote view appears) and would animate its bounds.
+        post(() -> {
+            if (!mThumbnailTransition) {
+
+                return;
+            }
+
+            // Lay out the view at its full width with the aspect ratio of the thumbnail, without the parent's
+            // layout animations: the video keeps its resolution during the animation and the scaled view
+            // matches the thumbnail layout exactly when the animation ends.
+            final int intermediateHeight = (int) (fullWidth * mThumbnailTransitionHeight / mThumbnailTransitionWidth);
+            final float intermediateY = fullY + (fullHeight - intermediateHeight) * 0.5f;
+            final float scale = mThumbnailTransitionWidth / fullWidth;
+
+            suppressParentLayoutAnimations(parent);
+            ViewGroup.LayoutParams layoutParams = getLayoutParams();
+            layoutParams.width = fullWidth;
+            layoutParams.height = intermediateHeight;
+            requestLayout();
+
+            // Start the animation once the intermediate layout is done: the parent skips its layout pass
+            // while one of its layout animations is running, so this can take more than one frame.
+            getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+                @Override
+                public boolean onPreDraw() {
+                    if (!mThumbnailTransition) {
+                        getViewTreeObserver().removeOnPreDrawListener(this);
+
+                        return true;
+                    }
+                    if (getWidth() != fullWidth || getHeight() != intermediateHeight) {
+
+                        return true;
+                    }
+                    getViewTreeObserver().removeOnPreDrawListener(this);
+
+                    setPivotX(0f);
+                    setPivotY(0f);
+                    setX(fullX);
+                    setY(intermediateY);
+                    animate()
+                            .scaleX(scale)
+                            .scaleY(scale)
+                            .x(mThumbnailTransitionX)
+                            .y(mThumbnailTransitionY)
+                            .setDuration(ANIMATON_DURATION)
+                            .setInterpolator(new AccelerateDecelerateInterpolator())
+                            // A scale change does not redraw the view: redraw it so that the border
+                            // compensates the scale on every frame (see getDrawScaleCompensation()).
+                            .setUpdateListener(animation -> invalidate())
+                            .withEndAction(() -> endThumbnailTransition(parent))
+                            .start();
+
+                    return true;
+                }
+            });
+        });
+
+        return true;
+    }
+
+    /**
+     * Apply the thumbnail layout at the end of the transition: it is identical to the scaled view.
+     *
+     * @param parent the parent container.
+     */
+    private void endThumbnailTransition(@NonNull ViewGroup parent) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "endThumbnailTransition");
+        }
+
+        if (!mThumbnailTransition) {
+
+            return;
+        }
+
+        animate().setUpdateListener(null);
+        suppressParentLayoutAnimations(parent);
+        setX(mX);
+        setY(mY);
+        final int width = (int) mWidth;
+        final int height = (int) mHeight;
+        ViewGroup.LayoutParams layoutParams = getLayoutParams();
+        layoutParams.width = width;
+        layoutParams.height = height;
+        requestLayout();
+
+        // Reset the scale once the thumbnail layout is done (see startThumbnailTransition()): until then the
+        // scaled view is identical to the thumbnail.
+        getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+            @Override
+            public boolean onPreDraw() {
+                if (!mThumbnailTransition) {
+                    getViewTreeObserver().removeOnPreDrawListener(this);
+
+                    return true;
+                }
+                if (getWidth() != width || getHeight() != height) {
+
+                    return true;
+                }
+                getViewTreeObserver().removeOnPreDrawListener(this);
+
+                mThumbnailTransition = false;
+                setScaleX(1f);
+                setScaleY(1f);
+
+                return true;
+            }
+        });
+    }
+
+    /**
+     * Cancel the running thumbnail transition: the caller applies the new geometry.
+     */
+    private void cancelThumbnailTransition() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "cancelThumbnailTransition");
+        }
+
+        if (!mThumbnailTransition) {
+
+            return;
+        }
+        mThumbnailTransition = false;
+
+        animate().cancel();
+        animate().setUpdateListener(null);
+        setScaleX(1f);
+        setScaleY(1f);
+    }
+
+    /**
+     * Disable the layout animations of the parent container for the next layout pass, so that the geometry
+     * applied right after this call is laid out at once instead of being animated by its LayoutTransition.
+     * The transition types are restored once that pass is drawn: the parent skips its layout pass while one
+     * of its layout animations is still running, so this can take more than one frame.
+     *
+     * @param parent the parent container.
+     */
+    private void suppressParentLayoutAnimations(@NonNull ViewGroup parent) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "suppressParentLayoutAnimations");
+        }
+
+        final LayoutTransition transition = parent.getLayoutTransition();
+        if (transition == null || mRestoreParentLayoutAnimations != null) {
+
+            return;
+        }
+
+        final boolean changing = transition.isTransitionTypeEnabled(LayoutTransition.CHANGING);
+        final boolean changeAppearing = transition.isTransitionTypeEnabled(LayoutTransition.CHANGE_APPEARING);
+        final boolean changeDisappearing = transition.isTransitionTypeEnabled(LayoutTransition.CHANGE_DISAPPEARING);
+        transition.disableTransitionType(LayoutTransition.CHANGING);
+        transition.disableTransitionType(LayoutTransition.CHANGE_APPEARING);
+        transition.disableTransitionType(LayoutTransition.CHANGE_DISAPPEARING);
+
+        mRestoreParentLayoutAnimations = () -> {
+            mRestoreParentLayoutAnimations = null;
+            if (changing) {
+                transition.enableTransitionType(LayoutTransition.CHANGING);
+            }
+            if (changeAppearing) {
+                transition.enableTransitionType(LayoutTransition.CHANGE_APPEARING);
+            }
+            if (changeDisappearing) {
+                transition.enableTransitionType(LayoutTransition.CHANGE_DISAPPEARING);
+            }
+        };
+
+        getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+            @Override
+            public boolean onPreDraw() {
+                if (mRestoreParentLayoutAnimations != null && transition.isChangingLayout()) {
+
+                    return true;
+                }
+                getViewTreeObserver().removeOnPreDrawListener(this);
+                if (mRestoreParentLayoutAnimations != null) {
+                    mRestoreParentLayoutAnimations.run();
+                }
+
+                return true;
+            }
+        });
+    }
+
+    /**
+     * @return the scale factor to apply to sizes drawn in the view coordinates so they are constant on
+     * screen while the view is scaled by the thumbnail transition.
+     */
+    protected float getDrawScaleCompensation() {
+
+        final float scale = getScaleX();
+        if (mThumbnailTransition && scale > 0f && scale < 1f) {
+
+            return 1f / scale;
+        }
+
+        return 1f;
     }
 
     protected boolean isMainParticipant() {

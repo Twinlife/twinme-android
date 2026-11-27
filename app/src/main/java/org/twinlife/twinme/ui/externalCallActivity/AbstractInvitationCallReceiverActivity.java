@@ -176,7 +176,7 @@ public class AbstractInvitationCallReceiverActivity extends AbstractTwinmeActivi
                     if (bitmapToSave != null) {
                         new SaveTwincodeBackgroundAction(this, bitmapToSave, R.string.capture_view_qrcode_saved).start();
                     } else {
-                        toast(getString(R.string.application_operation_failure));
+                        toast(getString(org.twinlife.twinme.android.R.string.application_operation_failure));
                     }
                 });
 
@@ -467,7 +467,7 @@ public class AbstractInvitationCallReceiverActivity extends AbstractTwinmeActivi
                     if (bitmapToSave != null) {
                         new SaveTwincodeBackgroundAction(this, bitmapToSave, mCallReceiver.isTransfer() ? R.string.transfert_call_view_saved_message : R.string.capture_view_qrcode_saved).start();
                     } else {
-                        toast(getString(R.string.application_operation_failure));
+                        toast(getString(org.twinlife.twinme.android.R.string.application_operation_failure));
                     }
                 });
             }

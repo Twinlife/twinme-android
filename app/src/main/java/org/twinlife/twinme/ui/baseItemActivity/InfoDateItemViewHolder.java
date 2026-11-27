@@ -18,10 +18,12 @@ import android.widget.TextView;
 import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinme.skin.CircularImageDescriptor;
 import org.twinlife.twinme.skin.Design;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
+import androidx.annotation.NonNull;
 import org.twinlife.twinme.utils.CircularImageView;
 import org.twinlife.twinme.utils.CommonUtils;
 
-class InfoDateItemViewHolder extends BaseItemViewHolder {
+class InfoDateItemViewHolder extends AbstractViewHolder {
 
     private static final int DATE_COLOR = Color.argb(255, 119, 138, 159);
 
@@ -36,12 +38,16 @@ class InfoDateItemViewHolder extends BaseItemViewHolder {
         ITEM_VIEW_HEIGHT = (int) (DESIGN_ITEM_VIEW_HEIGHT * Design.HEIGHT_RATIO);
     }
 
+    private final BaseItemActivity mBaseItemActivity;
+
     private final CircularImageView mAvatarView;
     private final TextView mNameView;
     private final TextView mDateTextView;
 
     InfoDateItemViewHolder(BaseItemActivity baseItemActivity, View view) {
-        super(baseItemActivity, view);
+        super(view, R.id.base_info_date_item_container_view, R.id.base_item_activity_info_date_item_separator);
+
+        mBaseItemActivity = baseItemActivity;
 
         ViewGroup.LayoutParams layoutParams = view.getLayoutParams();
         layoutParams.height = ITEM_VIEW_HEIGHT;
@@ -75,8 +81,7 @@ class InfoDateItemViewHolder extends BaseItemViewHolder {
         marginLayoutParams.rightMargin = (int) (DESIGN_HORIZONTAL_MARGIN * Design.WIDTH_RATIO);
     }
 
-    @Override
-    void onBind(Item item) {
+    void onBind(@NonNull Item item) {
 
         if (!(item instanceof InfoDateItem)) {
             return;
@@ -97,42 +102,42 @@ class InfoDateItemViewHolder extends BaseItemViewHolder {
             case SENT:
                 long createdTimestamp = infoDateItem.getItem().getCreatedTimestamp();
                 if (createdTimestamp > 0) {
-                    mDateTextView.setText(CommonUtils.formatItemInterval(getBaseItemActivity(), createdTimestamp));
+                    mDateTextView.setText(CommonUtils.formatItemInterval(mBaseItemActivity, createdTimestamp));
                 }
                 break;
 
             case RECEIVED:
                 long receivedTimestamp = infoDateItem.getItem().getReceivedTimestamp();
                 if (receivedTimestamp > 0) {
-                    mDateTextView.setText(CommonUtils.formatItemInterval(getBaseItemActivity(), receivedTimestamp));
+                    mDateTextView.setText(CommonUtils.formatItemInterval(mBaseItemActivity, receivedTimestamp));
                 }
                 break;
 
             case SEEN:
                 long readTimestamp = infoDateItem.getItem().getReadTimestamp();
                 if (readTimestamp > 0) {
-                    mDateTextView.setText(CommonUtils.formatItemInterval(getBaseItemActivity(), readTimestamp));
+                    mDateTextView.setText(CommonUtils.formatItemInterval(mBaseItemActivity, readTimestamp));
                 }
                 break;
 
             case DELETED:
                 long peerDeletedTimestamp = infoDateItem.getItem().getPeerDeletedTimestamp();
                 if (peerDeletedTimestamp > 0) {
-                    mDateTextView.setText(CommonUtils.formatItemInterval(getBaseItemActivity(), peerDeletedTimestamp));
+                    mDateTextView.setText(CommonUtils.formatItemInterval(mBaseItemActivity, peerDeletedTimestamp));
                 }
                 break;
 
             case UPDATED:
                 long updatedTimestamp = infoDateItem.getItem().getUpdatedTimestamp();
                 if (updatedTimestamp > 0) {
-                    mDateTextView.setText(CommonUtils.formatItemInterval(getBaseItemActivity(), updatedTimestamp));
+                    mDateTextView.setText(CommonUtils.formatItemInterval(mBaseItemActivity, updatedTimestamp));
                 }
                 break;
 
             case EPHEMERAL:
                 long timeInterval = infoDateItem.getItem().getReadTimestamp() + infoDateItem.getItem().getExpireTimeout();
                 if (timeInterval > 0) {
-                    mDateTextView.setText(CommonUtils.formatItemInterval(getBaseItemActivity(), timeInterval));
+                    mDateTextView.setText(CommonUtils.formatItemInterval(mBaseItemActivity, timeInterval));
                 }
 
                 break;

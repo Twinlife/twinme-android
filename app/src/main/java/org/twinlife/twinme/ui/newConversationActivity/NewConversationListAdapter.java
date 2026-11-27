@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2020 twinlife SA.
+ *  Copyright (c) 2020-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -28,6 +28,8 @@ import org.twinlife.twinme.skin.Design;
 import org.twinlife.twinme.ui.contacts.AddContactViewHolder;
 import org.twinlife.twinme.ui.users.UIContact;
 import org.twinlife.twinme.ui.users.UIContactViewHolder;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
+import org.twinlife.twinme.ui.viewHolders.SeparatorViewHolder;
 import org.twinlife.twinme.utils.SectionTitleViewHolder;
 
 import java.util.ArrayList;
@@ -60,6 +62,7 @@ public class NewConversationListAdapter extends RecyclerView.Adapter<RecyclerVie
     private static final int CREATE_GROUP = 0;
     private static final int CONTACTS_TITLE = 1;
     private static final int CONTACTS = 2;
+    private static final int SEPARATOR = 3;
 
     private static final int DESIGN_ADD_ICON_SIZE = 40;
 
@@ -90,7 +93,7 @@ public class NewConversationListAdapter extends RecyclerView.Adapter<RecyclerVie
             return 1;
         }
 
-        return mUIContacts.size() + 2;
+        return mUIContacts.size() + 3;
     }
 
     @Override
@@ -100,8 +103,10 @@ public class NewConversationListAdapter extends RecyclerView.Adapter<RecyclerVie
         }
 
         if (position == 0) {
-            return CREATE_GROUP;
+            return SEPARATOR;
         } else if (position == 1) {
+            return CREATE_GROUP;
+        } else if (position == 2) {
             return CONTACTS_TITLE;
         } else {
             return CONTACTS;
@@ -114,13 +119,11 @@ public class NewConversationListAdapter extends RecyclerView.Adapter<RecyclerVie
             Log.d(LOG_TAG, "getItemId: position=" + position);
         }
 
-        if (position == 0) {
+        if (position < 3) {
             return -1;
-        } else if (position == 1) {
-            return -1;
-        } else {
-            return mUIContacts.get(position - 2).getItemId();
         }
+
+        return mUIContacts.get(position - 3).getItemId();
     }
 
     @SuppressWarnings("unchecked")
@@ -130,17 +133,27 @@ public class NewConversationListAdapter extends RecyclerView.Adapter<RecyclerVie
             Log.d(LOG_TAG, "onBindViewHolder: viewHolder=" + viewHolder + " position=" + position);
         }
 
-        if (position < 2) {
-            if (position == 0 && viewHolder instanceof AddContactViewHolder) {
+        int viewType = getItemViewType(position);
+
+        if (position < 3) {
+            if (viewType == CREATE_GROUP && viewHolder instanceof AddContactViewHolder) {
                 AddContactViewHolder addContactViewHolder = (AddContactViewHolder) viewHolder;
-                addContactViewHolder.onBind(mListActivity.getString(R.string.main_view_add_group), mListActivity.getString(R.string.create_group_view_subtitle), R.drawable.groups_icon, (int) (DESIGN_ADD_ICON_SIZE * Design.HEIGHT_RATIO));
+                addContactViewHolder.onBind(mListActivity.getString(R.string.main_view_add_group), mListActivity.getString(R.string.create_group_view_subtitle), org.twinlife.twinme.android.R.drawable.groups_icon, (int) (DESIGN_ADD_ICON_SIZE * Design.HEIGHT_RATIO));
+                addContactViewHolder.configureContainer(Design.ADD_CONTAINER_BACKGROUND_COLOR, AbstractViewHolder.DisplayMode.INSET, false, false);
+            } else if (viewType == CONTACTS_TITLE && viewHolder instanceof SectionTitleViewHolder) {
+                SectionTitleViewHolder sectionTitleViewHolder = (SectionTitleViewHolder) viewHolder;
+                sectionTitleViewHolder.onBind(mListActivity.getString(org.twinlife.twinme.android.R.string.contacts_view_title), Design.WHITE_COLOR, true);
             }
             return;
         }
 
-        boolean hideSeparator = position - 1 == mUIContacts.size();
         UIContactViewHolder<UIContact> contactViewHolder = (UIContactViewHolder<UIContact>) viewHolder;
-        contactViewHolder.onBind(mListActivity, mUIContacts.get(position - 2), hideSeparator);
+        contactViewHolder.onBind(mListActivity, mUIContacts.get(position - 3), false);
+        if (contactViewHolder.hasContainer()) {
+            final boolean hasPrevious = position > 3;
+            final boolean hasNext = position + 1 < getItemCount();
+            contactViewHolder.configureContainer(Design.BOTTOM_SHEET_BACKGROUND_COLOR, AbstractViewHolder.DisplayMode.FULL_WIDTH, hasPrevious, hasNext);
+        }
     }
 
     @Override
@@ -160,12 +173,17 @@ public class NewConversationListAdapter extends RecyclerView.Adapter<RecyclerVie
         } else if (viewType == CONTACTS_TITLE) {
             convertView = inflater.inflate(R.layout.section_title_item, parent, false);
             return new SectionTitleViewHolder(convertView);
+        } else if (viewType == SEPARATOR) {
+            convertView = inflater.inflate(org.twinlife.twinme.android.R.layout.separator_item, parent, false);
+            return new SeparatorViewHolder(convertView, false);
         } else {
             convertView = inflater.inflate(mResource, parent, false);
             ViewGroup.LayoutParams layoutParams = convertView.getLayoutParams();
             layoutParams.height = mItemHeight;
             convertView.setLayoutParams(layoutParams);
-            return new UIContactViewHolder<UIContact>(mService, convertView, mNameId, mAvatarId, mTagId, mTagTitleId, 0, 0, mCertifiedId, mSeparatorId, Design.FONT_REGULAR34);
+            return new UIContactViewHolder<UIContact>(mService, convertView,
+                    org.twinlife.twinme.android.R.id.contacts_fragment_contact_item_container_view, mNameId, mAvatarId, mTagId,
+                    mTagTitleId, 0, 0, mCertifiedId, mSeparatorId, Design.FONT_REGULAR34);
         }
     }
 
