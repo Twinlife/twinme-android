@@ -22,12 +22,14 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
 import android.os.StrictMode;
+import android.os.strictmode.Violation;
 import android.provider.DocumentsContract;
 import android.provider.MediaStore;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.RequiresApi;
 
 import com.bumptech.glide.Glide;
 
@@ -57,10 +59,10 @@ import org.twinlife.twinme.models.SpaceSettings;
 import org.twinlife.twinme.notificationCenter.NotificationCenterImpl;
 import org.twinlife.twinme.services.AdminService;
 import org.twinlife.twinme.services.PeerService;
-import org.twinlife.twinme.skin.Design;
 import org.twinlife.twinme.skin.DisplayMode;
 import org.twinlife.twinme.skin.EmojiSize;
 import org.twinlife.twinme.skin.FontSize;
+import org.twinlife.twinme.ui.conversationActivity.UIReaction;
 import org.twinlife.twinme.utils.AppStateInfo;
 import org.twinlife.twinme.utils.FileInfo;
 import org.twinlife.twinme.utils.InCallInfo;
@@ -74,7 +76,9 @@ import org.twinlife.twinme.utils.update.LastVersionImpl;
 import java.io.File;
 import java.io.InputStream;
 import java.lang.ref.WeakReference;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 public class TwinmeApplicationImpl extends org.twinlife.twinme.TwinmeApplicationImpl implements TwinmeApplication, JobService.Observer {
     private static final String LOG_TAG = "TwinmeApplicationImpl";
@@ -258,7 +262,7 @@ public class TwinmeApplicationImpl extends org.twinlife.twinme.TwinmeApplication
                 
             case SERVICE_UNAVAILABLE:
             case TWINLIFE_OFFLINE:
-                message = R.string.application_not_connected;
+                message = org.twinlife.twinme.android.R.string.application_not_connected;
                 break;
 
             case WEBRTC_ERROR:
@@ -285,8 +289,12 @@ public class TwinmeApplicationImpl extends org.twinlife.twinme.TwinmeApplication
                 message = R.string.application_account_deleted;
                 break;
 
+            case DATABASE_DOWNGRADE_ERROR:
+                message = R.string.fatal_error_view_error_database_downgrade;
+                break;
+
             default:
-                message = R.string.application_operation_failure;
+                message = org.twinlife.twinme.android.R.string.application_operation_failure;
                 break;
         }
 
@@ -310,19 +318,19 @@ public class TwinmeApplicationImpl extends org.twinlife.twinme.TwinmeApplication
         int message;
         switch (errorCode) {
             case BAD_REQUEST:
-                message = R.string.application_operation_failure;
+                message = org.twinlife.twinme.android.R.string.application_operation_failure;
                 break;
 
             case FEATURE_NOT_IMPLEMENTED:
-                message = R.string.application_operation_failure;
+                message = org.twinlife.twinme.android.R.string.application_operation_failure;
                 break;
 
             case FEATURE_NOT_SUPPORTED_BY_PEER:
-                message = R.string.application_operation_failure;
+                message = org.twinlife.twinme.android.R.string.application_operation_failure;
                 break;
 
             case ITEM_NOT_FOUND:
-                message = R.string.application_operation_failure;
+                message = org.twinlife.twinme.android.R.string.application_operation_failure;
                 break;
 
             case FILE_NOT_FOUND:
@@ -334,15 +342,15 @@ public class TwinmeApplicationImpl extends org.twinlife.twinme.TwinmeApplication
                 break;
 
             case LIBRARY_ERROR:
-                message = R.string.application_operation_failure;
+                message = org.twinlife.twinme.android.R.string.application_operation_failure;
                 break;
 
             case LIBRARY_TOO_OLD:
-                message = R.string.application_operation_failure;
+                message = org.twinlife.twinme.android.R.string.application_operation_failure;
                 break;
 
             case SERVER_ERROR:
-                message = R.string.application_operation_failure;
+                message = org.twinlife.twinme.android.R.string.application_operation_failure;
                 break;
 
             case SERVICE_UNAVAILABLE:
@@ -350,11 +358,12 @@ public class TwinmeApplicationImpl extends org.twinlife.twinme.TwinmeApplication
                 break;
 
             case TWINLIFE_OFFLINE:
-                final ConnectionStatus connectionStatus = getTwinmeContext().getConnectionStatus();
+                TwinmeContext twinmeContext = getTwinmeContext();
+                final ConnectionStatus connectionStatus = twinmeContext != null ? twinmeContext.getConnectionStatus() : ConnectionStatus.NO_SERVICE;
                 if (connectionStatus == ConnectionStatus.NO_INTERNET) {
                     message = R.string.application_no_network_connectivity;
                 } else if (connectionStatus == ConnectionStatus.CONNECTING) {
-                    message = R.string.application_not_connected;
+                    message = org.twinlife.twinme.android.R.string.application_not_connected;
                 } else {
                     message = R.string.application_not_signed_in;
                 }
@@ -377,11 +386,12 @@ public class TwinmeApplicationImpl extends org.twinlife.twinme.TwinmeApplication
                 break;
 
             case NOT_AUTHORIZED_OPERATION:
+            case NO_PERMISSION:
                 message = R.string.application_not_authorized_operation;
                 break;
 
             default:
-                message = R.string.application_operation_failure;
+                message = org.twinlife.twinme.android.R.string.application_operation_failure;
                 break;
         }
 
@@ -924,6 +934,79 @@ public class TwinmeApplicationImpl extends org.twinlife.twinme.TwinmeApplication
     }
 
     //
+    // Reaction
+    //
+
+    @Override
+    public List<Integer> getReactionOrder() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "getReactionOrder");
+        }
+
+        final UIReaction.ReactionType[] reactions = UIReaction.ReactionType.values();
+        final List<Integer> order = new ArrayList<>();
+        final String savedOrder = Settings.reactionOrder.getString();
+
+        if (savedOrder != null) {
+            for (String component : savedOrder.split("-")) {
+                try {
+                    final int reaction = Integer.parseInt(component);
+                    if (reaction >= 0 && reaction < reactions.length && !order.contains(reaction)) {
+                        order.add(reaction);
+                    }
+                } catch (NumberFormatException ignored) {
+                    // Ignore invalid entries and append missing reactions below.
+                }
+            }
+        }
+
+        // Append any missing reactions to the end of the order list.
+        for (int reaction = 0; reaction < reactions.length; reaction++) {
+            if (!order.contains(reaction)) {
+                order.add(reaction);
+            }
+        }
+
+        // Save the order if it was not previously saved.
+        if (savedOrder == null) {
+            saveReactionOrder(order);
+        }
+
+        return order;
+    }
+
+    @Override
+    public void updateReactionOrder(int reaction) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "updateReactionOrder: reaction=" + reaction);
+        }
+
+        if (reaction < 0 || reaction >= UIReaction.ReactionType.values().length) {
+            return;
+        }
+
+        final List<Integer> order = getReactionOrder();
+        order.remove(Integer.valueOf(reaction));
+        order.add(0, reaction);
+        saveReactionOrder(order);
+    }
+
+    private void saveReactionOrder(List<Integer> order) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "saveReactionOrder: order=" + order);
+        }
+
+        final StringBuilder builder = new StringBuilder();
+        for (int i = 0; i < order.size(); i++) {
+            if (i > 0) {
+                builder.append("-");
+            }
+            builder.append(order.get(i));
+        }
+        Settings.reactionOrder.setString(builder.toString()).save();
+    }
+
+    //
     // Backup
     //
 
@@ -982,6 +1065,28 @@ public class TwinmeApplicationImpl extends org.twinlife.twinme.TwinmeApplication
         if (Settings.firstInstallationBackupDate.getLong() == 0) {
             Settings.firstInstallationBackupDate.setLong(new Date().getTime() / 1000).save();
         }
+    }
+
+    //
+    // Authentication Section
+    //
+
+    @Override
+    public boolean showAuthenticationSection() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "showAuthenticationSection");
+        }
+
+        return Settings.showAuthenticationSection.getBoolean();
+    }
+
+    @Override
+    public void setAuthenticationSectionVisibility(boolean value) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "setAuthenticationSectionVisibility: " + value);
+        }
+
+        Settings.showAuthenticationSection.setBoolean(value).save();
     }
 
     //
@@ -1096,6 +1201,13 @@ public class TwinmeApplicationImpl extends org.twinlife.twinme.TwinmeApplication
 
         if (org.twinlife.twinlife.BuildConfig.ENABLE_CHECKS) {
             StrictMode.enableDefaults();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                // Replace the enableDefaults() thread policy to filter violations reported by system code.
+                StrictMode.setThreadPolicy(new StrictMode.ThreadPolicy.Builder()
+                        .detectAll()
+                        .penaltyListener(Runnable::run, TwinmeApplicationImpl::onThreadViolation)
+                        .build());
+            }
             StrictMode.setVmPolicy(new StrictMode.VmPolicy.Builder()
                     .detectLeakedClosableObjects()
                     .detectLeakedSqlLiteObjects()
@@ -1156,10 +1268,9 @@ public class TwinmeApplicationImpl extends org.twinlife.twinme.TwinmeApplication
 
         final JobService jobService = mJobService;
         mIsInBackground = true;
-        Date mAppBackgroundDate = new Date();
         boolean isIdle = jobService == null || jobService.isIdle();
         if (!isIdle && !CallService.isRunning()) {
-            PeerService.startService(this, 0, System.currentTimeMillis());
+            PeerService.startService(this, -1, System.currentTimeMillis());
         }
     }
 
@@ -1686,5 +1797,26 @@ public class TwinmeApplicationImpl extends org.twinlife.twinme.TwinmeApplication
         synchronized (this) {
             mCurrentActivity = new WeakReference<>(activity);
         }
+    }
+
+    /**
+     * StrictMode thread policy listener: ignore violations raised by system code executed on our
+     * behalf through a Binder call (for example, Samsung Knox reading its database in
+     * PackageManagerService while we call startActivity()).  We cannot fix them.
+     *
+     * @param violation the violation.
+     */
+    @RequiresApi(api = Build.VERSION_CODES.P)
+    private static void onThreadViolation(@NonNull Violation violation) {
+
+        for (StackTraceElement element : violation.getStackTrace()) {
+            final String className = element.getClassName();
+            if (className.startsWith("com.android.server.") || className.startsWith("com.samsung.")) {
+                return;
+            }
+        }
+
+        // Same tag and message as StrictMode penaltyLog().
+        Log.d("StrictMode", "StrictMode policy violation", violation);
     }
 }

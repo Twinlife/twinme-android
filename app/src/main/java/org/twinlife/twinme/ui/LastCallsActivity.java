@@ -630,7 +630,7 @@ public class LastCallsActivity extends AbstractTwinmeActivity implements CallsSe
         deleteConfirmView.show();
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void resetCalls() {
@@ -705,7 +705,7 @@ public class LastCallsActivity extends AbstractTwinmeActivity implements CallsSe
                 premiumFeatureConfirmView.show();
 
                 int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-                setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+                setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
             }
         }
     }
@@ -771,7 +771,7 @@ public class LastCallsActivity extends AbstractTwinmeActivity implements CallsSe
         callAgainConfirmView.show();
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void onUICallDeleteClick(UICall uiCall) {

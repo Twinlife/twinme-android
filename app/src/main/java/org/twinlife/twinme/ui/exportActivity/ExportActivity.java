@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2023-2025 twinlife SA.
+ *  Copyright (c) 2023-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -31,6 +31,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.twinlife.device.android.twinme.R;
+import org.twinlife.twinlife.ErrorCode;
 import org.twinlife.twinlife.util.Logger;
 import org.twinlife.twinlife.util.Utils;
 import org.twinlife.twinme.export.ExportService;
@@ -42,7 +43,6 @@ import org.twinlife.twinme.ui.Intents;
 import org.twinlife.twinme.ui.Settings;
 import org.twinlife.twinme.ui.premiumServicesActivity.PremiumFeatureConfirmView;
 import org.twinlife.twinme.ui.premiumServicesActivity.UIPremiumFeature;
-import org.twinlife.twinme.ui.settingsActivity.UISetting;
 import org.twinlife.twinme.utils.AbstractBottomSheetView;
 import org.twinlife.twinme.utils.FileInfo;
 
@@ -86,9 +86,9 @@ public class ExportActivity extends AbstractTwinmeActivity {
                 }
             }
 
-            final String message = intent.getStringExtra(ExportService.MESSAGE_ERROR);
-            if (message != null) {
-                ExportActivity.this.onError(message);
+            final ErrorCode errorCode = (ErrorCode) intent.getSerializableExtra(ExportService.MESSAGE_ERROR_CODE);
+            if (errorCode != null) {
+                ExportActivity.this.onError(errorCode);
             }
         }
     }
@@ -107,6 +107,8 @@ public class ExportActivity extends AbstractTwinmeActivity {
     private Uri mExportUri;
     @Nullable
     private String mExportName;
+    @Nullable
+    private ErrorCode mExportError;
 
     //
     // Override TwinmeActivityImpl methods
@@ -206,12 +208,6 @@ public class ExportActivity extends AbstractTwinmeActivity {
         }
     }
 
-    public void onEditSetting(@NonNull UISetting<String> setting, String value) {
-        if (DEBUG) {
-            Log.d(LOG_TAG, "onEditSetting: setting=" + setting + " value=" + value);
-        }
-    }
-
     public void onActionClick() {
         if (DEBUG) {
             Log.d(LOG_TAG, "onActionClick");
@@ -249,7 +245,7 @@ public class ExportActivity extends AbstractTwinmeActivity {
         premiumFeatureConfirmView.show();
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     public boolean isExportInProgress() {
@@ -345,28 +341,35 @@ public class ExportActivity extends AbstractTwinmeActivity {
             return;
         }
 
+        if (state == ExportState.EXPORT_ERROR) {
+            return;
+        }
+
         mIsExportInProgress = state == ExportState.EXPORT_EXPORTING;
         if (mIsExportInProgress) {
             // We are exporting now, show the progress bar.
             mExportAdapter.setExportProgress(progress);
         }
-        
-        if (state == ExportState.EXPORT_WAIT && mExportName == null) {
-            prepareExport();
-        }
 
+        // Keep the export name reported by the service before checking it, otherwise
+        // we ask the service to prepare the export a second time.
         if (exportName != null) {
             mExportName = exportName;
+        }
+        if (state == ExportState.EXPORT_WAIT && mExportName == null) {
+            prepareExport();
         }
         updateContent(stats);
     }
 
-    public void onError(@NonNull String message) {
+    private void onError(@NonNull ErrorCode errorCode) {
         if (DEBUG) {
-            Log.d(LOG_TAG, "onError: " + message);
+            Log.d(LOG_TAG, "onError: " + errorCode);
         }
 
-        Log.e(LOG_TAG, "OOPS: " + message);
+        mExportError = errorCode;
+        String message = getTwinmeApplication().errorToString(errorCode);
+        showAlertMessageView(R.id.export_activity_layout, getString(org.twinlife.twinme.android.R.string.deleted_account_view_warning), message, false, this::finish);
     }
 
     //

@@ -102,7 +102,7 @@ public class MenuBackupAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
 
         if (viewType == INFO && viewHolder instanceof BackupInfoViewHolder) {
             BackupInfoViewHolder backupInfoViewHolder = (BackupInfoViewHolder) viewHolder;
-            backupInfoViewHolder.onBind(mBackupName, Design.POPUP_BACKGROUND_COLOR);
+            backupInfoViewHolder.onBind(mBackupName, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         } else {
             MenuIconViewHolder menuIconViewHolder = (MenuIconViewHolder) viewHolder;
 

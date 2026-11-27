@@ -39,6 +39,8 @@ public abstract class AbstractSettingsActivity extends AbstractTwinmeActivity {
                 } else {
                     SoundEffect.disposeSounds();
                 }
+            } else if (setting.isSetting(Settings.displayNotificationSender)) {
+                getTwinmeContext().setDynamicShortcuts();
             }
         }
     }

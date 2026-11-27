@@ -106,7 +106,7 @@ public class GroupCapabilitiesActivity extends AbstractCapabilitiesActivity impl
                 mCapabilities.setSchedule(schedule);
             }
 
-            mGroupService.updateGroup(null, null, null, null, mCapabilities);
+            mGroupService.updateGroup(mCapabilities);
         }
 
         super.onPause();

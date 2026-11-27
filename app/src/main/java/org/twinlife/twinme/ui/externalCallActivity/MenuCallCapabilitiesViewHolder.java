@@ -39,7 +39,7 @@ public class MenuCallCapabilitiesViewHolder extends RecyclerView.ViewHolder {
         ViewGroup.LayoutParams layoutParams = view.getLayoutParams();
         layoutParams.height = ITEM_VIEW_HEIGHT;
         view.setLayoutParams(layoutParams);
-        view.setBackgroundColor(Design.POPUP_BACKGROUND_COLOR);
+        view.setBackgroundColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
 
         mSwitchView = view.findViewById(R.id.menu_call_capabilities_item_checkbox);
         Design.updateTextFont(mSwitchView, Design.FONT_REGULAR32);
@@ -81,7 +81,7 @@ public class MenuCallCapabilitiesViewHolder extends RecyclerView.ViewHolder {
 
     private void updateColor() {
 
-        itemView.setBackgroundColor(Design.POPUP_BACKGROUND_COLOR);
+        itemView.setBackgroundColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         mSwitchView.setTextColor(Design.FONT_COLOR_DEFAULT);
     }
 }

@@ -152,10 +152,13 @@ public class UIMigrationStateItem {
             case TERMINATED:
                 if (state == AccountMigrationService.State.TERMINATE) {
                     mMigrationStateItemState = MigrationStateItemState.IN_PROGRESS;
+                    mSpannedSubTitle = null;
                 } else if (state != null && state.ordinal() < AccountMigrationService.State.TERMINATE.ordinal()) {
                     mMigrationStateItemState = MigrationStateItemState.PENDING;
+                    mSpannedSubTitle = null;
                 } else if (state == AccountMigrationService.State.TERMINATED) {
                     mMigrationStateItemState = MigrationStateItemState.DONE;
+                    mSubTitle = context.getString(R.string.account_migration_view_success_message);
                 }
                 break;
         }
@@ -213,7 +216,7 @@ public class UIMigrationStateItem {
                 mTitle = context.getString(R.string.account_migration_view_state_canceled);
                 mSubTitle = context.getString(R.string.account_migration_view_cancel_message);
             } else {
-                mTitle = context.getString(R.string.account_migration_view_success_message);
+                mTitle = String.format(Locale.getDefault(), "%d %%", 100);
                 mSubTitle = context.getString(R.string.account_migration_view_close_message);
             }
         } else if (state == AccountMigrationService.State.ERROR) {
@@ -227,7 +230,7 @@ public class UIMigrationStateItem {
                         status.getErrorCode() == null ? -1 : status.getErrorCode().ordinal());
             }
         } else if (state == AccountMigrationService.State.STOPPED) {
-            mTitle = context.getString(R.string.account_migration_view_success_message);
+            mTitle = String.format(Locale.getDefault(), "%d %%", 100);
             mSubTitle = context.getString(R.string.account_migration_view_close_message);
         } else {
             double progressPercent = status.getProgress();
@@ -236,7 +239,7 @@ public class UIMigrationStateItem {
             } else if (progressPercent <= 0.0) {
                 mTitle = "0%";
             } else {
-                mTitle = "100%";
+                mTitle = String.format(Locale.getDefault(), "%d %%", 100);
             }
         }
     }

@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2024 twinlife SA.
+ *  Copyright (c) 2024-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -17,34 +17,34 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.twinlife.device.android.twinme.R;
+import org.twinlife.twinme.skin.Design;
 import org.twinlife.twinme.ui.rooms.InformationViewHolder;
-import org.twinlife.twinme.utils.SectionTitleViewHolder;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
+import org.twinlife.twinme.ui.viewHolders.SeparatorViewHolder;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class SettingsGroupAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
-    private static final String LOG_TAG = "CapabilitiesAdapter";
+    private static final String LOG_TAG = "SettingsGroupAdapter";
     private static final boolean DEBUG = false;
 
+    @NonNull
     private final SettingsGroupActivity mActivity;
-
-    private final static int ITEM_COUNT = 8;
-
-    private static final int POSITION_ALLOW_INVITATION = 0;
-    private static final int POSITION_ALLOW_INVITATION_INFORMATION = 1;
-    private static final int POSITION_SECTION_ALLOW_MESSAGE = 2;
-    private static final int POSITION_ALLOW_MESSAGE = 3;
-    private static final int POSITION_ALLOW_MESSAGE_INFORMATION = 4;
-    private static final int POSITION_SECTION_INVITE_MEMBER_AS_CONTACT = 5;
-    private static final int POSITION_INVITE_MEMBER_AS_CONTACT = 6;
-    private static final int POSITION_INVITE_MEMBER_AS_CONTACT_INFORMATION = 7;
+    @NonNull
+    private final List<UISettingGroupItem> mItems = new ArrayList<>();
 
     private static final int SWITCH = 1;
-    private static final int SECTION = 2;
+    private static final int SEPARATOR = 2;
     private static final int INFO = 3;
+    private static final int HEADER = 4;
 
-    public SettingsGroupAdapter(SettingsGroupActivity activity) {
+
+    public SettingsGroupAdapter(@NonNull final SettingsGroupActivity activity) {
 
         mActivity = activity;
         setHasStableIds(true);
+        loadItems();
     }
 
     @Override
@@ -53,7 +53,7 @@ public class SettingsGroupAdapter extends RecyclerView.Adapter<RecyclerView.View
             Log.d(LOG_TAG, "getItemCount");
         }
 
-        return ITEM_COUNT;
+        return mItems.size();
     }
 
     @Override
@@ -62,12 +62,19 @@ public class SettingsGroupAdapter extends RecyclerView.Adapter<RecyclerView.View
             Log.d(LOG_TAG, "getItemViewType: " + position);
         }
 
-        if (position == POSITION_SECTION_ALLOW_MESSAGE || position == POSITION_SECTION_INVITE_MEMBER_AS_CONTACT) {
-            return SECTION;
-        } else if (position == POSITION_ALLOW_INVITATION_INFORMATION || position == POSITION_ALLOW_MESSAGE_INFORMATION || position == POSITION_INVITE_MEMBER_AS_CONTACT_INFORMATION) {
-            return INFO;
-        } else {
-            return SWITCH;
+        UISettingGroupItem item = mItems.get(position);
+        switch (item.getType()) {
+            case SEPARATOR:
+                return SEPARATOR;
+
+            case HEADER:
+                return HEADER;
+
+            case INFO:
+                return INFO;
+
+            default:
+                return SWITCH;
         }
     }
 
@@ -77,47 +84,64 @@ public class SettingsGroupAdapter extends RecyclerView.Adapter<RecyclerView.View
             Log.d(LOG_TAG, "onBindViewHolder: viewHolder=" + viewHolder + " position=" + position);
         }
 
-        int viewType = getItemViewType(position);
+        final UISettingGroupItem item = mItems.get(position);
+        final int viewType = getItemViewType(position);
 
         if (viewType == SWITCH && viewHolder instanceof SettingsGroupViewHolder) {
             SettingsGroupViewHolder settingsGroupViewHolder = (SettingsGroupViewHolder) viewHolder;
 
-            boolean isSelected = false;
-            String title = "";
-            int switchTag = 0;
+            final int switchTag;
+            final boolean isSelected;
+            switch (item.getType()) {
+                case ALLOW_INVITATION:
+                    switchTag = SettingsGroupActivity.ALLOW_INVITATION_SWITCH;
+                    isSelected = mActivity.allowInvitation();
+                    break;
 
-            if (position == POSITION_ALLOW_INVITATION) {
-                title = mActivity.getString(R.string.create_group_view_member_allow_invitation_title);
-                switchTag = SettingsGroupActivity.ALLOW_INVITATION_SWITCH;
-                isSelected = mActivity.allowInvitation();
-            } else if (position == POSITION_ALLOW_MESSAGE) {
-                title = mActivity.getString(R.string.create_group_view_member_allow_post_title);
-                switchTag = SettingsGroupActivity.ALLOW_MESSAGE_SWITCH;
-                isSelected = mActivity.allowMessage();
-            } else if (position == POSITION_INVITE_MEMBER_AS_CONTACT) {
-                title = mActivity.getString(R.string.create_group_view_member_allow_invite_member_as_contact_title);
-                switchTag = SettingsGroupActivity.ALLOW_INVITE_MEMBER_AS_CONTACT_SWITCH;
-                isSelected = mActivity.allowInviteMemberAsContact();
+                case ALLOW_MESSAGE:
+                    switchTag = SettingsGroupActivity.ALLOW_MESSAGE_SWITCH;
+                    isSelected = mActivity.allowMessage();
+                    break;
+
+                case INVITE_MEMBER_AS_CONTACT:
+                    switchTag = SettingsGroupActivity.ALLOW_INVITE_MEMBER_AS_CONTACT_SWITCH;
+                    isSelected = mActivity.allowInviteMemberAsContact();
+                    break;
+
+                default:
+                    return;
             }
 
-            settingsGroupViewHolder.onBind(title, switchTag, isSelected);
-        } else if (viewType == SECTION && viewHolder instanceof SectionTitleViewHolder) {
-            SectionTitleViewHolder sectionTitleViewHolder = (SectionTitleViewHolder) viewHolder;
-            sectionTitleViewHolder.onBind("", false);
+            settingsGroupViewHolder.onBind(item.getText(), switchTag, isSelected);
+            settingsGroupViewHolder.configureContainer(Design.BOTTOM_SHEET_BACKGROUND_COLOR,
+                    AbstractViewHolder.DisplayMode.INSET, false, false);
         } else if (viewType == INFO && viewHolder instanceof InformationViewHolder) {
             InformationViewHolder informationViewHolder = (InformationViewHolder) viewHolder;
-
-            String text = "";
-            if (position == POSITION_ALLOW_INVITATION_INFORMATION) {
-                text = mActivity.getString(R.string.create_group_view_member_allow_invitation_message);
-            } else if (position == POSITION_ALLOW_MESSAGE_INFORMATION) {
-                text = mActivity.getString(R.string.create_group_view_member_allow_post_message);
-            } else if (position == POSITION_INVITE_MEMBER_AS_CONTACT_INFORMATION) {
-                text = mActivity.getString(R.string.create_group_view_member_allow_invite_member_as_contact_message);
-            }
-
-            informationViewHolder.onBind(text, false);
+            informationViewHolder.onBind(item.getText(), false);
         }
+    }
+
+    private void loadItems() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "loadItems");
+        }
+
+        mItems.clear();
+        mItems.add(new UISettingGroupItem(UISettingGroupItem.Type.HEADER, ""));
+        mItems.add(new UISettingGroupItem(UISettingGroupItem.Type.ALLOW_INVITATION,
+                mActivity.getString(R.string.create_group_view_member_allow_invitation_title)));
+        mItems.add(new UISettingGroupItem(UISettingGroupItem.Type.INFO,
+                mActivity.getString(R.string.create_group_view_member_allow_invitation_message)));
+        mItems.add(new UISettingGroupItem(UISettingGroupItem.Type.SEPARATOR, ""));
+        mItems.add(new UISettingGroupItem(UISettingGroupItem.Type.ALLOW_MESSAGE,
+                mActivity.getString(R.string.create_group_view_member_allow_post_title)));
+        mItems.add(new UISettingGroupItem(UISettingGroupItem.Type.INFO,
+                mActivity.getString(R.string.create_group_view_member_allow_post_message)));
+        mItems.add(new UISettingGroupItem(UISettingGroupItem.Type.SEPARATOR, ""));
+        mItems.add(new UISettingGroupItem(UISettingGroupItem.Type.INVITE_MEMBER_AS_CONTACT,
+                mActivity.getString(R.string.create_group_view_member_allow_invite_member_as_contact_title)));
+        mItems.add(new UISettingGroupItem(UISettingGroupItem.Type.INFO,
+                mActivity.getString(R.string.create_group_view_member_allow_invite_member_as_contact_message)));
     }
 
     @Override
@@ -130,9 +154,9 @@ public class SettingsGroupAdapter extends RecyclerView.Adapter<RecyclerView.View
         LayoutInflater inflater = mActivity.getLayoutInflater();
         View convertView;
 
-        if (viewType == SECTION) {
-            convertView = inflater.inflate(R.layout.section_title_item, parent, false);
-            return new SectionTitleViewHolder(convertView);
+        if (viewType == SEPARATOR || viewType == HEADER) {
+            convertView = inflater.inflate(org.twinlife.twinme.android.R.layout.separator_item, parent, false);
+            return new SeparatorViewHolder(convertView, viewType == SEPARATOR);
         } else if (viewType == INFO) {
             convertView = inflater.inflate(R.layout.settings_room_activity_information_item, parent, false);
             return new InformationViewHolder(convertView);

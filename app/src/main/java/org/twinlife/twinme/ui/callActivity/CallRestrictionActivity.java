@@ -94,7 +94,7 @@ public class CallRestrictionActivity extends AbstractTwinmeActivity {
         layoutParams.width = (int) (DESIGN_CONTENT_VIEW_WIDTH * Design.WIDTH_RATIO);
         marginLayoutParams.topMargin = (int) (DESIGN_CONTENT_VIEW_TOP_MARGIN * Design.HEIGHT_RATIO);
         ShapeDrawable popupViewBackground = new ShapeDrawable(new RoundRectShape(outerRadii, null, null));
-        popupViewBackground.getPaint().setColor(Design.POPUP_BACKGROUND_COLOR);
+        popupViewBackground.getPaint().setColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         popupViewBackground.getPaint().setShadowLayer(DESIGN_SHADOW_RADIUS, 0, DESIGN_SHADOW_OFFSET, DESIGN_SHADOW_COLOR);
         contentView.setBackground(popupViewBackground);
 

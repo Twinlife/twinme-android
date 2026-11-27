@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2023 twinlife SA.
+ *  Copyright (c) 2023-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -13,13 +13,13 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
 
 import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinme.skin.Design;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 import org.twinlife.twinme.utils.RoundedView;
 
-public class StorageViewHolder extends RecyclerView.ViewHolder {
+public class StorageViewHolder extends AbstractViewHolder {
 
     private static final float DESIGN_VIEW_HEIGHT = 50f;
 
@@ -29,12 +29,11 @@ public class StorageViewHolder extends RecyclerView.ViewHolder {
 
     public StorageViewHolder(@NonNull View view) {
 
-        super(view);
+        super(view, R.id.cleanup_activity_storage_item_container_view);
 
         ViewGroup.LayoutParams layoutParams = view.getLayoutParams();
         layoutParams.height = (int) (DESIGN_VIEW_HEIGHT * Design.HEIGHT_RATIO);
         view.setLayoutParams(layoutParams);
-        view.setBackgroundColor(Design.WHITE_COLOR);
 
         mTitleView = view.findViewById(R.id.cleanup_activity_storage_item_title_view);
         Design.updateTextFont(mTitleView, Design.FONT_REGULAR32);
@@ -54,12 +53,5 @@ public class StorageViewHolder extends RecyclerView.ViewHolder {
 
         mColorView.setBorder(1, storage.getBorderColor());
         mColorView.setColor(storage.getBackgroundColor());
-
-        updateColor();
-    }
-
-    private void updateColor() {
-
-        itemView.setBackgroundColor(Design.WHITE_COLOR);
     }
 }

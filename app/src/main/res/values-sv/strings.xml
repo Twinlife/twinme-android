@@ -23,11 +23,6 @@
     <string name="application_color">Färg</string>
     <string name="application_configuration">Konfiguration</string>
     <string name="application_confirm_deletion">Bekräfta borttagningen</string>
-    <string name="application_connected">Säker anslutning aktiverad.</string>
-    <string name="application_connection_status_no_network">Ingen internetuppkoppling.</string>
-    <string name="application_connection_status_no_network_message">Kontrollera din nätverksanslutning.</string>
-    <string name="application_connection_status_no_services">Ingen tillgång till tjänsten.</string>
-    <string name="application_connection_status_no_services_message">Prova att använda ett VPN.</string>
     <string name="application_contact_not_found">Den här kontakten har raderat den här relationen med dig och är inte längre nåbar.</string>
     <string name="application_continue_without_premium_services">Fortsätt utan premiumtjänster</string>
     <string name="application_create_group_no_profile">Du måste fylla i en profil som representerar dig i den här gruppen. Fortsätt?</string>
@@ -60,26 +55,15 @@
     <string name="application_name_hint">Namn</string>
     <string name="application_network_connecting">Anslutning till twinme tjänsten</string>
     <string name="application_network_connectivity">Nätverksanslutning finns</string>
-    <string name="application_network_status_airplane_message">Flygplansläge är aktiverat.</string>
-    <string name="application_network_status_airplane_resolution">Avaktivera flygplansläge och anslut till ett Wi-Fi eller mobilnät.</string>
     <string name="application_network_status_connected_no_internet">Ingen nätverksåtkomst till twinme tjänsten.</string>
-    <string name="application_network_status_connected_resolution">Försök att ansluta till ett annat nätverk.</string>
-    <string name="application_network_status_connection_timeout">Det går inte att etablera en Internet-anslutning.</string>
-    <string name="application_network_status_no_internet">Ingen internetanslutning.</string>
-    <string name="application_network_status_wifi_disabled">Wi-Fi är inaktiverat.</string>
-    <string name="application_network_status_wifi_disabled_no_mobile">Wi-Fi är inaktiverat och det finns ingen mobil Internet-anslutning.</string>
-    <string name="application_network_status_wifi_disabled_no_mobile_resolution">Slå på Wi-Fi.</string>
-    <string name="application_network_status_wifi_disabled_resolution">Slå på Wi-Fi eller aktivera en mobil Internet-anslutning.</string>
     <string name="application_new_feature">Ny!</string>
     <string name="application_no">Nej</string>
     <string name="application_no_network_connectivity">Ingen nätverksanslutning</string>
     <string name="application_no_service">Ingen service</string>
     <string name="application_not_authorized_operation">Handling är inte tillåten</string>
     <string name="application_not_authorized_operation_by_your_contact">Drift inte godkänd av din kontakt.</string>
-    <string name="application_not_connected">Säker anslutning pågår…</string>
     <string name="application_not_signed_in">Inte ansluten till twinme-tjänsten</string>
     <string name="application_now">Nu</string>
-    <string name="application_operation_failure">Handlingen misslyckades</string>
     <string name="application_operation_irreversible">Denna operation är oåterkallelig</string>
     <string name="application_permission_camera">Tillstånd för att komma åt kameran krävs för att ta ett nytt foto eller video.</string>
     <string name="application_permission_scan_code">Behörighet att komma åt kameran är nödvändig för att skanna en QR-kod.</string>
@@ -309,6 +293,7 @@
     <string name="backup_view_content_info">Säkerhetskopior inkluderar inte konversationer, aviseringar och historik.</string>
     <string name="backup_view_copy_clipboard">Kopiera till urklipp</string>
     <string name="backup_view_error_words">De angivna orden tillåter inte att säkerhetskopian dekrypteras.</string>
+    <string name="backup_view_empty_database_error">Det finns inga data att säkerhetskopiera.</string>
     <string name="backup_view_generate_key">Generera en ny krypteringsnyckel</string>
     <string name="backup_view_generate_word">Generera</string>
     <string name="backup_view_last_backup">Senaste säkerhetskopiering på %1$s</string>
@@ -340,6 +325,8 @@
     <string name="calls_view_all_call_segmented_control">Allt</string>
     <string name="calls_view_call_again_message">Vill du ringa tillbaka %1$s?</string>
     <string name="calls_view_call_again_title">Ring tillbaka</string>
+    <string name="calls_view_create_call_link_title">Skapa samtalslänkar</string>
+    <string name="calls_view_create_call_link_subtitle">Ta emot externa samtal eller överför ett samtal till en webbläsare.</string>
     <string name="calls_view_create_link">Skapa en \"click-to-call\"-länk</string>
     <string name="calls_view_incoming_call">Inkommande samtal</string>
     <string name="calls_view_missed_call">Missat samtal</string>
@@ -466,7 +453,6 @@
     <string name="contacts_view_add_contact_subtitle">Bjud in någon att skanna din inbjudningskod, eller skanna deras...</string>
     <string name="contacts_view_invite_contact_title">Bjud in kontakter</string>
     <string name="contacts_view_scan_contact_title">Skanna eller ange en inbjudningskod</string>
-    <string name="contacts_view_title">Kontakter</string>
 
     <!-- ConversationActivity -->
     <string name="conversation_view_audio_call">Röst samtal</string>
@@ -503,7 +489,6 @@
     <string name="conversation_view_menu_item_view_copy_title">Kopia</string>
     <string name="conversation_view_menu_item_view_delete_title">Ta bort</string>
     <string name="conversation_view_menu_item_view_forward_title">Överföring</string>
-    <string name="conversation_view_menu_item_view_info_title">Info</string>
     <string name="conversation_view_menu_item_view_operation_not_allowed">Drift är inte tillåten av avsändaren</string>
     <string name="conversation_view_menu_item_view_reply_title">Svar</string>
     <string name="conversation_view_menu_item_view_save_message">Räddad!</string>
@@ -512,6 +497,7 @@
     <string name="conversation_view_message">Skriv ett meddelande</string>
     <string name="conversation_view_photo_camera">Fotokamera</string>
     <string name="conversation_view_record_confirm_send_record">Tryck igen för att skicka</string>
+    <string name="conversation_view_record_micro_already_in_use">Inspelning ej möjlig; mikrofonen används redan av en annan tjänst eller applikation.</string>
     <string name="conversation_view_record_start_record">Tryck och håll för att spela in</string>
     <string name="conversation_view_record_title">Spela in</string>
     <string name="conversation_view_reduce_menu_lower">Standard</string>
@@ -558,6 +544,8 @@
     <string name="conversations_view_no_conversation_message">End-to-end-krypterade meddelanden utbyts i peer-to-peer, direkt från enhet till enhet, utan en mellanliggande distributionsserver = inga spår i molnet.</string>
     <string name="conversations_view_no_result_found">Inga resultat hittades för \'%1$s\'.</string>
     <string name="conversations_view_start">Starta en konversation</string>
+    <string name="conversations_view_start_subtitle">Starta en konversation med en av dina kontakter eller skapa en grupp.</string>
+    <string name="conversations_view_start_title">Starta en konversation</string>
     <string name="conversations_view_title">Samtal</string>
     <string name="conversations_view_you">Du</string>
 
@@ -718,6 +706,7 @@
 
     <!-- FatalErrorActivity -->
     <string name="fatal_error_view_error_code_message">Allvarligt fel, kod %1$d.\nStarta om programmet och rapportera problemet via ett feedbackmeddelande om du kan. Ursäkta besväret.</string>
+    <string name="fatal_error_view_error_database_downgrade">Du måste uppdatera applikationen för att komma åt dess data, eftersom den aktuella versionen inte har stöd för detta.</string>
     <string name="fatal_error_view_error_message">Felaktigt fel: %1$s&lt;br /&gt;
         Du måste stänga applikationen.</string>
 
@@ -847,7 +836,7 @@
     <string name="notification_center_cancel">Avfärda</string>
     <string name="notification_center_cleanup_conversation">Några gamla meddelanden har raderats.</string>
     <string name="notification_center_conference_join_call">En deltagare gick med i samtalet.</string>
-    <string name="notification_center_connection_request">Zahteva za povezavo</string>
+    <string name="notification_center_connection_request">Anslutningsbegäran</string>
     <string name="notification_center_deleted_contact">Kontakt borttagen</string>
     <string name="notification_center_file_message">Ditt profilnamn är</string>
     <string name="notification_center_file_message_received">Ny fil</string>
@@ -918,6 +907,7 @@
     <string name="notifications_view_title">Meddelanden</string>
 
     <!-- PersonalizationActivity -->
+    <string name="personalization_view_customization">Anpassning</string>
     <string name="personalization_view_font">Teckensnitt</string>
     <string name="personalization_view_font_extra_large">Väldigt stor</string>
     <string name="personalization_view_font_large">Stor</string>
@@ -1071,6 +1061,7 @@
     <string name="restore_view_content_contact_deleted_message">Data som raderats efter säkerhetskopiering kan inte återställas.</string>
     <string name="restore_view_content_profile_reset">Inbjudningskod ändrad.</string>
     <string name="restore_view_content_profile_reset_message">Inbjudningskoden som är kopplad till den säkerhetskopierade profilen är ogiltig. En ny inbjudningskod genereras under återställningsprocessen.</string>
+    <string name="restore_view_empty_database_error">Säkerhetskopian är tom och kan därför inte återställas.</string>
     <string name="restore_view_enter_words">Ange serien med 12 ord som gör det möjligt att dekryptera säkerhetskopian.</string>
     <string name="restore_view_error_message">Fel vid återställning av säkerhetskopia.</string>
     <string name="restore_view_error_message_verify_backup">Fel vid verifiering av säkerhetskopiering.</string>
@@ -1173,6 +1164,7 @@
     <string name="settings_view_sound_effects_title">Ljudeffekter</string>
     <string name="settings_view_sound_enabled_title">SOUND NOTIFICATIONS</string>
     <string name="settings_view_sound_vibrations_title">Ljud och vibrationer</string>
+    <string name="settings_view_sounds_and_effects_title">Ljud och effekter</string>
     <string name="settings_view_system_notifications_title">Systemmeddelanden</string>
     <string name="settings_view_system_settings_title">Systeminställningar</string>
     <string name="settings_view_turn_off_notification_sounds">Stäng av aviseringsljud</string>
@@ -1238,9 +1230,7 @@
     <string name="show_contact_view_identity_title">Känner mig som</string>
     <string name="show_contact_view_last_calls">Senaste samtal</string>
     <string name="show_contact_view_cleanup">Rengöring</string>
-    <string name="show_contact_view_pending">I väntan på</string>
     <string name="show_contact_view_pending_message">Denna relation håller på att etableras. Var god dröj.</string>
-    <string name="show_contact_view_revoked">Borttagen</string>
     <string name="show_contact_view_settings_coach_mark">Definiera vad din kontakt får göra i denna relation med dig.</string>
     <string name="show_contact_view_share_contact">Dela den här kontakten</string>
     <string name="show_contact_view_video">Video</string>

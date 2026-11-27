@@ -4,7 +4,6 @@
     <attr name="white_color" format="reference|color" />
     <attr name="black_color" format="reference|color" />
     <attr name="popup_background_color" format="reference|color" />
-    <attr name="separator_color" format="reference|color" />
     <attr name="grey_light" format="reference|color" />
     <attr name="background_light_grey_color" format="reference|color" />
     <attr name="background_grey_color" format="reference|color" />

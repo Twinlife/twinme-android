@@ -20,18 +20,25 @@ android {
             }
         }
     }
-    compileSdkVersion libs.versions.compile.sdk.version.get()
+    compileSdk libs.versions.compile.sdk.version.get() as int
     buildFeatures {
         buildConfig = true
     }
     defaultConfig {
         applicationId "org.twinlife.device.android.twinme"
-        minSdkVersion libs.versions.min.sdk.version.get() as int
-        targetSdkVersion libs.versions.target.sdk.version.get() as int
-        versionCode 527
-        versionName "35.3"
+        minSdk libs.versions.min.sdk.version.get() as int
+        targetSdk libs.versions.target.sdk.version.get() as int
+        versionCode 531
+        versionName "36.2"
         manifestPlaceholders.domainName = "twin.me"
         manifestPlaceholders.backupExtension = "twmbckp"
+
+        // SHA-256 digests of the Twinme+ signing certificates as installed on devices,
+        // for local migration verification in production.
+        //
+        // - Google Play: digest of the certificate used by Google to sign the split APKs.
+        // - Huawei AppGallery: digest of our own signing certificate (AppGallery serves our APK untouched)
+        buildConfigField "String[]", "TWINME_PLUS_CERT_SHA256", '{ "858ab33e824deecd4d541b3fc29c0ec2433ec43e126d92efde49b27e322a937d", "d2ab2442afa5bd93bb26dac97d55dfd29f45e990d2aa632b550d6ebfb5c2b1c0" }'
 
         resourceConfigurations += ["en", "ar", "bg", "cs", "da", "de", "el", "el", "es", "fa", "fi", "fr", "hi", "hr", "hu", "in", "it", "iw", "ja", "ko", "nb", "nl", "pl", "pt", "ro", "ru", "sk", "sl", "sq", "sr", "sv", "tr", "uk", "vi", "zh-rCN", "zh-rTW"]
     }
@@ -49,6 +56,11 @@ android {
             shrinkResources = true
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+
+            // Ship ARM only: the x86_64 WebRTC lib in jniLibs is for running debug builds in the emulator.
+            ndk {
+                abiFilters 'armeabi-v7a', 'arm64-v8a'
+            }
 
             applicationIdSuffix ""
 
@@ -234,15 +246,4 @@ dependencies {
 
     // debugImplementation because LeakCanary should only run in debug builds.
     debugImplementation libs.leakcanary.android
-}
-
-// Huawei's gradle plugin v1.9.5.301 has a transitive dependency to protobuf-java.
-// We can try removing this when we upgrade the plugin.
-configurations.configureEach {
-    resolutionStrategy.eachDependency { DependencyResolveDetails details ->
-        if (details.requested.group == 'com.google.protobuf' && details.requested.name == 'protobuf-java') {
-            // Force the use of the lite version which is compatible with min-api < 26, and generally recommended for Android.
-            details.useTarget 'com.google.protobuf:protobuf-javalite:3.21.12'
-        }
-    }
 }

@@ -22,11 +22,6 @@
     <string name="application_color">Boja</string>
     <string name="application_configuration">Konfiguracija</string>
     <string name="application_confirm_deletion">Potvrdite brisanje</string>
-    <string name="application_connected">Bezbedna veza je omogućena.</string>
-    <string name="application_connection_status_no_network">Nema pristupa internetu.</string>
-    <string name="application_connection_status_no_network_message">Proverite mrežnu vezu.</string>
-    <string name="application_connection_status_no_services">Nema pristupa usluzi.</string>
-    <string name="application_connection_status_no_services_message">Pokušajte da koristite VPN.</string>
     <string name="application_contact_not_found">Ovaj kontakt je obrisao ovaj odnos sa vama i više nije dostupan.</string>
     <string name="application_continue_without_premium_services">Nastavi bez premium usluga</string>
     <string name="application_create_group_no_profile">Morate da dovršite profil koji vas predstavlja u ovoj grupi. Nastaviti?</string>
@@ -58,27 +53,16 @@
     <string name="application_name_hint">Ime</string>
     <string name="application_network_connecting">Povezivanje sa twinme uslugom</string>
     <string name="application_network_connectivity">Mrežna povezanost postoji</string>
-    <string name="application_network_status_airplane_message">Režim rada u avionu je aktiviran.</string>
-    <string name="application_network_status_airplane_resolution">Molimo, isključite režim rada u avionu i povežite se na Wi-Fi ili mobilnu mrežu.</string>
     <string name="application_network_status_connected_no_internet">Nema mrežnog pristupa twinme usluzi.</string>
-    <string name="application_network_status_connected_resolution">Pokušajte da se povežete na drugu mrežu.</string>
-    <string name="application_network_status_connection_timeout">Nije moguće uspostaviti internet vezu.</string>
-    <string name="application_network_status_no_internet">Nema internet veze.</string>
-    <string name="application_network_status_wifi_disabled">Wi-Fi je isključen.</string>
-    <string name="application_network_status_wifi_disabled_no_mobile">Wi-Fi je isključen i nema mobilne internet veze.</string>
-    <string name="application_network_status_wifi_disabled_no_mobile_resolution">Molimo, uključite Wi-Fi.</string>
-    <string name="application_network_status_wifi_disabled_resolution">Molimo, uključite Wi-Fi ili aktivirajte mobilnu internet vezu.</string>
     <string name="application_new_feature">Novo!</string>
     <string name="application_no">Ne</string>
     <string name="application_no_network_connectivity">Nema mrežne konekcije</string>
     <string name="application_no_service">Nema usluge</string>
     <string name="application_not_authorized_operation">Radnja nije ovlašćena</string>
     <string name="application_not_authorized_operation_by_your_contact">Radnja nije ovlašćena od strane vašeg kontakta.</string>
-    <string name="application_not_connected">Uspostavljanje bezbedne veze…</string>
     <string name="application_not_signed_in">Niste povezani sa twinme uslugom</string>
     <string name="application_now">Sada</string>
     <string name="application_one_item_selected">Izabrana je 1 stavka</string>
-    <string name="application_operation_failure">Neuspešna radnja</string>
     <string name="application_operation_irreversible">Ova radnja je nepovratna</string>
     <string name="application_permission_camera">Dozvola za pristup kameri je potrebna da biste snimili novu fotografiju ili video.</string>
     <string name="application_permission_scan_code">Dozvola za pristup kameri je neophodna za skeniranje QR koda.</string>
@@ -244,12 +228,12 @@
     <string name="add_contact_view_scan_message_migration_link">Ovaj link odgovara migraciji naloga</string>
     <string name="add_contact_view_scan_message_transfer_link">Ovaj link odgovara prenosu poziva</string>
     <string name="add_contact_view_scan_title">Skeniraj</string>
-    <string name="add_contact_view_share_image_message">Uvezite ili skenirajte ovaj QR kod pozivnice pomoću Skreda da biste dodali \"%1$s\" kao kontakt.</string>
-    <string name="add_contact_view_share_message_part_1">%1$s vas poziva da uđete u privatni odnos na Skredu.</string>
-    <string name="add_contact_view_share_message_part_2">Skred je peer-to-peer servis za razmenu poruka sa end-to-end enkripcijom i HD glasovnim/video pozivima. Nije potrebna registracija.</string>
-    <string name="add_contact_view_share_message_part_3">Otvorite ovaj URL pomoću Skreda na mobilnom uređaju da biste dodali \"%1$s\" kao kontakt:</string>
-    <string name="add_contact_view_share_message_part_4">Alternativno, možete uvesti ili skenirati QR kod pozivnice na priloženoj slici pomoću Skreda.</string>
-    <string name="add_contact_view_share_title">%1$s vas poziva na Skred</string>
+    <string name="add_contact_view_share_image_message">Uvezite ili skenirajte ovaj QR kod pozivnice pomoću twinme da biste dodali \"%1$s\" kao kontakt.</string>
+    <string name="add_contact_view_share_message_part_1">%1$s vas poziva da uđete u privatni odnos na twinme.</string>
+    <string name="add_contact_view_share_message_part_2">twinme je peer-to-peer servis za razmenu poruka sa end-to-end enkripcijom i HD glasovnim/video pozivima. Nije potrebna registracija.</string>
+    <string name="add_contact_view_share_message_part_3">Otvorite ovaj URL pomoću twinme na mobilnom uređaju da biste dodali \"%1$s\" kao kontakt:</string>
+    <string name="add_contact_view_share_message_part_4">Alternativno, možete uvesti ili skenirati QR kod pozivnice na priloženoj slici pomoću twinme.</string>
+    <string name="add_contact_view_share_title">%1$s vas poziva na twinme</string>
     <string name="add_contact_view_social_subtitle">poruka, e-pošta, društvena mreža</string>
     <string name="add_contact_view_social_title">Pošalji kod putem aplikacije</string>
     <string name="add_contact_view_title">Pozivnica</string>
@@ -308,6 +292,7 @@
     <string name="backup_view_content_info">Bekapi ne uključuju razgovore, obaveštenja i istoriju.</string>
     <string name="backup_view_copy_clipboard">Kopiraj u međuspremnik</string>
     <string name="backup_view_error_words">Unete reči ne omogućavaju dekriptovanje bekapa.</string>
+    <string name="backup_view_empty_database_error">Nema podataka za pravljenje rezervne kopije.</string>
     <string name="backup_view_generate_key">Generiši novi ključ za šifrovanje</string>
     <string name="backup_view_generate_word">Generiši</string>
     <string name="backup_view_last_backup">Poslednji bekap %1$s</string>
@@ -391,6 +376,8 @@
     <string name="calls_view_all_call_segmented_control">Sve</string>
     <string name="calls_view_call_again_message">Da li želite da pozovete ponovo %1$s?</string>
     <string name="calls_view_call_again_title">Ponovni poziv</string>
+    <string name="calls_view_create_call_link_title">Kreirajte linkove za pozive</string>
+    <string name="calls_view_create_call_link_subtitle">Primajte spoljne pozive ili prebacite poziv u pregledač.</string>
     <string name="calls_view_create_link">Kreiraj \"klik-za-poziv\" link</string>
     <string name="calls_view_incoming_call">Dolazni poziv</string>
     <string name="calls_view_missed_call">Propušten poziv</string>
@@ -465,7 +452,6 @@
     <string name="contacts_view_add_contact_subtitle">Pozovite nekoga da skenira vaš pozivni kod ili skenirajte njihov…</string>
     <string name="contacts_view_invite_contact_title">Pozovi kontakt</string>
     <string name="contacts_view_scan_contact_title">Skenirajte ili unesite pozivni kod</string>
-    <string name="contacts_view_title">Kontakti</string>
 
     <!-- ConversationActivity -->
     <string name="conversation_view_audio_call">Glasovni poziv</string>
@@ -502,7 +488,6 @@
     <string name="conversation_view_menu_item_view_copy_title">Kopiraj</string>
     <string name="conversation_view_menu_item_view_delete_title">Obriši</string>
     <string name="conversation_view_menu_item_view_forward_title">Prosledi</string>
-    <string name="conversation_view_menu_item_view_info_title">Info</string>
     <string name="conversation_view_menu_item_view_operation_not_allowed">Radnja nije dozvoljena od strane pošiljaoca</string>
     <string name="conversation_view_menu_item_view_reply_title">Odgovori</string>
     <string name="conversation_view_menu_item_view_save_message">Sačuvano!</string>
@@ -511,6 +496,7 @@
     <string name="conversation_view_message">Unesite poruku</string>
     <string name="conversation_view_photo_camera">Kamera za fotografije</string>
     <string name="conversation_view_record_confirm_send_record">Pritisnite ponovo da pošaljete</string>
+    <string name="conversation_view_record_micro_already_in_use">Snimanje nije moguće; mikrofon već koristi drugi servis ili aplikacija.</string>
     <string name="conversation_view_record_start_record">Pritisnite i držite za snimanje</string>
     <string name="conversation_view_record_title">Snimi</string>
     <string name="conversation_view_reduce_menu_lower">Standardno</string>
@@ -557,6 +543,8 @@
     <string name="conversations_view_no_conversation_message">End-to-end šifrovane poruke se razmenjuju peer-to-peer, direktno sa uređaja na uređaj, bez posrednog distributivnog servera = bez tragova u oblaku.</string>
     <string name="conversations_view_no_result_found">Nema rezultata za „%1$s“.</string>
     <string name="conversations_view_start">Započni razgovor</string>
+    <string name="conversations_view_start_subtitle">Započnite razgovor sa nekim od svojih kontakata ili napravite grupu.</string>
+    <string name="conversations_view_start_title">Započnite razgovor</string>
     <string name="conversations_view_title">Razgovori</string>
     <string name="conversations_view_you">Vi</string>
 
@@ -717,6 +705,7 @@
 
     <!-- FatalErrorActivity -->
     <string name="fatal_error_view_error_code_message">Fatalna greška, kod %1$d.\nMolimo ponovo pokrenite aplikaciju i prijavite problem putem poruke za povratne informacije, ako možete. Izvinjavamo se zbog neprijatnosti.</string>
+    <string name="fatal_error_view_error_database_downgrade">Morate ažurirati aplikaciju da biste pristupili njenim podacima, jer ova verzija to ne podržava.</string>
     <string name="fatal_error_view_error_message">Fatalna greška: %1$s&lt;br /&gt;
         Morate zatvoriti aplikaciju.</string>
 
@@ -846,7 +835,7 @@
     <string name="notification_center_cancel">Odbaci</string>
     <string name="notification_center_cleanup_conversation">Neke stare poruke su obrisane.</string>
     <string name="notification_center_conference_join_call">Jedan učesnik se pridružio pozivu.</string>
-    <string name="notification_center_connection_request">Cerere de conectare</string>
+    <string name="notification_center_connection_request">Zahtev za povezivanje</string>
     <string name="notification_center_deleted_contact">Kontakt je obrisan</string>
     <string name="notification_center_file_message">Poslao/la vam je fajl</string>
     <string name="notification_center_file_message_received">Novi fajl</string>
@@ -917,6 +906,7 @@
     <string name="notifications_view_title">Obaveštenja</string>
 
     <!-- PersonalizationActivity -->
+    <string name="personalization_view_customization">Prilagođavanje</string>
     <string name="personalization_view_font">Fontovi</string>
     <string name="personalization_view_font_extra_large">Veoma veliko</string>
     <string name="personalization_view_font_large">Veliko</string>
@@ -1070,10 +1060,11 @@
     <string name="restore_view_content_contact_deleted_message">Podaci obrisani nakon bekapa ne mogu da se vrate.</string>
     <string name="restore_view_content_profile_reset">Pozivni kod je promenjen.</string>
     <string name="restore_view_content_profile_reset_message">Pozivni kod povezan sa bekapovanim profilom je neispravan. Novi pozivni kod biće generisan tokom procesa vraćanja.</string>
+    <string name="restore_view_empty_database_error">Rezervna kopija je prazna, pa se stoga ne može vratiti.</string>
     <string name="restore_view_enter_words">Unesite niz od 12 reči koji omogućava dekriptovanje bekapa.</string>
     <string name="restore_view_error_message">Greška pri vraćanju bekapa.</string>
     <string name="restore_view_error_message_verify_backup">Greška pri proveri bekapa.</string>
-    <string name="restore_view_file_not_supported">Fajl bekapa mora biti u formatu \"skrdbckp\".</string>
+    <string name="restore_view_file_not_supported">Fajl bekapa mora biti u formatu \"twmbckp\".</string>
     <string name="restore_view_more_recent_backup">Sa istim nalogom je napravljen noviji bekap.</string>
     <string name="restore_view_onboarding">Vraćanje bekapa zameniće trenutne podatke naloga.</string>
     <string name="restore_view_onboarding_words">Za vraćanje bekapa moraćete da unesete niz od 12 reči koji omogućava njegovo dekriptovanje.</string>
@@ -1152,6 +1143,7 @@
     <string name="settings_view_sound_effects_title">Zvučni efekti</string>
     <string name="settings_view_sound_enabled_title">ZVUČNA OBAVEŠTENJA</string>
     <string name="settings_view_sound_vibrations_title">Zvuci i vibracije</string>
+    <string name="settings_view_sounds_and_effects_title">Zvuci i efekti</string>
     <string name="settings_view_system_notifications_title">Sistemska obaveštenja</string>
     <string name="settings_view_system_settings_title">Sistemska podešavanja</string>
     <string name="settings_view_turn_off_notification_sounds">Isključi zvuke obaveštenja</string>
@@ -1237,9 +1229,7 @@
     <string name="show_contact_view_history_title">Istorija</string>
     <string name="show_contact_view_identity_title">Poznaje me kao</string>
     <string name="show_contact_view_last_calls">Poslednji pozivi</string>
-    <string name="show_contact_view_pending">Na čekanju</string>
     <string name="show_contact_view_pending_message">Ovaj odnos se uspostavlja. Molimo sačekajte.</string>
-    <string name="show_contact_view_revoked">Obrisano</string>
     <string name="show_contact_view_settings_coach_mark">Definišite šta je vašem kontaktu dozvoljeno da radi u ovom odnosu sa vama.</string>
     <string name="show_contact_view_share_contact">Podelite ovaj kontakt</string>
     <string name="show_contact_view_video">Video</string>

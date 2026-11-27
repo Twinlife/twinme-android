@@ -20,7 +20,6 @@ import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.Window;
 import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
@@ -618,7 +617,7 @@ public class GroupMemberActivity extends AbstractGroupActivity implements Pendin
         deleteConfirmView.show();
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void onConfirmedRemoveClick(@NonNull UIContact uiContact) {
@@ -733,7 +732,6 @@ public class GroupMemberActivity extends AbstractGroupActivity implements Pendin
         viewGroup.addView(defaultConfirmView);
         defaultConfirmView.show();
 
-        Window window = getWindow();
-        window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+        setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 }

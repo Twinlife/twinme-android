@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2014-2024 twinlife SA.
+ *  Copyright (c) 2014-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -34,7 +34,6 @@ import android.util.Log;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.view.ViewGroup;
-import android.view.Window;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -616,7 +615,7 @@ public class AcceptInvitationActivity extends AbstractTwinmeActivity implements 
         float[] outerRadii = new float[]{radius, radius, radius, radius, 0, 0, 0, 0};
 
         ShapeDrawable scrollIndicatorBackground = new ShapeDrawable(new RoundRectShape(outerRadii, null, null));
-        scrollIndicatorBackground.getPaint().setColor(Design.POPUP_BACKGROUND_COLOR);
+        scrollIndicatorBackground.getPaint().setColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         mActionView.setBackground(scrollIndicatorBackground);
 
         ViewGroup.LayoutParams layoutParams = slideMarkView.getLayoutParams();
@@ -846,8 +845,7 @@ public class AcceptInvitationActivity extends AbstractTwinmeActivity implements 
             viewGroup.addView(defaultConfirmView);
             defaultConfirmView.show();
 
-            Window window = getWindow();
-            window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+            setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         } else {
             mAcceptInvitationService.createContact(mProfile, mSpace);
         }
@@ -1013,7 +1011,7 @@ public class AcceptInvitationActivity extends AbstractTwinmeActivity implements 
         float[] outerRadii = new float[]{radius, radius, radius, radius, 0, 0, 0, 0};
 
         ShapeDrawable scrollIndicatorBackground = new ShapeDrawable(new RoundRectShape(outerRadii, null, null));
-        scrollIndicatorBackground.getPaint().setColor(Design.POPUP_BACKGROUND_COLOR);
+        scrollIndicatorBackground.getPaint().setColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         mActionView.setBackground(scrollIndicatorBackground);
     }
 }

@@ -40,7 +40,7 @@ public class CreatePollActivity extends AbstractTwinmeActivity {
 
     protected static final int MAX_QUESTION_LENGTH = 128;
     protected static final int MAX_CHOICE_LENGTH = 128;
-    protected static final int LIMIT_CHOICE =  10;
+    protected static final int LIMIT_CHOICE = ConversationService.PollDescriptor.MAX_CHOICE;
 
     private CreatePollAdapter mPollAdapter;
     private RecyclerView mRecyclerView;

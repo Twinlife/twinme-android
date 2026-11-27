@@ -74,6 +74,7 @@ import org.twinlife.twinme.ui.calls.CallsAdapter;
 import org.twinlife.twinme.ui.calls.CallsAdapter.OnCallClickListener;
 import org.twinlife.twinme.ui.calls.UICall;
 import org.twinlife.twinme.ui.contacts.DeleteConfirmView;
+import org.twinlife.twinme.ui.contacts.MenuAddExternalView;
 import org.twinlife.twinme.ui.externalCallActivity.InvitationExternalCallActivity;
 import org.twinlife.twinme.ui.externalCallActivity.OnboardingExternalCallActivity;
 import org.twinlife.twinme.ui.externalCallActivity.ShowExternalCallActivity;
@@ -84,6 +85,8 @@ import org.twinlife.twinme.ui.users.UIContact;
 import org.twinlife.twinme.ui.users.UIOriginator;
 import org.twinlife.twinme.utils.AbstractBottomSheetView;
 import org.twinlife.twinme.utils.CommonUtils;
+import org.twinlife.twinme.utils.OnboardingDetailView;
+import org.twinlife.twinme.utils.UIMenuSelectAction;
 import org.twinlife.twinme.utils.SwipeItemTouchHelper;
 import org.twinlife.twinme.utils.SwipeItemTouchHelper.OnSwipeItemClickListener;
 
@@ -122,6 +125,8 @@ public class CallsFragment extends TabbarFragment implements CallsService.Observ
     private final ArrayList<CallDescriptor> mAllCalls = new ArrayList<>();
     private final ArrayList<UICall> mFilteredCalls = new ArrayList<>();
     private List<UICallReceiver> mCallReceivers = new ArrayList<>();
+    @Nullable
+    private CallReceiver mCallReceiverTransfer;
     private final Map<UUID, UIContact> mUIContacts = new HashMap<>();
     private UICall mUICall;
     private boolean mOnlyMissedCalls;
@@ -394,9 +399,14 @@ public class CallsFragment extends TabbarFragment implements CallsService.Observ
         mUIContacts.clear();
         mAllCalls.clear();
         mFilteredCalls.clear();
-        mCallReceivers.clear();
+        // mCallReceivers is the adapter's list: clear it through the adapter so that the
+        // displayed count is computed again before setCallReceiverTransfer() rebuilds the items.
+        mCallsListAdapter.setCallReceivers(new ArrayList<>());
+        mCallReceiverTransfer = null;
+        mCallsListAdapter.setCallReceiverTransfer(null);
         mOnlyMissedCalls = false;
         mCallRadioGroup.check(R.id.calls_tool_bar_all_radio);
+        mCallsListAdapter.refresh();
         mCallsRecyclerView.scrollToPosition(0);
     }
 
@@ -531,7 +541,8 @@ public class CallsFragment extends TabbarFragment implements CallsService.Observ
         }
         for (int i = 0; i < mAllCalls.size(); i++) {
             CallDescriptor callDescriptor = mAllCalls.get(i);
-            if (callDescriptor.getTwincodeOutboundId().equals(conversation.getTwincodeOutboundId()) && callDescriptor.getTwincodeOutboundId() == conversation.getPeerTwincodeOutboundId()) {
+            final UUID twincodeOutboundId = callDescriptor.getTwincodeOutboundId();
+            if (twincodeOutboundId.equals(conversation.getTwincodeOutboundId()) || twincodeOutboundId.equals(conversation.getPeerTwincodeOutboundId())) {
                 mAllCalls.remove(callDescriptor);
                 i--;
             }
@@ -554,20 +565,26 @@ public class CallsFragment extends TabbarFragment implements CallsService.Observ
         Time time = Time.from(calendar);
         DateTime currentDateTime = new DateTime(date, time);
 
+        mCallReceiverTransfer = null;
         for (CallReceiver callReceiver : callReceivers) {
-            DateTime expireDateTime = getExpiredDate(callReceiver);
-            if (expireDateTime != null && currentDateTime.compareTo(expireDateTime) > 0) {
-                mCallsService.deleteCallReceiver(callReceiver);
+            if (callReceiver.isTransfer()) {
+                mCallReceiverTransfer = callReceiver;
             } else {
-                filteredCallReceivers.add(callReceiver);
+                DateTime expireDateTime = getExpiredDate(callReceiver);
+                if (expireDateTime != null && currentDateTime.compareTo(expireDateTime) > 0) {
+                    mCallsService.deleteCallReceiver(callReceiver);
+                } else {
+                    filteredCallReceivers.add(callReceiver);
+                }
             }
         }
 
         mCallsListAdapter.setCallReceivers(filteredCallReceivers);
+        mCallsListAdapter.setCallReceiverTransfer(mCallReceiverTransfer);
         mCallReceivers = mCallsListAdapter.getCallReceivers();
 
         if (mUIInitialized) {
-            mCallsListAdapter.notifyDataSetChanged();
+            mCallsListAdapter.refresh();
         }
     }
 
@@ -585,6 +602,11 @@ public class CallsFragment extends TabbarFragment implements CallsService.Observ
         }
 
         if (callReceiver.isTransfer()) {
+            mCallReceiverTransfer = callReceiver;
+            mCallsListAdapter.setCallReceiverTransfer(callReceiver);
+            if (mUIInitialized) {
+                mCallsListAdapter.refresh();
+            }
             return;
         }
 
@@ -592,7 +614,7 @@ public class CallsFragment extends TabbarFragment implements CallsService.Observ
         mCallReceivers = mCallsListAdapter.getCallReceivers();
 
         if (mUIInitialized) {
-            mCallsListAdapter.notifyDataSetChanged();
+            mCallsListAdapter.refresh();
         }
     }
 
@@ -603,6 +625,11 @@ public class CallsFragment extends TabbarFragment implements CallsService.Observ
         }
 
         if (callReceiver.isTransfer()) {
+            mCallReceiverTransfer = callReceiver;
+            mCallsListAdapter.setCallReceiverTransfer(callReceiver);
+            if (mUIInitialized) {
+                mCallsListAdapter.refresh();
+            }
             return;
         }
 
@@ -610,7 +637,7 @@ public class CallsFragment extends TabbarFragment implements CallsService.Observ
         mCallReceivers = mCallsListAdapter.getCallReceivers();
 
         if (mUIInitialized) {
-            mCallsListAdapter.notifyDataSetChanged();
+            mCallsListAdapter.refresh();
         }
     }
 
@@ -620,11 +647,16 @@ public class CallsFragment extends TabbarFragment implements CallsService.Observ
             Log.d(LOG_TAG, "onDeleteCallReceiver: " + callReceiverId);
         }
 
-        mCallsListAdapter.removeUICallReceiver(callReceiverId);
+        if (mCallReceiverTransfer != null && callReceiverId.equals(mCallReceiverTransfer.getId())) {
+            mCallReceiverTransfer = null;
+            mCallsListAdapter.setCallReceiverTransfer(null);
+        } else {
+            mCallsListAdapter.removeUICallReceiver(callReceiverId);
+        }
         mCallReceivers = mCallsListAdapter.getCallReceivers();
 
         if (mUIInitialized) {
-            mCallsListAdapter.notifyDataSetChanged();
+            mCallsListAdapter.refresh();
         }
     }
 
@@ -698,10 +730,9 @@ public class CallsFragment extends TabbarFragment implements CallsService.Observ
 
         OnCallClickListener onCallClickListener = new OnCallClickListener() {
             @Override
-            public void onCallClick(int position) {
+            public void onCallClick(UICall uiCall) {
 
-                if (mTwinmeActivity != null && mTwinmeActivity.getTwinmeApplication().inCallInfo() == null && position >= 0 && position < mFilteredCalls.size()) {
-                    UICall uiCall = mFilteredCalls.get(position);
+                if (mTwinmeActivity != null && mTwinmeActivity.getTwinmeApplication().inCallInfo() == null && uiCall != null) {
                     onUICallClick(uiCall);
                 }
             }
@@ -718,11 +749,10 @@ public class CallsFragment extends TabbarFragment implements CallsService.Observ
             }
 
             @Override
-            public void onExternalCallClick(int position) {
+            public void onExternalCallClick(UICallReceiver uiCallReceiver) {
 
-                if (mTwinmeActivity != null) {
-                    UIOriginator uiOriginator = mCallReceivers.get(position);
-                    onUIExternalCallClick(uiOriginator);
+                if (mTwinmeActivity != null && uiCallReceiver != null) {
+                    onUIExternalCallClick(uiCallReceiver);
                 }
             }
         };
@@ -744,9 +774,9 @@ public class CallsFragment extends TabbarFragment implements CallsService.Observ
             public void onRightActionClick(int adapterPosition) {
 
                 if (adapterPosition < mCallsListAdapter.getFirstCallPosition()) {
-                    int position = adapterPosition - 2;
-                    if (position >= 0) {
-                        onCallReceiverDeleteClick(mCallReceivers.get(position));
+                    UICallReceiver callReceiver = mCallsListAdapter.getCallReceiver(adapterPosition);
+                    if (callReceiver != null) {
+                        onCallReceiverDeleteClick(callReceiver);
                     }
                 } else {
                     int position = adapterPosition - mCallsListAdapter.getFirstCallPosition();
@@ -759,13 +789,22 @@ public class CallsFragment extends TabbarFragment implements CallsService.Observ
             @Override
             public void onOtherActionClick(int adapterPosition) {
 
-                int position = adapterPosition - 2;
-                if (position >= 0) {
-                    onCallReceiverShareClick(mCallReceivers.get(position));
+                UICallReceiver callReceiver = mCallsListAdapter.getCallReceiver(adapterPosition);
+                if (callReceiver != null) {
+                    onCallReceiverShareClick(callReceiver);
                 }
             }
         };
-        SwipeItemTouchHelper swipeItemTouchHelper = new SwipeItemTouchHelper(mCallsRecyclerView, null, SwipeItemTouchHelper.ButtonType.DELETE_AND_SHARE, onSwipeItemClickListener);
+
+        SwipeItemTouchHelper swipeItemTouchHelper = new SwipeItemTouchHelper(mCallsRecyclerView, null, SwipeItemTouchHelper.ButtonType.DELETE_AND_SHARE, onSwipeItemClickListener) {
+            @Override
+            public int getMovementFlags(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder) {
+                if (mCallsListAdapter.isTransferCall(viewHolder.getBindingAdapterPosition())) {
+                    return 0;
+                }
+                return super.getMovementFlags(recyclerView, viewHolder);
+            }
+        };
 
         ItemTouchHelper itemTouchHelper = new ItemTouchHelper(swipeItemTouchHelper);
         itemTouchHelper.attachToRecyclerView(mCallsRecyclerView);
@@ -848,9 +887,10 @@ public class CallsFragment extends TabbarFragment implements CallsService.Observ
             }
         }
 
-        mCallsListAdapter.notifyDataSetChanged();
+        mCallsListAdapter.refresh();
 
-        if (mFilteredCalls.isEmpty() && mCallsService.isGetDescriptorDone() && mCallReceivers.isEmpty()) {
+        if (mFilteredCalls.isEmpty() && mCallsService.isGetDescriptorDone() && mCallReceivers.isEmpty()
+                && mCallReceiverTransfer == null) {
             mNoCallImageView.setVisibility(View.VISIBLE);
             mNoCallTitleView.setVisibility(View.VISIBLE);
             mNoCallTextView.setVisibility(View.VISIBLE);
@@ -862,7 +902,7 @@ public class CallsFragment extends TabbarFragment implements CallsService.Observ
             mNoCallTitleView.setVisibility(View.GONE);
             mNoCallTextView.setVisibility(View.GONE);
             if (getView() != null) {
-                getView().setBackgroundColor(Design.LIGHT_GREY_BACKGROUND_COLOR);
+                getView().setBackgroundColor(Design.WHITE_COLOR);
             }
         }
 
@@ -951,7 +991,7 @@ public class CallsFragment extends TabbarFragment implements CallsService.Observ
                 deleteConfirmView.show();
 
                 int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-                mTwinmeActivity.setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+                mTwinmeActivity.setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
             });
         }
     }
@@ -1030,7 +1070,7 @@ public class CallsFragment extends TabbarFragment implements CallsService.Observ
             deleteConfirmView.show();
 
             int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-            mTwinmeActivity.setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+            mTwinmeActivity.setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         });
     }
 
@@ -1039,15 +1079,130 @@ public class CallsFragment extends TabbarFragment implements CallsService.Observ
             Log.d(LOG_TAG, "onCreateExternalCallClick");
         }
 
-        if (mTwinmeActivity != null) {
-            if (mTwinmeActivity.getTwinmeApplication().startOnboarding(org.twinlife.twinme.ui.TwinmeApplication.OnboardingType.EXTERNAL_CALL)) {
-                Intent intent = new Intent();
-                intent.setClass(mTwinmeActivity, OnboardingExternalCallActivity.class);
-                mTwinmeActivity.startActivityForResult(intent, REQUEST_EXTERNAL_CALL_ONBOARDING);
-                mTwinmeActivity.overridePendingTransition(0, 0);
-            } else {
-                mTwinmeActivity.showPremiumFeatureView(UIPremiumFeature.FeatureType.CLICK_TO_CALL);
+        if (!isAdded() || mTwinmeActivity == null) {
+            return;
+        }
+
+        final DrawerLayout drawerLayout = mTwinmeActivity.findViewById(R.id.main_activity_drawer_layout);
+        final MenuAddExternalView menuAddExternalView = new MenuAddExternalView(mTwinmeActivity, null);
+        menuAddExternalView.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        menuAddExternalView.setObserver(new MenuAddExternalView.Observer() {
+            private int selectedAction = -1;
+
+            @Override
+            public void onStartCreateExternalCall() {
+                selectedAction = 0;
+                menuAddExternalView.animationCloseMenu();
             }
+
+            @Override
+            public void onStartTransferCall() {
+                selectedAction = 1;
+                menuAddExternalView.animationCloseMenu();
+            }
+
+            @Override
+            public void onCloseAbstractMenuViewAnimationEnd() {
+                drawerLayout.removeView(menuAddExternalView);
+
+                if (mTwinmeActivity != null) {
+                    mTwinmeActivity.setStatusBarColor();
+                }
+
+                if (selectedAction == 0) {
+                    startCreateExternalCall();
+                } else if (selectedAction == 1) {
+                    startTransferCall();
+                }
+            }
+        });
+
+        drawerLayout.addView(menuAddExternalView);
+        final List<UIMenuSelectAction> actions = new ArrayList<>();
+        actions.add(new UIMenuSelectAction(getString(R.string.premium_services_view_click_to_call_title), getString(R.string.show_call_view_information_code), R.drawable.add_external_call));
+        actions.add(new UIMenuSelectAction(getString(R.string.premium_services_view_transfert_title), getString(R.string.premium_services_view_transfert_subtitle), R.drawable.premium_transfert_call_icon_4));
+        menuAddExternalView.setActions(actions, mTwinmeActivity);
+        menuAddExternalView.openMenu(false);
+
+        final int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
+        mTwinmeActivity.setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
+    }
+
+    private void startCreateExternalCall() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "startCreateExternalCall");
+        }
+
+        if (mTwinmeActivity == null) {
+            return;
+        }
+
+        if (mTwinmeActivity.getTwinmeApplication().startOnboarding(org.twinlife.twinme.ui.TwinmeApplication.OnboardingType.EXTERNAL_CALL)) {
+            Intent intent = new Intent();
+            intent.setClass(mTwinmeActivity, OnboardingExternalCallActivity.class);
+            mTwinmeActivity.startActivityForResult(intent, REQUEST_EXTERNAL_CALL_ONBOARDING);
+            mTwinmeActivity.overridePendingTransition(0, 0);
+        } else {
+            mTwinmeActivity.showPremiumFeatureView(UIPremiumFeature.FeatureType.CLICK_TO_CALL);
+        }
+    }
+
+    private void startTransferCall() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "startTransferCall");
+        }
+
+        if (mTwinmeActivity == null) {
+            return;
+        }
+
+        if (mTwinmeActivity.getTwinmeApplication().startOnboarding(org.twinlife.twinme.ui.TwinmeApplication.OnboardingType.TRANSFER_CALL)) {
+            final OnboardingDetailView onboardingDetailView = new OnboardingDetailView(mTwinmeActivity, null);
+            onboardingDetailView.setPremiumFeature(new UIPremiumFeature(mTwinmeActivity,
+                    UIPremiumFeature.FeatureType.TRANSFER_CALL));
+            onboardingDetailView.setConfirmTitle(getString(org.twinlife.twinme.android.R.string.application_ok));
+            onboardingDetailView.setCancelTitle(getString(R.string.application_do_not_display));
+
+            final DrawerLayout drawerLayout = mTwinmeActivity.findViewById(R.id.main_activity_drawer_layout);
+            onboardingDetailView.setObserver(new AbstractBottomSheetView.Observer() {
+                @Override
+                public void onConfirmClick() {
+                    onboardingDetailView.animationCloseConfirmView();
+                }
+
+                @Override
+                public void onCancelClick() {
+                    onboardingDetailView.animationCloseConfirmView();
+                    if (mTwinmeActivity != null) {
+                        mTwinmeActivity.getTwinmeApplication().setShowOnboardingType(org.twinlife.twinme.ui.TwinmeApplication.OnboardingType.TRANSFER_CALL, false);
+                    }
+                }
+
+                @Override
+                public void onDismissClick() {
+                    onboardingDetailView.animationCloseConfirmView();
+                }
+
+                @Override
+                public void onCloseViewAnimationEnd(boolean fromConfirmAction) {
+                    drawerLayout.removeView(onboardingDetailView);
+
+                    if (mTwinmeActivity != null) {
+                        mTwinmeActivity.setStatusBarColor();
+                        if (fromConfirmAction) {
+                            mTwinmeActivity.showPremiumFeatureView(UIPremiumFeature.FeatureType.TRANSFER_CALL);
+                        }
+                    }
+                }
+            });
+            drawerLayout.addView(onboardingDetailView);
+            onboardingDetailView.show();
+
+            final int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
+            mTwinmeActivity.setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
+        } else {
+            mTwinmeActivity.showPremiumFeatureView(UIPremiumFeature.FeatureType.TRANSFER_CALL);
         }
     }
 
@@ -1123,7 +1278,7 @@ public class CallsFragment extends TabbarFragment implements CallsService.Observ
             premiumFeatureConfirmView.show();
 
             int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-            mTwinmeActivity.setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+            mTwinmeActivity.setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         } else if(originator.getType() == Originator.Type.CONTACT) {
             final boolean isVideo = mUICall.getLastCallDescriptor().isVideo();
             if ((isVideo && originator.getCapabilities().hasVideo()) || (!isVideo && originator.getCapabilities().hasAudio())) {
@@ -1216,7 +1371,7 @@ public class CallsFragment extends TabbarFragment implements CallsService.Observ
             callAgainConfirmView.show();
 
             int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-            mTwinmeActivity.setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+            mTwinmeActivity.setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         });
     }
 

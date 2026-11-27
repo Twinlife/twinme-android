@@ -53,7 +53,7 @@ public class UIBackupContent {
                 break;
 
             case GROUPS:
-                iconId = R.drawable.groups_icon;
+                iconId = org.twinlife.twinme.android.R.drawable.groups_icon;
                 break;
         }
 

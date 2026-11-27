@@ -23,6 +23,7 @@ import org.twinlife.twinme.skin.Design;
 
 public class OnboardingSpaceSecondPartViewHolder extends RecyclerView.ViewHolder {
 
+    private static final float DESIGN_IMAGE_WIDTH = 270;
     private static final float DESIGN_IMAGE_HEIGHT = 320;
     private static final float DESIGN_IMAGE_MARGIN = 30;
 
@@ -41,6 +42,7 @@ public class OnboardingSpaceSecondPartViewHolder extends RecyclerView.ViewHolder
         ImageView imageView = view.findViewById(R.id.onboarding_space_activity_second_part_item_image);
 
         ViewGroup.LayoutParams layoutParams = imageView.getLayoutParams();
+        layoutParams.width = (int) (DESIGN_IMAGE_WIDTH * Design.WIDTH_RATIO);
         layoutParams.height = (int) (DESIGN_IMAGE_HEIGHT * Design.HEIGHT_RATIO);
 
         ViewGroup.MarginLayoutParams marginLayoutParams = (ViewGroup.MarginLayoutParams) imageView.getLayoutParams();

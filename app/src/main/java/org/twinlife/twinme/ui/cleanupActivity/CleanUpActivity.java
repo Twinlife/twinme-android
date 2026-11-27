@@ -24,6 +24,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinlife.ConversationService;
+import org.twinlife.twinlife.ErrorCode;
 import org.twinlife.twinlife.util.Utils;
 import org.twinlife.twinme.export.ExportState;
 import org.twinlife.twinme.export.ExportStats;
@@ -165,7 +166,7 @@ public class CleanUpActivity extends AbstractTwinmeActivity implements CleanUpSe
         premiumFeatureConfirmView.show();
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     //
@@ -235,9 +236,9 @@ public class CleanUpActivity extends AbstractTwinmeActivity implements CleanUpSe
     }
 
     @Override
-    public void onError(@NonNull String message) {
+    public void onError(@NonNull ErrorCode errorCode, @NonNull String message) {
         if (DEBUG) {
-            Log.d(LOG_TAG, "onError: " + message);
+            Log.d(LOG_TAG, "onError: errorCode=" + errorCode + " message=" + message);
         }
 
     }
@@ -442,7 +443,7 @@ public class CleanUpActivity extends AbstractTwinmeActivity implements CleanUpSe
         menuCleanUpExpirationView.openMenu(mUICleanUpExpiration);
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     public boolean canCleanup() {

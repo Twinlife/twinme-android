@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2025 twinlife SA.
+ *  Copyright (c) 2025-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -15,12 +15,12 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 
 import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinme.skin.Design;
 
-public class ProxyViewHolder extends RecyclerView.ViewHolder {
+public class ProxyViewHolder extends AbstractViewHolder {
 
     private final TextView mProxyView;
     private final ImageView mErrorImageView;
@@ -28,12 +28,12 @@ public class ProxyViewHolder extends RecyclerView.ViewHolder {
 
     public ProxyViewHolder(@NonNull View view) {
 
-        super(view);
+        super(view, R.id.proxy_item_container_view, R.id.proxy_item_separator_view);
 
         ViewGroup.LayoutParams layoutParams = view.getLayoutParams();
         layoutParams.height = Design.SECTION_HEIGHT;
         view.setLayoutParams(layoutParams);
-        view.setBackgroundColor(Design.WHITE_COLOR);
+        setContainerBackgroundColor(Design.WHITE_COLOR);
 
         mProxyView = view.findViewById(R.id.proxy_item_name_view);
         mProxyView.setTypeface(Design.FONT_REGULAR32.typeface);
@@ -75,6 +75,6 @@ public class ProxyViewHolder extends RecyclerView.ViewHolder {
     private void updateColor() {
 
         mProxyView.setTextColor(Design.FONT_COLOR_DEFAULT);
-        itemView.setBackgroundColor(Design.WHITE_COLOR);
+        setContainerBackgroundColor(Design.WHITE_COLOR);
     }
 }

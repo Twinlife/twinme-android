@@ -35,9 +35,7 @@ import android.text.style.ForegroundColorSpan;
 import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.Window;
 import android.widget.FrameLayout;
-import android.widget.ListView;
 import android.widget.RelativeLayout;
 
 import androidx.annotation.NonNull;
@@ -110,6 +108,7 @@ import org.twinlife.twinme.ui.settingsActivity.MessagesSettingsActivity;
 import org.twinlife.twinme.ui.settingsActivity.PersonalizationActivity;
 import org.twinlife.twinme.ui.settingsActivity.SettingsAdvancedActivity;
 import org.twinlife.twinme.ui.settingsActivity.SoundsSettingsActivity;
+import org.twinlife.twinme.ui.settingsActivity.NotificationsSettingsActivity;
 import org.twinlife.twinme.utils.AbstractBottomSheetView;
 import org.twinlife.twinme.utils.AbstractMenuSelectActionView;
 import org.twinlife.twinme.utils.AlertMessageView;
@@ -117,7 +116,6 @@ import org.twinlife.twinme.utils.CircularImageView;
 import org.twinlife.twinme.utils.CommonUtils;
 import org.twinlife.twinme.utils.DefaultConfirmView;
 import org.twinlife.twinme.utils.FileInfo;
-import org.twinlife.twinme.utils.OnboardingDetailView;
 import org.twinlife.twinme.utils.RoundedView;
 import org.twinlife.twinme.utils.UIMenuSelectAction;
 import org.twinlife.twinme.utils.WhatsNewDialog;
@@ -162,9 +160,9 @@ public class MainActivity extends AbstractTwinmeActivity implements MainService.
     private FrameLayout mFragmentFrameLayout;
     private DrawerLayout mDrawerLayout;
     private View mDrawerContainer;
-    private ListView mDrawerListView;
+    private RecyclerView mDrawerListView;
     private RecyclerView mProfileDrawerListView;
-    private SideMenuListAdapter mSideMenuListAdapter;
+    private SideMenuAdapter mSideMenuListAdapter;
     private ProfilesSideMenuListAdapter mProfileSideMenuListAdapter;
     private CircularImageView mAvatarView;
     private RoundedView mNotificationView;
@@ -315,7 +313,7 @@ public class MainActivity extends AbstractTwinmeActivity implements MainService.
             menuAddContactView.openMenu(false);
 
             int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-            setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+            setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         } else {
             Intent intent = new Intent();
             intent.setClass(this, AddProfileActivity.class);
@@ -770,7 +768,7 @@ public class MainActivity extends AbstractTwinmeActivity implements MainService.
             Log.d(LOG_TAG, "onUpdateSpace: space=" + space);
         }
 
-        if (mSpace != null && space.getId() == mSpace.getId()) {
+        if (mSpace != null && space.getId().equals(mSpace.getId())) {
             mSpace = space;
             mProfile = space.getProfile();
 
@@ -793,13 +791,12 @@ public class MainActivity extends AbstractTwinmeActivity implements MainService.
                 UIProfile uiProfile = new UIProfile(mProfile, avatar);
                 mSideMenuListAdapter.setUIProfile(uiProfile);
                 mProfileSideMenuListAdapter.notifyDataSetChanged();
-                mDrawerListView.invalidateViews();
             });
         }
 
         boolean isReferrerChecked = mCheckReferer && mSharedPreferences.getBoolean(CHECKED_REFERRER, false);
 
-        if (isReferrerChecked) {
+        if (!isReferrerChecked) {
             checkReferrer();
         }
     }
@@ -810,9 +807,19 @@ public class MainActivity extends AbstractTwinmeActivity implements MainService.
             Log.d(LOG_TAG, "onUpdateProfile: profile=" + profile);
         }
 
-        mProfile = profile;
+        // Only the profile of the current space is displayed in the toolbar and side menu header.
+        final boolean isCurrentProfile = mProfile == null || mProfile.getId().equals(profile.getId());
+        if (isCurrentProfile) {
+            mProfile = profile;
+        }
 
-        mMainService.getProfileImage(mProfile, (Bitmap avatar) -> {
+        mMainService.getProfileImage(profile, (Bitmap avatar) -> {
+            mProfileSideMenuListAdapter.updateUIProfile(profile, avatar);
+            mProfileSideMenuListAdapter.notifyDataSetChanged();
+            if (!isCurrentProfile) {
+                return;
+            }
+
             if (avatar != null) {
                 mAvatarView.setImage(this, null,
                         new CircularImageDescriptor(avatar, 0.5f, 0.5f, 0.5f));
@@ -822,12 +829,8 @@ public class MainActivity extends AbstractTwinmeActivity implements MainService.
                         new CircularImageDescriptor(avatar, 0.5f, 0.5f, 0.5f));
             }
 
-            mProfileSideMenuListAdapter.updateUIProfile(profile, avatar);
-            mProfileSideMenuListAdapter.notifyDataSetChanged();
-
             UIProfile uiProfile = new UIProfile(mProfile, avatar);
             mSideMenuListAdapter.setUIProfile(uiProfile);
-            mDrawerListView.invalidateViews();
 
             boolean isReferrerChecked = mCheckReferer && mSharedPreferences.getBoolean(CHECKED_REFERRER, false);
 
@@ -947,7 +950,6 @@ public class MainActivity extends AbstractTwinmeActivity implements MainService.
             if (mProfile != null) {
                 UIProfile uiProfile = new UIProfile(mProfile, avatar);
                 mSideMenuListAdapter.setUIProfile(uiProfile);
-                mDrawerListView.invalidateViews();
             }
 
             boolean isReferrerChecked = mCheckReferer && mSharedPreferences.getBoolean(CHECKED_REFERRER, false);
@@ -1055,10 +1057,10 @@ public class MainActivity extends AbstractTwinmeActivity implements MainService.
 
         updateBottomNavigationColor();
 
-        mDrawerContainer.setBackgroundColor(Design.WHITE_COLOR);
+        mDrawerContainer.setBackgroundColor(Design.LIGHT_GREY_BACKGROUND_COLOR);
         mFragmentFrameLayout.setBackgroundColor(Design.WHITE_COLOR);
-        mDrawerListView.setBackgroundColor(Design.WHITE_COLOR);
-        mDrawerListView.invalidateViews();
+        mDrawerListView.setBackgroundColor(Design.LIGHT_GREY_BACKGROUND_COLOR);
+        mSideMenuListAdapter.notifyDataSetChanged();
     }
 
     @Override
@@ -1134,7 +1136,7 @@ public class MainActivity extends AbstractTwinmeActivity implements MainService.
         layoutParams.width = (int) (DESIGN_SIDE_MENU_WIDTH * Design.WIDTH_RATIO);
 
         mDrawerListView = findViewById(R.id.main_activity_drawer_list_view);
-        mDrawerListView.setBackgroundColor(Design.WHITE_COLOR);
+        mDrawerListView.setBackgroundColor(Design.LIGHT_GREY_BACKGROUND_COLOR);
 
         layoutParams = mDrawerListView.getLayoutParams();
         layoutParams.width = (int) (DESIGN_SIDE_SETTINGS_WIDTH * Design.WIDTH_RATIO);
@@ -1165,19 +1167,21 @@ public class MainActivity extends AbstractTwinmeActivity implements MainService.
         };
         mDrawerLayout.addDrawerListener(drawerToggle);
 
-        SideMenuListAdapter.OnMenuClickListener onMenuClickListener = new SideMenuListAdapter.OnMenuClickListener() {
+        SideMenuAdapter.OnMenuClickListener onMenuClickListener = new SideMenuAdapter.OnMenuClickListener() {
             @Override
-            public void onMenuClick(MenuItem menuItem) {
+            public void onMenuClick(UISideMenuItem menuItem) {
                 onMenuItemClick(menuItem);
             }
 
             @Override
-            public void onBadgeClick(MenuItem menuItem) {
+            public void onBadgeClick(UISideMenuItem menuItem) {
                 onBadgeItemClick(menuItem);
             }
         };
 
-        mSideMenuListAdapter = new SideMenuListAdapter(this, onMenuClickListener);
+        mSideMenuListAdapter = new SideMenuAdapter(this, onMenuClickListener);
+        mDrawerListView.setLayoutManager(new LinearLayoutManager(this, RecyclerView.VERTICAL, false));
+        mDrawerListView.setItemAnimator(null);
         mDrawerListView.setAdapter(mSideMenuListAdapter);
 
         ProfilesSideMenuListAdapter.OnProfileClickListener onProfileClickListener = new ProfilesSideMenuListAdapter.OnProfileClickListener() {
@@ -1279,7 +1283,7 @@ public class MainActivity extends AbstractTwinmeActivity implements MainService.
                 showFragment(callsFragment, CALLS_FRAGMENT_TAG);
 
             } else if (currentTab == R.id.navigation_contacts) {
-                setTitle(capitalizedTitle(getString(R.string.contacts_view_title)));
+                setTitle(capitalizedTitle(getString(org.twinlife.twinme.android.R.string.contacts_view_title)));
                 setToolBar(R.id.twinme_navigation_tool_bar);
                 twinmeToolbar.setVisibility(View.VISIBLE);
                 callToolbar.setVisibility(View.GONE);
@@ -1375,17 +1379,17 @@ public class MainActivity extends AbstractTwinmeActivity implements MainService.
         return capitalizedTitle;
     }
 
-    private void onMenuItemClick(MenuItem menuItem) {
+    private void onMenuItemClick(UISideMenuItem menuItem) {
         if (DEBUG) {
             Log.d(LOG_TAG, "onMenuItemClick: menuItem=" + menuItem);
         }
 
-        mDrawerLayout.closeDrawer(GravityCompat.START);
+        boolean closeDrawer = false;
 
         Intent intent = new Intent();
 
         switch (menuItem.getAction()) {
-            case NO_ACTION:
+            case SECTION:
                 break;
 
             case HELP:
@@ -1400,16 +1404,16 @@ public class MainActivity extends AbstractTwinmeActivity implements MainService.
                 startActivity(SoundsSettingsActivity.class);
                 break;
 
+            case NOTIFICATIONS_SETTINGS:
+                startActivity(NotificationsSettingsActivity.class);
+                break;
+
             case MESSAGE_SETTINGS:
                 startActivity(MessagesSettingsActivity.class);
                 break;
 
             case PRIVACY:
                 startActivity(PrivacyActivity.class);
-                break;
-
-            case TRANSFER_CALL:
-                showOnboardingView();
                 break;
 
             case PROFILE:
@@ -1422,6 +1426,11 @@ public class MainActivity extends AbstractTwinmeActivity implements MainService.
                 }
 
                 startActivity(intent);
+                break;
+
+            case ADD_CONTACT:
+                closeDrawer = true;
+                inviteContact();
                 break;
 
             case SETTINGS_ADVANCED:
@@ -1446,9 +1455,13 @@ public class MainActivity extends AbstractTwinmeActivity implements MainService.
                 startActivity(intent);
                 break;
         }
+
+        if (closeDrawer) {
+            mDrawerLayout.closeDrawer(GravityCompat.START);
+        }
     }
 
-    private void onBadgeItemClick(MenuItem menuItem) {
+    private void onBadgeItemClick(UISideMenuItem menuItem) {
         if (DEBUG) {
             Log.d(LOG_TAG, "onBadgeItemClick: menuItem=" + menuItem);
         }
@@ -1507,7 +1520,7 @@ public class MainActivity extends AbstractTwinmeActivity implements MainService.
             mBottomNavigationView.getMenu().getItem(CONTACTS_FRAGMENT_INDEX).setIcon(contactDrawable);
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                mBottomNavigationView.getMenu().getItem(CONTACTS_FRAGMENT_INDEX).setContentDescription(getString(R.string.contacts_view_title));
+                mBottomNavigationView.getMenu().getItem(CONTACTS_FRAGMENT_INDEX).setContentDescription(getString(org.twinlife.twinme.android.R.string.contacts_view_title));
             }
 
             Drawable chatDrawable = ResourcesCompat.getDrawable(getResources(), R.drawable.tab_bar_chat_grey, null);
@@ -1655,7 +1668,7 @@ public class MainActivity extends AbstractTwinmeActivity implements MainService.
         alertMessageView.show();
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     /*private void showCoachMark() {
@@ -1664,7 +1677,7 @@ public class MainActivity extends AbstractTwinmeActivity implements MainService.
         }
 
         if (getTwinmeApplication().showCoachMark(CoachMark.CoachMarkTag.PRIVACY)) {
-            if (mDrawerListView.getCount() > 5) {
+            if (mSideMenuListAdapter.getItemCount() > 5) {
                 View view = mDrawerListView.getChildAt(5);
                 mCoachMarkView.postDelayed(() -> {
                     mCoachMarkView.setVisibility(View.VISIBLE);
@@ -1725,7 +1738,7 @@ public class MainActivity extends AbstractTwinmeActivity implements MainService.
         successAuthentifiedRelationView.show();
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void showEnableNotifications() {
@@ -1805,11 +1818,10 @@ public class MainActivity extends AbstractTwinmeActivity implements MainService.
         mDrawerLayout.addView(defaultConfirmView);
         defaultConfirmView.show();
 
-        Window window = getWindow();
-        window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+        setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void showMenuBackup(FileInfo backupFile, String backupName) {
@@ -1845,11 +1857,10 @@ public class MainActivity extends AbstractTwinmeActivity implements MainService.
         mDrawerLayout.addView(menuBackupView);
         menuBackupView.openMenu();
 
-        Window window = getWindow();
-        window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+        setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void startRestoreActivity(FileInfo backupFile, String backupName, boolean verifyMode) {
@@ -1888,11 +1899,10 @@ public class MainActivity extends AbstractTwinmeActivity implements MainService.
             }, false);
             whatsNewDialog.show();
 
-            Window window = getWindow();
-            window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+            setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
 
             int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-            setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+            setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         }
     }
 
@@ -1971,11 +1981,10 @@ public class MainActivity extends AbstractTwinmeActivity implements MainService.
         mDrawerLayout.addView(defaultConfirmView);
         defaultConfirmView.show();
 
-        Window window = getWindow();
-        window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+        setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void showAlertMessage(String message) {
@@ -2012,11 +2021,10 @@ public class MainActivity extends AbstractTwinmeActivity implements MainService.
         mDrawerLayout.addView(alertMessageView);
         alertMessageView.show();
 
-        Window window = getWindow();
-        window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+        setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     public void showPremiumFeatureView(UIPremiumFeature.FeatureType featureType) {
@@ -2055,57 +2063,6 @@ public class MainActivity extends AbstractTwinmeActivity implements MainService.
         premiumFeatureConfirmView.show();
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
-    }
-
-    private void showOnboardingView() {
-        if (DEBUG) {
-            Log.d(LOG_TAG, "showOnboardingView");
-        }
-
-        if (getTwinmeApplication().startOnboarding(TwinmeApplication.OnboardingType.TRANSFER_CALL)) {
-            OnboardingDetailView onboardingDetailView = new OnboardingDetailView(this, null);
-
-            UIPremiumFeature uiPremiumFeature = new UIPremiumFeature(this, UIPremiumFeature.FeatureType.TRANSFER_CALL);
-            onboardingDetailView.setPremiumFeature(uiPremiumFeature);
-            onboardingDetailView.setConfirmTitle(getString(org.twinlife.twinme.android.R.string.application_ok));
-            onboardingDetailView.setCancelTitle(getString(R.string.application_do_not_display));
-
-            AbstractBottomSheetView.Observer observer = new AbstractBottomSheetView.Observer() {
-                @Override
-                public void onConfirmClick() {
-                    onboardingDetailView.animationCloseConfirmView();
-                }
-
-                @Override
-                public void onCancelClick() {
-                    onboardingDetailView.animationCloseConfirmView();
-                    getTwinmeApplication().setShowOnboardingType(TwinmeApplication.OnboardingType.TRANSFER_CALL, false);
-                }
-
-                @Override
-                public void onDismissClick() {
-                    onboardingDetailView.animationCloseConfirmView();
-                }
-
-                @Override
-                public void onCloseViewAnimationEnd(boolean fromConfirmAction) {
-                    mDrawerLayout.removeView(onboardingDetailView);
-                    setStatusBarColor();
-
-                    if (fromConfirmAction) {
-                        showPremiumFeatureView(UIPremiumFeature.FeatureType.TRANSFER_CALL);
-                    }
-                }
-            };
-            onboardingDetailView.setObserver(observer);
-            mDrawerLayout.addView(onboardingDetailView);
-            onboardingDetailView.show();
-
-            int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-            setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
-        } else {
-            showPremiumFeatureView(UIPremiumFeature.FeatureType.TRANSFER_CALL);
-        }
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 }

@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2021-2025 twinlife SA.
+ *  Copyright (c) 2021-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -113,8 +113,8 @@ public class ProfilesSideMenuListAdapter extends RecyclerView.Adapter<RecyclerVi
     @Override
     public long getItemId(int position) {
 
-        if (position > 0 && position <= mUIProfiles.size()) {
-            return mUIProfiles.get(position - 1).getItemId();
+        if (position >= 0 && position < mUIProfiles.size()) {
+            return mUIProfiles.get(position).getItemId();
         }
 
         return -1;

@@ -136,6 +136,11 @@ public class SplashScreenActivity extends AbstractTwinmeActivity implements Spla
 
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S_V2) {
             animate(ANIMATION_DURATION);
+        } else {
+            // The splash screen exit listener is not called when no starting window was shown
+            // (launched behind the keyguard, resumed from background): check now, and keep
+            // polling until ready; animate() replaces the timer if the exit listener is called.
+            checkStart();
         }
     }
 
@@ -302,6 +307,11 @@ public class SplashScreenActivity extends AbstractTwinmeActivity implements Spla
     private void animate(long duration) {
         if (DEBUG) {
             Log.d(LOG_TAG, "animate");
+        }
+
+        if (mSplashTimer != null) {
+            mSplashTimer.cancel(false);
+            mSplashTimer = null;
         }
 
         PropertyValuesHolder propertyValuesHolderAlpha = PropertyValuesHolder.ofFloat(View.ALPHA, 0.0f, 2.0f);

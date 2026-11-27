@@ -172,7 +172,7 @@ public class MenuSelectValueView extends RelativeLayout {
             actionBackground.getPaint().setColor(Color.rgb(72,72,72));
             mTitleView.setTextColor(Color.WHITE);
         } else {
-            actionBackground.getPaint().setColor(Design.POPUP_BACKGROUND_COLOR);
+            actionBackground.getPaint().setColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
             mTitleView.setTextColor(Design.FONT_COLOR_DEFAULT);
         }
 
@@ -319,7 +319,7 @@ public class MenuSelectValueView extends RelativeLayout {
         float[] outerRadii = new float[]{radius, radius, radius, radius, 0, 0, 0, 0};
 
         ShapeDrawable scrollIndicatorBackground = new ShapeDrawable(new RoundRectShape(outerRadii, null, null));
-        scrollIndicatorBackground.getPaint().setColor(Design.POPUP_BACKGROUND_COLOR);
+        scrollIndicatorBackground.getPaint().setColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         mActionView.setBackground(scrollIndicatorBackground);
 
         View slideMarkView = findViewById(R.id.menu_select_value_view_slide_mark_view);

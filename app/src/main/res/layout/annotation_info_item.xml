@@ -5,8 +5,8 @@
     android:layout_width="match_parent"
     android:layout_height="128dp">
 
-
     <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/annotation_info_item_container"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 

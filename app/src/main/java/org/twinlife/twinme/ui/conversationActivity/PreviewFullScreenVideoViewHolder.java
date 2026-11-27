@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2025 twinlife SA.
+ *  Copyright (c) 2025-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -12,6 +12,7 @@ import android.annotation.SuppressLint;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Point;
+import android.graphics.drawable.GradientDrawable;
 import android.media.MediaPlayer;
 import android.os.Build;
 import android.os.Handler;
@@ -40,11 +41,14 @@ public class PreviewFullScreenVideoViewHolder extends RecyclerView.ViewHolder im
     private static final boolean DEBUG = false;
 
     private static final int PROGRESS_BAR_COLOR = Color.rgb(111, 111, 111);
-    private static final float DESIGN_CONTROL_HEIGHT = 440f;
+    private static final float DESIGN_FOOTER_HEIGHT = 440f;
+    private static final float DESIGN_CONTROL_SIDE_MARGIN = 40f;
+    private static final float DESIGN_CONTROL_CORNER_RADIUS = 24f;
     private static final float DESIGN_PROGRESS_SIDE_MARGIN = 80f;
     private static final float DESIGN_PROGRESS_VIEW_HEIGHT = 60f;
-    private static final float DESIGN_PLAY_PAUSE_VIEW_HEIGHT = 80f;
+    private static final float DESIGN_PLAY_PAUSE_VIEW_SIZE = 80f;
     private static final float DESIGN_PLAY_PAUSE_VIEW_TOP_MARGIN = -16f;
+    private static final float DESIGN_PLAY_PAUSE_ICON_SIZE = 38f;
 
     private final SurfaceView mSurfaceView;
     private final View mControlView;
@@ -98,11 +102,20 @@ public class PreviewFullScreenVideoViewHolder extends RecyclerView.ViewHolder im
             onVideoClick();
         });
 
-        mControlView = view.findViewById(R.id.preview_fullscreen_activity_video_item_control_view);
-        mControlView.setBackgroundColor(Color.BLACK);
+        View footerView = view.findViewById(R.id.preview_fullscreen_activity_video_item_footer_view);
+        ViewGroup.LayoutParams layoutParams = footerView.getLayoutParams();
+        layoutParams.height = (int) (DESIGN_FOOTER_HEIGHT * Design.HEIGHT_RATIO);
 
-        ViewGroup.LayoutParams layoutParams = mControlView.getLayoutParams();
-        layoutParams.height = (int) (DESIGN_CONTROL_HEIGHT * Design.HEIGHT_RATIO);
+        mControlView = view.findViewById(R.id.preview_fullscreen_activity_video_item_control_view);
+        GradientDrawable controlBackground = new GradientDrawable();
+        controlBackground.setShape(GradientDrawable.RECTANGLE);
+        controlBackground.setColor(Design.BACK_VIEW_COLOR);
+        controlBackground.setCornerRadius(DESIGN_CONTROL_CORNER_RADIUS * Design.HEIGHT_RATIO);
+        mControlView.setBackground(controlBackground);
+
+        ViewGroup.MarginLayoutParams controlLayoutParams = (ViewGroup.MarginLayoutParams) mControlView.getLayoutParams();
+        controlLayoutParams.leftMargin = (int) (DESIGN_CONTROL_SIDE_MARGIN * Design.WIDTH_RATIO);
+        controlLayoutParams.rightMargin = (int) (DESIGN_CONTROL_SIDE_MARGIN * Design.WIDTH_RATIO);
 
         mSeekBar = view.findViewById(R.id.preview_fullscreen_activity_video_item_seek_bar);
         mSeekBar.setThumbOffset(0);
@@ -177,12 +190,17 @@ public class PreviewFullScreenVideoViewHolder extends RecyclerView.ViewHolder im
         playPauseView.setOnClickListener(v -> onPlayPauseClick());
 
         layoutParams = playPauseView.getLayoutParams();
-        layoutParams.height = (int) (DESIGN_PLAY_PAUSE_VIEW_HEIGHT * Design.HEIGHT_RATIO);
+        layoutParams.width = (int) (DESIGN_PLAY_PAUSE_VIEW_SIZE * Design.HEIGHT_RATIO);
+        layoutParams.height = (int) (DESIGN_PLAY_PAUSE_VIEW_SIZE * Design.HEIGHT_RATIO);
 
         marginLayoutParams = (ViewGroup.MarginLayoutParams) playPauseView.getLayoutParams();
         marginLayoutParams.topMargin = (int) (DESIGN_PLAY_PAUSE_VIEW_TOP_MARGIN * Design.HEIGHT_RATIO);
 
         mPlayVideoImageView = view.findViewById(R.id.preview_fullscreen_activity_video_item_control_play_pause_image_view);
+
+        layoutParams = mPlayVideoImageView.getLayoutParams();
+        layoutParams.width = (int) (DESIGN_PLAY_PAUSE_ICON_SIZE * Design.HEIGHT_RATIO);
+        layoutParams.height = (int) (DESIGN_PLAY_PAUSE_ICON_SIZE * Design.HEIGHT_RATIO);
     }
 
     public void stopPlayer() {

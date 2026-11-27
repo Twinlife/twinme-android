@@ -11,7 +11,7 @@
         android:clickable="true"
         android:visibility="visible" />
 
-    <androidx.percentlayout.widget.PercentRelativeLayout
+    <RelativeLayout
         android:id="@+id/onboarding_detail_view_action_view"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -37,8 +37,7 @@
             android:layout_height="wrap_content"
             android:layout_below="@+id/onboarding_detail_view_title_view"
             android:layout_centerHorizontal="true"
-            android:scaleType="fitCenter"
-            app:layout_aspectRatio="100%"/>
+            android:scaleType="fitCenter" />
 
         <TextView
             android:id="@+id/onboarding_detail_view_message_view"
@@ -84,6 +83,6 @@
                 android:text="@string/application_cancel" />
         </RelativeLayout>
 
-    </androidx.percentlayout.widget.PercentRelativeLayout>
+    </RelativeLayout>
 
 </RelativeLayout>

@@ -25,7 +25,6 @@ import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
-import android.view.Window;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -124,6 +123,11 @@ public class EditExternalCallActivity extends AbstractEditActivity implements Ca
             finish();
         }
 
+        if (savedInstanceState != null && mEditableView != null) {
+            mEditableView.onCreate(savedInstanceState);
+            updateSelectedImage();
+        }
+
         showProgressIndicator();
     }
 
@@ -135,6 +139,10 @@ public class EditExternalCallActivity extends AbstractEditActivity implements Ca
     protected void onDestroy() {
         if (DEBUG) {
             Log.d(LOG_TAG, "onDestroy");
+        }
+        // Cleanup capture and cropped images.
+        if (mEditableView != null) {
+            mEditableView.onDestroy();
         }
 
         mCallReceiverService.dispose();
@@ -149,6 +157,10 @@ public class EditExternalCallActivity extends AbstractEditActivity implements Ca
         }
 
         super.onSaveInstanceState(outState);
+
+        if (mEditableView != null) {
+            mEditableView.onSaveInstanceState(outState);
+        }
     }
 
     @Override
@@ -560,8 +572,7 @@ public class EditExternalCallActivity extends AbstractEditActivity implements Ca
         viewGroup.addView(deleteConfirmView);
         deleteConfirmView.show();
 
-        Window window = getWindow();
-        window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+        setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void updateExternalCall() {
@@ -699,8 +710,7 @@ public class EditExternalCallActivity extends AbstractEditActivity implements Ca
 
                 viewGroup.removeView(menuPhotoView);
 
-                Window window = getWindow();
-                window.setNavigationBarColor(Design.WHITE_COLOR);
+                setNavigationBarColor(Design.WHITE_COLOR);
             }
         };
 
@@ -713,7 +723,6 @@ public class EditExternalCallActivity extends AbstractEditActivity implements Ca
         menuPhotoView.setActions(actions, this);
         menuPhotoView.openMenu(true);
 
-        Window window = getWindow();
-        window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+        setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 }

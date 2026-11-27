@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2023-2025 twinlife SA.
+ *  Copyright (c) 2023-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -19,8 +19,8 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.RelativeLayout;
 
-import androidx.percentlayout.widget.PercentRelativeLayout;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -30,7 +30,7 @@ import org.twinlife.twinme.ui.AbstractTwinmeActivity;
 
 import java.util.List;
 
-public class CustomTabView extends PercentRelativeLayout {
+public class CustomTabView extends RelativeLayout {
     private static final String LOG_TAG = "CustomTabView";
     private static final boolean DEBUG = false;
 

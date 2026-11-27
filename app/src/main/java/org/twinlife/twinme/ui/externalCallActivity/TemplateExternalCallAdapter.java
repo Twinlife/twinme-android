@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2023-2026twinlife SA.
+ *  Copyright (c) 2023-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -18,6 +18,8 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.twinlife.device.android.twinme.R;
+import org.twinlife.twinme.skin.Design;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 import org.twinlife.twinme.utils.SectionTitleViewHolder;
 
 import java.util.List;
@@ -94,19 +96,23 @@ public class TemplateExternalCallAdapter extends RecyclerView.Adapter<RecyclerVi
                 runnable = mTemplateActivity::showOnboardingView;
             }
             sectionTitleViewHolder.onBind(title, hideSeparator, badgeTitle, runnable);
-        } else {
+        } else if (viewHolder instanceof TemplateExternalCallViewHolder && uiTemplateItem instanceof UITemplateExternalCall) {
             TemplateExternalCallViewHolder templateExternalCallViewHolder = (TemplateExternalCallViewHolder) viewHolder;
             UITemplateExternalCall uiTemplateExternalCall = (UITemplateExternalCall) uiTemplateItem;
-            boolean hideSeparator = false;
-            if (position + 1 < mUITemplateItems.size()) {
-                UITemplateItem nextItem = mUITemplateItems.get(position + 1);
-                if (nextItem.getTemplateItemType() == UITemplateItem.TemplateItemType.SECTION) {
-                    hideSeparator = true;
-                }
-            }
-            templateExternalCallViewHolder.onBind(uiTemplateExternalCall, hideSeparator);
+            templateExternalCallViewHolder.onBind(uiTemplateExternalCall);
+            final boolean hasPrevious = position > 0 && isTemplateItem(position - 1);
+            final boolean hasNext = position + 1 < mUITemplateItems.size() && isTemplateItem(position + 1);
+            templateExternalCallViewHolder.configureContainer(Design.BOTTOM_SHEET_BACKGROUND_COLOR, AbstractViewHolder.DisplayMode.INSET, hasPrevious, hasNext);
         }
 
+    }
+
+    private boolean isTemplateItem(int position) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "isTemplateItem: position=" + position);
+        }
+
+        return mUITemplateItems.get(position).getTemplateItemType() == UITemplateItem.TemplateItemType.TEMPLATE;
     }
 
     @Override

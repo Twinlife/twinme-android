@@ -22,14 +22,14 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
 
 import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinme.skin.CircularImageDescriptor;
 import org.twinlife.twinme.skin.Design;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 import org.twinlife.twinme.utils.CircularImageView;
 
-public class TemplateExternalCallViewHolder extends RecyclerView.ViewHolder {
+public class TemplateExternalCallViewHolder extends AbstractViewHolder {
     private static final String LOG_TAG = "TemplateExternalCal...";
     private static final boolean DEBUG = false;
 
@@ -52,7 +52,6 @@ public class TemplateExternalCallViewHolder extends RecyclerView.ViewHolder {
     private final CircularImageView mAvatarView;
     private final TextView mNoAvatarTextView;
     private final TextView mNameView;
-    private final View mSeparatorView;
     private final View mNoAvatarView;
     private final ImageView mIconView;
 
@@ -60,7 +59,8 @@ public class TemplateExternalCallViewHolder extends RecyclerView.ViewHolder {
 
     TemplateExternalCallViewHolder(@NonNull View view) {
 
-        super(view);
+        super(view, R.id.template_external_call_activity_item_view,
+                R.id.template_external_call_activity_item_current_separator_view);
 
         View avatarContainerView = view.findViewById(R.id.template_external_call_activity_item_avatar_container_view);
 
@@ -97,16 +97,15 @@ public class TemplateExternalCallViewHolder extends RecyclerView.ViewHolder {
         layoutParams.width = ROUNDED_ICON_SIZE;
         layoutParams.height = ROUNDED_ICON_SIZE;
 
-        mSeparatorView = view.findViewById(R.id.template_external_call_activity_item_current_separator_view);
-        mSeparatorView.setBackgroundColor(Design.SEPARATOR_COLOR);
+        View separatorView = view.findViewById(R.id.template_external_call_activity_item_current_separator_view);
+        separatorView.setBackgroundColor(Design.SEPARATOR_COLOR);
     }
 
-    public void onBind(UITemplateExternalCall uiTemplateExternalCall, boolean hideSeparator) {
+    public void onBind(@NonNull UITemplateExternalCall uiTemplateExternalCall) {
         if (DEBUG) {
             Log.d(LOG_TAG, "onBind: uiTemplateExternalCall=" + uiTemplateExternalCall);
         }
 
-        itemView.setBackgroundColor(Design.WHITE_COLOR);
         mNameView.setTextColor(Design.FONT_COLOR_DEFAULT);
 
         if (uiTemplateExternalCall.getAvatarId() != -1) {
@@ -155,11 +154,6 @@ public class TemplateExternalCallViewHolder extends RecyclerView.ViewHolder {
         }
         mNameView.setText(spannableStringBuilder);
 
-        if (hideSeparator) {
-            mSeparatorView.setVisibility(View.GONE);
-        } else {
-            mSeparatorView.setVisibility(View.VISIBLE);
-        }
     }
 
     public void onViewRecycled() {

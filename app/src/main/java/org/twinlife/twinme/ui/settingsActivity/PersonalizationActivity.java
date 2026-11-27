@@ -233,7 +233,7 @@ public class PersonalizationActivity extends AbstractSettingsActivity {
         menuSelectColorView.openMenu(getString(R.string.space_appearance_view_theme), Design.getMainStyleString(getTwinmeApplication()), Design.DEFAULT_COLOR);
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void onPremiumFeatureClick() {
@@ -274,6 +274,6 @@ public class PersonalizationActivity extends AbstractSettingsActivity {
         premiumFeatureConfirmView.show();
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 }

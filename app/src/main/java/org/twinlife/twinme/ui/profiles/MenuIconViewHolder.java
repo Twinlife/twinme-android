@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2024 twinlife SA.
+ *  Copyright (c) 2024-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -8,6 +8,10 @@
 
 package org.twinlife.twinme.ui.profiles;
 
+import android.text.Spannable;
+import android.text.SpannableStringBuilder;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.RelativeSizeSpan;
 import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
@@ -79,10 +83,20 @@ public class MenuIconViewHolder extends RecyclerView.ViewHolder {
             Log.d(LOG_TAG, "updateViews: title=" + mTitleView.getText());
         }
 
-
-        itemView.setBackgroundColor(Design.POPUP_BACKGROUND_COLOR);
+        itemView.setBackgroundColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         mTitleView.setTextColor(Design.FONT_COLOR_DEFAULT);
-        mTitleView.setText(uiMenuSelectAction.getTitle());
+        final String subtitle = uiMenuSelectAction.getSubtitle();
+        if (subtitle == null || subtitle.isEmpty()) {
+            mTitleView.setText(uiMenuSelectAction.getTitle());
+        } else {
+            final SpannableStringBuilder spannableStringBuilder = new SpannableStringBuilder(uiMenuSelectAction.getTitle());
+            spannableStringBuilder.append('\n');
+            final int subtitleStart = spannableStringBuilder.length();
+            spannableStringBuilder.append(subtitle);
+            spannableStringBuilder.setSpan(new RelativeSizeSpan(0.87f), subtitleStart, spannableStringBuilder.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+            spannableStringBuilder.setSpan(new ForegroundColorSpan(Design.FONT_COLOR_GREY), subtitleStart, spannableStringBuilder.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+            mTitleView.setText(spannableStringBuilder);
+        }
 
         mIconView.setImageDrawable(ResourcesCompat.getDrawable(itemView.getResources(), uiMenuSelectAction.getIcon(), null));
 

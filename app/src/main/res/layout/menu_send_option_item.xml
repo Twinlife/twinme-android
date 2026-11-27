@@ -3,31 +3,39 @@
     android:layout_width="match_parent"
     android:layout_height="120dp">
 
-    <ImageView
-        android:id="@+id/menu_send_option_item_icon"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_centerVertical="true"
-        android:scaleType="fitCenter" />
-
-    <org.twinlife.twinme.utils.SwitchView
-        android:id="@+id/menu_send_option_item_checkbox"
-        style="@style/textAppearanceSmall"
+    <RelativeLayout
+        android:id="@+id/menu_send_option_item_container_view"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_centerVertical="true"
-        android:checked="true"
-        android:layout_toEndOf="@+id/menu_send_option_item_icon"
-        android:textOn=""
-        android:textOff=""
-        android:track="@drawable/switch_track"
-        android:thumb="@drawable/switch_thumb_on"
-        android:switchMinWidth="0dp" />
+        android:layout_height="match_parent">
 
-    <View
-        android:id="@+id/menu_send_option_item_separator_view"
-        android:layout_width="match_parent"
-        android:layout_height="0.5dp"
-        android:background="?attr/separator_color"
-        android:layout_alignParentBottom="true" />
+        <ImageView
+            android:id="@+id/menu_send_option_item_icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerVertical="true"
+            android:scaleType="fitCenter" />
+
+        <org.twinlife.twinme.utils.SwitchView
+            android:id="@+id/menu_send_option_item_checkbox"
+            style="@style/textAppearanceSmall"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_centerVertical="true"
+            android:checked="true"
+            android:layout_toEndOf="@+id/menu_send_option_item_icon"
+            android:textOn=""
+            android:textOff=""
+            android:track="@drawable/switch_track"
+            android:thumb="@drawable/switch_thumb_on"
+            android:switchMinWidth="0dp" />
+
+        <View
+            android:id="@+id/menu_send_option_item_separator_view"
+            android:layout_width="match_parent"
+            android:layout_height="0.5dp"
+            android:background="?attr/separator_color"
+            android:layout_alignParentBottom="true" />
+
+    </RelativeLayout>
+
 </RelativeLayout>

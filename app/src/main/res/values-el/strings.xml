@@ -22,11 +22,6 @@
     <string name="application_color">Χρώμα</string>
     <string name="application_configuration">Ρύθμιση</string>
     <string name="application_confirm_deletion">Επιβεβαίωση διαγραφής</string>
-    <string name="application_connected">Η ασφαλής σύνδεση ενεργοποιήθηκε.</string>
-    <string name="application_connection_status_no_network">Χωρίς πρόσβαση στο Internet.</string>
-    <string name="application_connection_status_no_network_message">Ελέγξτε τη σύνδεσή σας.</string>
-    <string name="application_connection_status_no_services">Χωρίς πρόσβαση στην υπηρεσία.</string>
-    <string name="application_connection_status_no_services_message">Δοκιμάστε να χρησιμοποιήσετε VPN.</string>
     <string name="application_contact_not_found">Αυτή η επαφή διέγραψε αυτή τη σχέση και δεν είναι πλέον διαθέσιμη.</string>
     <string name="application_continue_without_premium_services">Συνέχεια χωρίς premium υπηρεσίες</string>
     <string name="application_create_group_no_profile">Πρέπει να ολοκληρώσετε ένα προφίλ που σας αντιπροσωπεύει σε αυτή την ομάδα. Συνέχεια;</string>
@@ -58,27 +53,16 @@
     <string name="application_name_hint">Όνομα</string>
     <string name="application_network_connecting">Σύνδεση στην υπηρεσία twinme</string>
     <string name="application_network_connectivity">Υπάρχει συνδεσιμότητα δικτύου</string>
-    <string name="application_network_status_airplane_message">Η λειτουργία πτήσης είναι ενεργοποιημένη.</string>
-    <string name="application_network_status_airplane_resolution">Παρακαλώ απενεργοποιήστε τη λειτουργία πτήσης και συνδεθείτε σε δίκτυο Wi‑Fi ή κινητής τηλεφωνίας.</string>
     <string name="application_network_status_connected_no_internet">Δεν υπάρχει πρόσβαση στην υπηρεσία twinme.</string>
-    <string name="application_network_status_connected_resolution">Δοκιμάστε να συνδεθείτε σε άλλο δίκτυο.</string>
-    <string name="application_network_status_connection_timeout">Δεν είναι δυνατή η εγκαθίδρυση σύνδεσης στο Internet.</string>
-    <string name="application_network_status_no_internet">Δεν υπάρχει σύνδεση στο Internet.</string>
-    <string name="application_network_status_wifi_disabled">Το Wi‑Fi είναι απενεργοποιημένο.</string>
-    <string name="application_network_status_wifi_disabled_no_mobile">Το Wi‑Fi είναι απενεργοποιημένο και δεν υπάρχει σύνδεση κινητής τηλεφωνίας.</string>
-    <string name="application_network_status_wifi_disabled_no_mobile_resolution">Παρακαλώ ενεργοποιήστε το Wi‑Fi.</string>
-    <string name="application_network_status_wifi_disabled_resolution">Παρακαλώ ενεργοποιήστε το Wi‑Fi ή τη σύνδεση κινητής τηλεφωνίας.</string>
     <string name="application_new_feature">Νέο!</string>
     <string name="application_no">Όχι</string>
     <string name="application_no_network_connectivity">Χωρίς συνδεσιμότητα δικτύου</string>
     <string name="application_no_service">Χωρίς υπηρεσία</string>
     <string name="application_not_authorized_operation">Μη εξουσιοδοτημένη ενέργεια</string>
     <string name="application_not_authorized_operation_by_your_contact">Η ενέργεια δεν επιτρέπεται από την επαφή σας.</string>
-    <string name="application_not_connected">Ασφαλής σύνδεση σε εξέλιξη…</string>
     <string name="application_not_signed_in">Δεν υπάρχει σύνδεση με την υπηρεσία twinme</string>
     <string name="application_now">Τώρα</string>
     <string name="application_one_item_selected">1 στοιχείο επιλέχθηκε</string>
-    <string name="application_operation_failure">Αποτυχία ενέργειας</string>
     <string name="application_operation_irreversible">Αυτή η ενέργεια είναι μη αναστρέψιμη</string>
     <string name="application_permission_camera">Απαιτείται άδεια πρόσβασης στην κάμερα για λήψη νέας φωτογραφίας ή βίντεο.</string>
     <string name="application_permission_scan_code">Απαιτείται άδεια πρόσβασης στην κάμερα για σάρωση κωδικού QR.</string>
@@ -244,12 +228,12 @@
     <string name="add_contact_view_scan_message_migration_link">Αυτός ο σύνδεσμος αντιστοιχεί σε μεταφορά λογαριασμού</string>
     <string name="add_contact_view_scan_message_transfer_link">Αυτός ο σύνδεσμος αντιστοιχεί σε μεταφορά κλήσης</string>
     <string name="add_contact_view_scan_title">Σάρωση</string>
-    <string name="add_contact_view_share_image_message">Εισαγάγετε ή σαρώστε αυτόν τον κωδικό QR πρόσκλησης με το Skred για να προσθέσετε το \"%1$s\" ως επαφή.</string>
-    <string name="add_contact_view_share_message_part_1">%1$s σας προσκαλεί να συνδεθείτε ιδιωτικά στο Skred.</string>
-    <string name="add_contact_view_share_message_part_2">Το Skred είναι μια peer-to-peer υπηρεσία ανταλλαγής μηνυμάτων με κρυπτογράφηση από άκρο σε άκρο και κλήσεις φωνής/βίντεο HD. Δεν απαιτείται εγγραφή.</string>
-    <string name="add_contact_view_share_message_part_3">Ανοίξτε αυτό το URL με το Skred στην κινητή σας συσκευή για να προσθέσετε το \"%1$s\" ως επαφή:</string>
-    <string name="add_contact_view_share_message_part_4">Εναλλακτικά, μπορείτε να εισαγάγετε ή να σαρώσετε τον κωδικό QR πρόσκλησης στην επισυναπτόμενη εικόνα με το Skred.</string>
-    <string name="add_contact_view_share_title">%1$s σας προσκαλεί στο Skred</string>
+    <string name="add_contact_view_share_image_message">Εισαγάγετε ή σαρώστε αυτόν τον κωδικό QR πρόσκλησης με το twinme για να προσθέσετε το \"%1$s\" ως επαφή.</string>
+    <string name="add_contact_view_share_message_part_1">%1$s σας προσκαλεί να συνδεθείτε ιδιωτικά στο twinme.</string>
+    <string name="add_contact_view_share_message_part_2">Το twinme είναι μια peer-to-peer υπηρεσία ανταλλαγής μηνυμάτων με κρυπτογράφηση από άκρο σε άκρο και κλήσεις φωνής/βίντεο HD. Δεν απαιτείται εγγραφή.</string>
+    <string name="add_contact_view_share_message_part_3">Ανοίξτε αυτό το URL με το twinme στην κινητή σας συσκευή για να προσθέσετε το \"%1$s\" ως επαφή:</string>
+    <string name="add_contact_view_share_message_part_4">Εναλλακτικά, μπορείτε να εισαγάγετε ή να σαρώσετε τον κωδικό QR πρόσκλησης στην επισυναπτόμενη εικόνα με το twinme.</string>
+    <string name="add_contact_view_share_title">%1$s σας προσκαλεί στο twinme</string>
     <string name="add_contact_view_social_subtitle">μήνυμα, email, κοινωνικό δίκτυο</string>
     <string name="add_contact_view_social_title">Αποστολή του κωδικού μέσω εφαρμογής</string>
     <string name="add_contact_view_title">Πρόσκληση</string>
@@ -308,6 +292,7 @@
     <string name="backup_view_content_info">Τα αντίγραφα ασφαλείας δεν περιλαμβάνουν συνομιλίες, ειδοποιήσεις και ιστορικό.</string>
     <string name="backup_view_copy_clipboard">Αντιγραφή στο πρόχειρο</string>
     <string name="backup_view_error_words">Οι λέξεις που εισαγάγατε δεν επιτρέπουν την αποκρυπτογράφηση του αντιγράφου ασφαλείας.</string>
+    <string name="backup_view_empty_database_error">Δεν υπάρχουν δεδομένα προς δημιουργία αντιγράφου ασφαλείας.</string>
     <string name="backup_view_generate_key">Δημιουργία νέου κλειδιού κρυπτογράφησης</string>
     <string name="backup_view_generate_word">Δημιουργία</string>
     <string name="backup_view_last_backup">Τελευταίο αντίγραφο ασφαλείας στις %1$s</string>
@@ -391,6 +376,8 @@
     <string name="calls_view_all_call_segmented_control">Όλες</string>
     <string name="calls_view_call_again_message">Θέλετε να καλέσετε ξανά τον/την %1$s;</string>
     <string name="calls_view_call_again_title">Κλήση ξανά</string>
+    <string name="calls_view_create_call_link_title">Δημιουργήστε συνδέσμους κλήσεων</string>
+    <string name="calls_view_create_call_link_subtitle">Λάβετε εξωτερικές κλήσεις ή μεταφέρετε μια κλήση σε πρόγραμμα περιήγησης.</string>
     <string name="calls_view_create_link">Δημιουργία συνδέσμου «click‑to‑call»</string>
     <string name="calls_view_incoming_call">Εισερχόμενη κλήση</string>
     <string name="calls_view_missed_call">Αναπάντητη κλήση</string>
@@ -465,7 +452,6 @@
     <string name="contacts_view_add_contact_subtitle">Προσκαλέστε κάποιον να σαρώσει τον κωδικό πρόσκλησής σας ή σαρώστε τον δικό του…</string>
     <string name="contacts_view_invite_contact_title">Πρόσκληση επαφής</string>
     <string name="contacts_view_scan_contact_title">Σάρωση ή εισαγωγή κωδικού πρόσκλησης</string>
-    <string name="contacts_view_title">Επαφές</string>
 
     <!-- ConversationActivity -->
     <string name="conversation_view_audio_call">Φωνητική κλήση</string>
@@ -502,7 +488,6 @@
     <string name="conversation_view_menu_item_view_copy_title">Αντιγραφή</string>
     <string name="conversation_view_menu_item_view_delete_title">Διαγραφή</string>
     <string name="conversation_view_menu_item_view_forward_title">Προώθηση</string>
-    <string name="conversation_view_menu_item_view_info_title">Πληροφορίες</string>
     <string name="conversation_view_menu_item_view_operation_not_allowed">Η ενέργεια δεν επιτρέπεται από τον αποστολέα</string>
     <string name="conversation_view_menu_item_view_reply_title">Απάντηση</string>
     <string name="conversation_view_menu_item_view_save_message">Αποθηκεύτηκε!</string>
@@ -511,6 +496,7 @@
     <string name="conversation_view_message">Πληκτρολογήστε ένα μήνυμα</string>
     <string name="conversation_view_photo_camera">Κάμερα φωτογραφιών</string>
     <string name="conversation_view_record_confirm_send_record">Πατήστε ξανά για αποστολή</string>
+    <string name="conversation_view_record_micro_already_in_use">Η εγγραφή δεν είναι δυνατή· το μικρόφωνο χρησιμοποιείται ήδη από άλλη υπηρεσία ή εφαρμογή.</string>
     <string name="conversation_view_record_start_record">Πατήστε παρατεταμένα για ηχογράφηση</string>
     <string name="conversation_view_record_title">Ηχογράφηση</string>
     <string name="conversation_view_reduce_menu_lower">Τυπικό</string>
@@ -557,6 +543,8 @@
     <string name="conversations_view_no_conversation_message">Τα μηνύματα με κρυπτογράφηση άκρο‑σε‑άκρο ανταλλάσσονται peer‑to‑peer, απευθείας από συσκευή σε συσκευή, χωρίς ενδιάμεσο διακομιστή — χωρίς ίχνη στο cloud.</string>
     <string name="conversations_view_no_result_found">Δεν βρέθηκαν αποτελέσματα για «%1$s».</string>
     <string name="conversations_view_start">Ξεκινήστε μια συνομιλία</string>
+    <string name="conversations_view_start_subtitle">Ξεκινήστε μια συνομιλία με μία από τις επαφές σας ή δημιουργήστε μια ομάδα.</string>
+    <string name="conversations_view_start_title">Ξεκινήστε μια συνομιλία</string>
     <string name="conversations_view_title">Συνομιλίες</string>
     <string name="conversations_view_you">Εσείς</string>
 
@@ -717,6 +705,7 @@
 
     <!-- FatalErrorActivity -->
     <string name="fatal_error_view_error_code_message">Μοιραίο σφάλμα, κωδικός %1$d.\nΕπανεκκινήστε την εφαρμογή και, αν μπορείτε, αναφέρετε το ζήτημα μέσω μηνύματος σχολίων. Συγγνώμη για την ενόχληση.</string>
+    <string name="fatal_error_view_error_database_downgrade">Πρέπει να ενημερώσετε την εφαρμογή για να αποκτήσετε πρόσβαση στα δεδομένα της, καθώς η συγκεκριμένη έκδοση δεν το υποστηρίζει.</string>
     <string name="fatal_error_view_error_message">Μοιραίο σφάλμα: %1$s&amp;lt;br /&amp;gt;
             Πρέπει να κλείσετε την εφαρμογή.</string>
 
@@ -846,7 +835,7 @@
     <string name="notification_center_cancel">Κλείσιμο</string>
     <string name="notification_center_cleanup_conversation">Ορισμένα παλιά μηνύματα έχουν διαγραφεί.</string>
     <string name="notification_center_conference_join_call">Ένας συμμετέχων συνδέθηκε στην κλήση.</string>
-    <string name="notification_center_connection_request">Yhteyspyyntö</string>
+    <string name="notification_center_connection_request">Αίτημα σύνδεσης</string>
     <string name="notification_center_deleted_contact">Η επαφή διαγράφηκε</string>
     <string name="notification_center_file_message">Σας έστειλε ένα αρχείο</string>
     <string name="notification_center_file_message_received">Νέο αρχείο</string>
@@ -917,6 +906,7 @@
     <string name="notifications_view_title">Ειδοποιήσεις</string>
 
     <!-- PersonalizationActivity -->
+    <string name="personalization_view_customization">Προσαρμογή</string>
     <string name="personalization_view_font">Γραμματοσειρές</string>
     <string name="personalization_view_font_extra_large">Πολύ μεγάλο</string>
     <string name="personalization_view_font_large">Μεγάλο</string>
@@ -1070,10 +1060,11 @@
     <string name="restore_view_content_contact_deleted_message">Τα δεδομένα που διαγράφηκαν μετά το αντίγραφο ασφαλείας δεν μπορούν να επαναφερθούν.</string>
     <string name="restore_view_content_profile_reset">Ο κωδικός πρόσκλησης άλλαξε.</string>
     <string name="restore_view_content_profile_reset_message">Ο κωδικός πρόσκλησης που συνδέεται με το αποθηκευμένο προφίλ είναι άκυρος. Θα δημιουργηθεί νέος κωδικός πρόσκλησης κατά τη διαδικασία επαναφοράς.</string>
+    <string name="restore_view_empty_database_error">Το αντίγραφο ασφαλείας είναι κενό και, ως εκ τούτου, δεν είναι δυνατή η επαναφορά του.</string>
     <string name="restore_view_enter_words">Εισαγάγετε τη σειρά των 12 λέξεων που επιτρέπει την αποκρυπτογράφηση του αντιγράφου ασφαλείας.</string>
     <string name="restore_view_error_message">Σφάλμα κατά την επαναφορά αντιγράφου ασφαλείας.</string>
     <string name="restore_view_error_message_verify_backup">Σφάλμα κατά την επαλήθευση αντιγράφου ασφαλείας.</string>
-    <string name="restore_view_file_not_supported">Το αρχείο αντιγράφου ασφαλείας πρέπει να είναι σε μορφή \"skrdbckp\".</string>
+    <string name="restore_view_file_not_supported">Το αρχείο αντιγράφου ασφαλείας πρέπει να είναι σε μορφή \"twmbckp\".</string>
     <string name="restore_view_more_recent_backup">Δημιουργήθηκε πιο πρόσφατο αντίγραφο ασφαλείας με τον ίδιο λογαριασμό.</string>
     <string name="restore_view_onboarding">Η επαναφορά ενός αντιγράφου ασφαλείας θα αντικαταστήσει τα τρέχοντα δεδομένα του λογαριασμού.</string>
     <string name="restore_view_onboarding_words">Για να επαναφέρετε ένα αντίγραφο ασφαλείας, θα χρειαστεί να εισαγάγετε τη σειρά των 12 λέξεων που επιτρέπει την αποκρυπτογράφησή του.</string>
@@ -1152,6 +1143,7 @@
     <string name="settings_view_sound_effects_title">Ηχητικά εφέ</string>
     <string name="settings_view_sound_enabled_title">ΗΧΗΤΙΚΕΣ ΕΙΔΟΠΟΙΗΣΕΙΣ</string>
     <string name="settings_view_sound_vibrations_title">Ήχοι και Δονήσεις</string>
+    <string name="settings_view_sounds_and_effects_title">Ήχοι και εφέ</string>
     <string name="settings_view_system_notifications_title">Ειδοποιήσεις συστήματος</string>
     <string name="settings_view_system_settings_title">Ρυθμίσεις συστήματος</string>
     <string name="settings_view_turn_off_notification_sounds">Απενεργοποίηση ήχων ειδοποιήσεων</string>
@@ -1237,9 +1229,7 @@
     <string name="show_contact_view_history_title">Ιστορικό</string>
     <string name="show_contact_view_identity_title">Με γνωρίζει ως</string>
     <string name="show_contact_view_last_calls">Τελευταίες κλήσεις</string>
-    <string name="show_contact_view_pending">Εκκρεμεί</string>
     <string name="show_contact_view_pending_message">Η σχέση βρίσκεται υπό δημιουργία. Παρακαλώ περιμένετε.</string>
-    <string name="show_contact_view_revoked">Διαγράφηκε</string>
     <string name="show_contact_view_settings_coach_mark">Καθορίστε τι επιτρέπεται στην επαφή να κάνει σε αυτή τη σχέση μαζί σας.</string>
     <string name="show_contact_view_share_contact">Κοινοποίηση αυτής της επαφής</string>
     <string name="show_contact_view_video">Βίντεο</string>

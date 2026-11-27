@@ -57,11 +57,8 @@
             android:layout_height="wrap_content"
             android:layout_gravity="bottom"
             android:layout_alignParentBottom="true"
-            app:itemTextColor="@drawable/bottom_navigation_color"
             app:labelVisibilityMode="unlabeled"
-            app:itemIconSize="30dp"
-            app:itemTextAppearanceActive="@style/TwinmeBottomNavitationStyle"
-            app:itemTextAppearanceInactive="@style/TwinmeBottomNavitationStyle" />
+            app:itemIconSize="30dp" />
 
         <View
             android:id="@+id/twinme_navigation_overlay_view"
@@ -92,14 +89,12 @@
             android:background="?attr/separator_color"
             android:layout_toEndOf="@+id/main_activity_drawer_profiles_list_view" />
 
-        <ListView
+        <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/main_activity_drawer_list_view"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:layout_toEndOf="@+id/main_activity_drawer_separator_view"
-            android:choiceMode="singleChoice"
-            android:background="?attr/white_color"
-            android:divider="@null" />
+            android:background="?attr/white_color" />
 
         <org.twinlife.twinme.utils.coachmark.CoachMarkView
             android:id="@+id/main_activity_coach_mark_view"

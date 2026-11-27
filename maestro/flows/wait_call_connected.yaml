@@ -1,0 +1,8 @@
+# Wait until the call is connected: the call duration chronometer is only shown then.
+appId: org.twinlife.device.android.twinme.debug
+---
+- runFlow: show_call_controls.yaml
+- extendedWaitUntil:
+    visible:
+      id: ".*:id/call_activity_chronometer_view"
+    timeout: 30000

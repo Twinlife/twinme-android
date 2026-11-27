@@ -416,7 +416,7 @@
       {
         "id" : 39,
         "title": "How can I answer a video call?",
-        "description": "<p><em>When one of your contacts is calling you, their name appears on your screen (or their live video image if they used the “Video Bell” feature).</em></p><p><em>Click on “Accept” to answer the call or “Dismiss” to reject it.</em></p>",
+        "description": "<p><em>When one of your contacts is calling you, their name appears on your screen.</em></p><p><em>Click on “Accept” to answer the call or “Dismiss” to reject it.</em></p>",
         "tags": ["Calling"],
         "image": "",
         "video": "",

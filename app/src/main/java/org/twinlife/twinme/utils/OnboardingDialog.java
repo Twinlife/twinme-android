@@ -72,7 +72,7 @@ public class OnboardingDialog extends Dialog {
         float radius = Design.POPUP_RADIUS * Resources.getSystem().getDisplayMetrics().density;
         float[] outerRadii = new float[]{radius, radius, radius, radius, radius, radius, radius, radius};
         ShapeDrawable popupViewBackground = new ShapeDrawable(new RoundRectShape(outerRadii, null, null));
-        popupViewBackground.getPaint().setColor(Design.POPUP_BACKGROUND_COLOR);
+        popupViewBackground.getPaint().setColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         containerLayout.setBackground(popupViewBackground);
 
         ViewGroup.LayoutParams layoutParams = containerLayout.getLayoutParams();

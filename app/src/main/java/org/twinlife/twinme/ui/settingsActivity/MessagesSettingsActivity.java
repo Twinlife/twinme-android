@@ -195,7 +195,7 @@ public class MessagesSettingsActivity extends AbstractSettingsActivity {
         premiumFeatureConfirmView.show();
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     //
@@ -215,7 +215,7 @@ public class MessagesSettingsActivity extends AbstractSettingsActivity {
         showToolBar(true);
         showBackButton(true);
         setBackgroundColor(Design.LIGHT_GREY_BACKGROUND_COLOR);
-        setTitle(getString(R.string.settings_view_chat_category_title));
+        setTitle(getString(R.string.conversations_view_title));
         applyInsets(R.id.messages_settings_activity_layout, R.id.messages_settings_activity_tool_bar, R.id.messages_settings_activity_list_view, Design.TOOLBAR_COLOR, false);
 
         mMessagesSettingsAdapter = new MessagesSettingsAdapter(this);
@@ -280,6 +280,6 @@ public class MessagesSettingsActivity extends AbstractSettingsActivity {
         menuSelectValueView.openMenu(mMenuType, mDefaultValue);
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 }

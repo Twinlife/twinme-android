@@ -111,7 +111,7 @@ public class MenuConversationShortcutAdapter extends RecyclerView.Adapter<Recycl
             int icon = item.getType() == MenuConversationShortcutItem.ConversationShortcutItemType.NOTIFICATIONS_REACTIONS ? R.drawable.notification_reaction_icon : R.drawable.notifications_icon;
             boolean isSelected = item.getType() == MenuConversationShortcutItem.ConversationShortcutItemType.NOTIFICATIONS_REACTIONS ? mMenuConversationShortcutView.isNotificationReactionEnabled() : mMenuConversationShortcutView.isSilentModeEnabled();
             CompoundButton.OnCheckedChangeListener onCheckedChangeListener = (compoundButton, value) -> mMenuConversationShortcutView.onSettingCheckedChange(item, value);
-            menuSwitchViewHolder.onBind(item.geText(), icon, 0, isSelected, true, false, Design.POPUP_BACKGROUND_COLOR, false, onCheckedChangeListener);
+            menuSwitchViewHolder.onBind(item.geText(), icon, 0, isSelected, true, false, Design.BOTTOM_SHEET_BACKGROUND_COLOR, false, onCheckedChangeListener);
         } else if (viewType == ACTION && viewHolder instanceof MenuIconViewHolder) {
             MenuIconViewHolder menuIconViewHolder = (MenuIconViewHolder) viewHolder;
             menuIconViewHolder.itemView.setOnClickListener(view -> mMenuConversationShortcutView.onResetConversationClick());
@@ -128,7 +128,7 @@ public class MenuConversationShortcutAdapter extends RecyclerView.Adapter<Recycl
                 value = mMenuConversationShortcutView.getContext().getString(R.string.contact_capabilities_view_camera_control_allow);
             }
 
-            selectValueViewHolder.onBind(item.geText(), value, R.drawable.ephemeral_icon, true, Design.POPUP_BACKGROUND_COLOR);
+            selectValueViewHolder.onBind(item.geText(), value, R.drawable.ephemeral_icon, true, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         }
     }
 

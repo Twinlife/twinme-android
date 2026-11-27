@@ -19,6 +19,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinme.skin.Design;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 import org.twinlife.twinme.ui.TwinmeApplication;
 import org.twinlife.twinme.ui.spaces.ResetSettingsViewHolder;
 import org.twinlife.twinme.utils.SectionTitleViewHolder;
@@ -88,7 +89,7 @@ public class DebugSettingsAdapter extends RecyclerView.Adapter<RecyclerView.View
         UIDebugItem item = mItems.get(position);
         if (viewType == TITLE && viewHolder instanceof SectionTitleViewHolder) {
             SectionTitleViewHolder sectionTitleViewHolder = (SectionTitleViewHolder) viewHolder;
-            sectionTitleViewHolder.onBind(item.getText(), false);
+            sectionTitleViewHolder.onBind(item.getText(), true);
         } else if (viewType == CHECKBOX && viewHolder instanceof SettingsAdvancedViewHolder) {
             SettingsAdvancedViewHolder settingsViewHolder = (SettingsAdvancedViewHolder) viewHolder;
             CompoundButton.OnCheckedChangeListener onCheckedChangeListener = (compoundButton, value) -> mActivity.getTwinmeApplication().setShowOnboardingType(item.getOnboardingType(), value);
@@ -97,6 +98,22 @@ public class DebugSettingsAdapter extends RecyclerView.Adapter<RecyclerView.View
             ResetSettingsViewHolder resetSettingsViewHolder = (ResetSettingsViewHolder) viewHolder;
             resetSettingsViewHolder.itemView.setOnClickListener(view -> onResetSettings());
         }
+
+        if (viewHolder instanceof AbstractViewHolder) {
+            final AbstractViewHolder containerHolder = (AbstractViewHolder) viewHolder;
+            final boolean hasPrevious = position > 0 && isContainerItem(position - 1);
+            final boolean hasNext = position + 1 < mItems.size() && isContainerItem(position + 1);
+            containerHolder.configureContainer(Design.BOTTOM_SHEET_BACKGROUND_COLOR, AbstractViewHolder.DisplayMode.INSET, hasPrevious, hasNext);
+        }
+    }
+
+    private boolean isContainerItem(int position) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "isContainerItem: position=" + position);
+        }
+
+        final int viewType = getItemViewType(position);
+        return viewType == CHECKBOX;
     }
 
     @Override
@@ -130,7 +147,6 @@ public class DebugSettingsAdapter extends RecyclerView.Adapter<RecyclerView.View
             Log.d(LOG_TAG, "onViewRecycled: viewHolder=" + viewHolder);
         }
     }
-
 
     private void onResetSettings() {
         if (DEBUG) {

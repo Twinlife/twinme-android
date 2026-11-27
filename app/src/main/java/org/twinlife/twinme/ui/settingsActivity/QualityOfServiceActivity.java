@@ -171,7 +171,7 @@ public class QualityOfServiceActivity extends AbstractOnboardingActivity {
         float[] outerRadii = new float[]{radius, radius, radius, radius, 0, 0, 0, 0};
 
         ShapeDrawable scrollIndicatorBackground = new ShapeDrawable(new RoundRectShape(outerRadii, null, null));
-        scrollIndicatorBackground.getPaint().setColor(Design.POPUP_BACKGROUND_COLOR);
+        scrollIndicatorBackground.getPaint().setColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         mActionView.setBackground(scrollIndicatorBackground);
 
         ViewGroup.LayoutParams layoutParams = slideMarkView.getLayoutParams();

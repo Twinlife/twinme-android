@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2024 twinlife SA.
+ *  Copyright (c) 2024-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -23,7 +23,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.res.ResourcesCompat;
-import androidx.recyclerview.widget.RecyclerView;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 
 import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinlife.ConversationService;
@@ -33,7 +33,7 @@ import org.twinlife.twinme.skin.Design;
 import org.twinlife.twinme.utils.CircularImageView;
 import org.twinlife.twinme.utils.CommonUtils;
 
-public class AnnotationInfoViewHolder extends RecyclerView.ViewHolder {
+public class AnnotationInfoViewHolder extends AbstractViewHolder {
     private static final String LOG_TAG = "AnnotationInfo...";
     private static final boolean DEBUG = false;
 
@@ -53,7 +53,7 @@ public class AnnotationInfoViewHolder extends RecyclerView.ViewHolder {
 
     public AnnotationInfoViewHolder(@NonNull View view) {
 
-        super(view);
+        super(view, R.id.annotation_info_item_container, R.id.annotation_info_item_separator_view);
 
         ViewGroup.LayoutParams layoutParams = view.getLayoutParams();
         layoutParams.height = Design.SECTION_HEIGHT;
@@ -106,7 +106,7 @@ public class AnnotationInfoViewHolder extends RecyclerView.ViewHolder {
             Log.d(LOG_TAG, "onBind: annotation=" + annotation);
         }
 
-        itemView.setBackgroundColor(backgroundColor);
+        setContainerBackgroundColor(backgroundColor);
 
         mAvatarView.setImage(context, null,
                 new CircularImageDescriptor(annotation.getAvatar(), 0.5f, 0.5f, 0.5f));

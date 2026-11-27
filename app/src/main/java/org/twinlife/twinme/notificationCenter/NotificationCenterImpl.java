@@ -27,8 +27,11 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.service.notification.StatusBarNotification;
+import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
+import android.text.Spanned;
 import android.text.TextUtils;
+import android.text.style.ForegroundColorSpan;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -69,6 +72,7 @@ import org.twinlife.twinme.FeatureUtils;
 import org.twinlife.twinme.NotificationCenter;
 import org.twinlife.twinme.TwinmeContext;
 import org.twinlife.twinme.models.AccountMigration;
+import org.twinlife.twinme.models.AuthenticatorProtocol;
 import org.twinlife.twinme.models.CallReceiver;
 import org.twinlife.twinme.models.Contact;
 import org.twinlife.twinme.models.Group;
@@ -86,6 +90,7 @@ import org.twinlife.twinme.ui.Settings;
 import org.twinlife.twinme.ui.ShowContactActivity;
 import org.twinlife.twinme.ui.TwinmeApplication;
 import org.twinlife.twinme.ui.accountMigrationActivity.AccountMigrationActivity;
+import org.twinlife.twinme.ui.authenticator.AuthenticatorRequestActivity;
 import org.twinlife.twinme.ui.backupActivity.BackupActivity;
 import org.twinlife.twinme.ui.callActivity.CallActivity;
 import org.twinlife.twinme.ui.conversationActivity.ConversationActivity;
@@ -100,6 +105,7 @@ import org.twinlife.twinme.utils.CommonUtils;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -155,6 +161,8 @@ public class NotificationCenterImpl implements NotificationCenter {
 
     private static final String ANNOTATION_TYPE_EXTRA = "ANNOTATION_TYPE";
 
+    private static final String CONVERSATION_ID_EXTRA = "CONVERSATION_ID";
+
     private static class SystemNotification {
 
         UUID sessionId;
@@ -182,7 +190,8 @@ public class NotificationCenterImpl implements NotificationCenter {
     private final Application mApplication;
 
     private final NotificationManagerCompat mNotificationManager;
-    private final Badger mBadger;
+    @Nullable
+    private Badger mBadger;
     private final int[] mBaseIds;
     private int mNotificationId;
     private String mAudioChannel;
@@ -195,8 +204,8 @@ public class NotificationCenterImpl implements NotificationCenter {
     @SuppressLint("UseSparseArrays")
     private final HashMap<UUID, SystemNotification> mConversationId2Notifications = new HashMap<>();
     private int mLastNotificationId;
-    @NonNull
-    private final SharedPreferences mSharedPreferences;
+    @Nullable
+    private SharedPreferences mSharedPreferences;
     @Nullable
     private android.app.Notification mPlaceholderCallNotification = null;
 
@@ -210,17 +219,10 @@ public class NotificationCenterImpl implements NotificationCenter {
         mApplication = application;
         mBaseIds = new int[CHANNEL_COUNT];
 
-        // Make the system notification ID persistent.
-        // Allocate them in sequences of 10 and save in the preference the last sequence allocated.
-        // The first available ID when we restart is the last sequence number.
-        mSharedPreferences = mApplication.getSharedPreferences(NOTIFICATION_CENTER_PREFERENCES, android.content.Context.MODE_PRIVATE);
-
         mNotificationManager = NotificationManagerCompat.from(mApplication);
 
         // Setup the network channels from the twinlife executor's thread to avoid blocking the main UI thread.
         twinmeContext.execute(this::createNotificationChannels);
-
-        mBadger = Badger.getBadger(mApplication, new ComponentName(mApplication.getPackageName(), MainActivity.class.getName()));
     }
 
     public void resetNotificationChannels() {
@@ -229,7 +231,11 @@ public class NotificationCenterImpl implements NotificationCenter {
         }
 
         deleteNotificationChannels();
-        createNotificationChannels();
+        // Force a re-creation of the notification channels.
+        synchronized (this) {
+            mDefaultChannel = null;
+            createNotificationChannels();
+        }
     }
 
     @Override
@@ -645,7 +651,7 @@ public class NotificationCenterImpl implements NotificationCenter {
 
                     try {
                         // In case messages arrived out of order, or the new message is an edit.
-                        Collections.sort(messages, (m1, m2) -> Long.compare(m1.getTimestamp(), m2.getTimestamp()));
+                        Collections.sort(messages, Comparator.comparingLong(NotificationCompat.MessagingStyle.Message::getTimestamp));
                     } catch (UnsupportedOperationException e) {
                         // Should not happen as messagingStyle.getMessages() should return an ArrayList.
                     }
@@ -752,21 +758,20 @@ public class NotificationCenterImpl implements NotificationCenter {
             senderAvatar = getAvatar(originator);
         }
 
-        int notificationId;
-        NewMessageNotification newMessageNotification = null;
+        final int notificationId;
+        final NewMessageNotification newMessageNotification;
         synchronized (this) {
+            // Lookup and insert in the same critical section so that two concurrent messages
+            // for the same conversation cannot allocate two system notifications.
             SystemNotification notification = mConversationId2Notifications.get(conversation.getId());
             if (notification instanceof NewMessageNotification) {
                 newMessageNotification = (NewMessageNotification) notification;
-            }
-        }
-        if (newMessageNotification == null) {
-            notificationId = newNotificationId();
-            newMessageNotification = new NewMessageNotification(notificationId);
-            synchronized (this) {
+            } else {
+                // The cache is lost when the process restarts: reuse the notification still displayed, if any.
+                NewMessageNotification activeNotification = findActiveMessageNotification(conversation.getId());
+                newMessageNotification = activeNotification != null ? activeNotification : new NewMessageNotification(newNotificationId());
                 mConversationId2Notifications.put(conversation.getId(), newMessageNotification);
             }
-        } else {
             notificationId = newMessageNotification.id;
         }
 
@@ -1055,7 +1060,8 @@ public class NotificationCenterImpl implements NotificationCenter {
 
         notificationBuilder.setCategory(NotificationCompat.CATEGORY_MESSAGE);
         notificationBuilder.setPriority(NotificationCompat.PRIORITY_HIGH);
-        notificationBuilder.setVisibility(NotificationCompat.VISIBILITY_PUBLIC);
+        notificationBuilder.getExtras().putString(CONVERSATION_ID_EXTRA, conversation.getId().toString());
+        setPrivateVisibility(notificationBuilder, channelId, mApplication.getString(R.string.notification_center_message_received));
         notificationBuilder.setSmallIcon(R.drawable.logo_small);
 
         if (displayNotificationSender) {
@@ -1124,7 +1130,12 @@ public class NotificationCenterImpl implements NotificationCenter {
             Intent deleteIntent = new Intent(mApplication, NotificationReceiver.class)
                     .setAction(NotificationReceiver.DELETE_ACTION)
                     .putExtra(Intents.INTENT_CONVERSATION_ID, conversation.getId());
-            notificationBuilder.setDeleteIntent(PendingIntent.getBroadcast(mApplication, 0, deleteIntent, PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_IMMUTABLE));
+            // Extras are ignored when comparing PendingIntents: use the conversation database id as request code
+            // so that each conversation gets its own PendingIntent, and FLAG_UPDATE_CURRENT to refresh the extras.
+            notificationBuilder.setDeleteIntent(PendingIntent.getBroadcast(mApplication,
+                    (int) conversation.getDatabaseId().getId(),
+                    deleteIntent,
+                    PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 // Android < 7 doesn't support notification groups (only the summary will be displayed),
@@ -1210,7 +1221,7 @@ public class NotificationCenterImpl implements NotificationCenter {
         notificationBuilder.setLights(Design.BLUE_NORMAL, 1000, 500);
         notificationBuilder.setCategory(NotificationCompat.CATEGORY_MESSAGE);
         notificationBuilder.setPriority(NotificationCompat.PRIORITY_HIGH);
-        notificationBuilder.setVisibility(NotificationCompat.VISIBILITY_PUBLIC);
+        setPrivateVisibility(notificationBuilder, mContactChannel, notificationMessage);
         notificationBuilder.setAutoCancel(true);
 
         Uri ringtoneUri = mTwinmeApplication.getRingtone(TwinmeApplication.RingtoneType.NOTIFICATION_RINGTONE);
@@ -1256,7 +1267,7 @@ public class NotificationCenterImpl implements NotificationCenter {
         notificationBuilder.setLights(Design.BLUE_NORMAL, 1000, 500);
         notificationBuilder.setCategory(NotificationCompat.CATEGORY_MESSAGE);
         notificationBuilder.setPriority(NotificationCompat.PRIORITY_HIGH);
-        notificationBuilder.setVisibility(NotificationCompat.VISIBILITY_PUBLIC);
+        setPrivateVisibility(notificationBuilder, mContactChannel, notificationMessage);
         notificationBuilder.setAutoCancel(true);
 
         Uri ringtoneUri = mTwinmeApplication.getRingtone(TwinmeApplication.RingtoneType.NOTIFICATION_RINGTONE);
@@ -1322,7 +1333,7 @@ public class NotificationCenterImpl implements NotificationCenter {
             notificationBuilder.setLargeIcon(callerAvatar);
             notificationBuilder.setCategory(NotificationCompat.CATEGORY_MESSAGE);
             notificationBuilder.setPriority(NotificationCompat.PRIORITY_LOW);
-            notificationBuilder.setVisibility(NotificationCompat.VISIBILITY_PUBLIC);
+            setPrivateVisibility(notificationBuilder, mContactChannel, notificationMessage);
             notificationBuilder.setAutoCancel(true);
 
             Uri ringtoneUri = mTwinmeApplication.getRingtone(TwinmeApplication.RingtoneType.NOTIFICATION_RINGTONE);
@@ -1387,15 +1398,97 @@ public class NotificationCenterImpl implements NotificationCenter {
     }
 
     @Override
+    public void onAuthenticateRequest(@NonNull AuthenticatorProtocol.Request request) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "onAuthenticateRequest: request=" + request + " deadline=" + new Date(request.getDeadline()));
+        }
+
+        final long timeout = request.getDeadline() - System.currentTimeMillis();
+        final TwincodeOutbound serviceTwincode = request.getServiceTwincode();
+        if (timeout <= 0 || serviceTwincode == null) {
+            return;
+        }
+
+        mTwinmeApplication.setAuthenticationSectionVisibility(true);
+
+        final int notificationId = newNotificationId();
+        final String serviceName = request.getServiceName();
+
+        // The activity asks the challenge code displayed by the service and accepts or declines the bind request.
+        Intent authenticateIntent = new Intent(mApplication, AuthenticatorRequestActivity.class);
+        authenticateIntent.putExtra(Intents.INTENT_AUTHENTICATOR_NAME, serviceName);
+        authenticateIntent.putExtra(Intents.INTENT_AUTHENTICATE_DEADLINE, request.getDeadline());
+        authenticateIntent.putExtra(Intents.INTENT_AUTHENTICATE_SECRET_CODE, true);
+        authenticateIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+
+        final String title;
+        ImageId avatarId = null;
+        if (request instanceof AuthenticatorProtocol.BindRequest) {
+            AuthenticatorProtocol.BindRequest bindRequest = (AuthenticatorProtocol.BindRequest) request;
+            avatarId = bindRequest.getServiceTwincode().getAvatarId();
+            title = mApplication.getString(org.twinlife.twinme.android.R.string.authenticator_view_pairing_request);
+            authenticateIntent.putExtra(Intents.INTENT_AUTHENTICATOR_ID, request.getId());
+            authenticateIntent.putExtra(Intents.INTENT_AUTHENTICATOR_BIND_REQUEST, true);
+        } else {
+            if (request instanceof AuthenticatorProtocol.AuthRequest) {
+                AuthenticatorProtocol.AuthRequest authRequest = (AuthenticatorProtocol.AuthRequest) request;
+                avatarId = authRequest.getAuthenticator().getAvatarId();
+            }
+
+            title = mApplication.getString(org.twinlife.twinme.android.R.string.authenticator_view_authentication_application);
+            authenticateIntent.putExtra(Intents.INTENT_AUTHENTICATOR_ID, request.getId());
+            authenticateIntent.putExtra(Intents.INTENT_AUTHENTICATOR_BIND_REQUEST, false);
+        }
+
+        if (avatarId != null) {
+            authenticateIntent.putExtra(Intents.INTENT_AUTHENTICATOR_IMAGE_ID, avatarId.toString());
+        }
+
+        // Use the notification id as request code so that each bind request has its own pending intent.
+        PendingIntent authenticatePendingIntent = createPendingIntent(notificationId, authenticateIntent, PendingIntent.FLAG_UPDATE_CURRENT);
+
+        NotificationCompat.Builder notificationBuilder = new NotificationCompat.Builder(mApplication, mContactChannel);
+
+        if (!TextUtils.isEmpty(serviceName)) {
+            notificationBuilder.setContentTitle(serviceName);
+        } else {
+            notificationBuilder.setContentTitle(mApplication.getString(R.string.application_name));
+        }
+
+        if (mTwinmeApplication.getVibration(TwinmeApplication.RingtoneType.NOTIFICATION_RINGTONE)) {
+            long[] pattern = {0L, 500L};
+            notificationBuilder.setVibrate(pattern);
+        }
+
+        notificationBuilder.setContentIntent(authenticatePendingIntent);
+        notificationBuilder.setContentText(title);
+        notificationBuilder.setAutoCancel(true);
+        notificationBuilder.setSmallIcon(R.drawable.logo_small);
+        notificationBuilder.setLargeIcon(getAvatarWithAvatarId(avatarId));
+        notificationBuilder.setLights(Design.BLUE_NORMAL, 1000, 500);
+        notificationBuilder.setCategory(NotificationCompat.CATEGORY_EVENT);
+        notificationBuilder.setPriority(NotificationCompat.PRIORITY_MAX);
+        notificationBuilder.setVisibility(NotificationCompat.VISIBILITY_PRIVATE);
+
+        // The bind or authenticate request is no longer valid after the deadline.
+        notificationBuilder.setTimeoutAfter(timeout);
+
+        postNotification(notificationId, notificationBuilder.build());
+    }
+
+    @Override
     public void onSetActiveConversation(@NonNull Conversation conversation) {
         if (DEBUG) {
             Log.d(LOG_TAG, "onSetActiveConversation: conversation=" + conversation);
         }
 
         synchronized (this) {
-            mConversationId2Notifications.remove(conversation.getId());
-            if (mConversationId2Notifications.isEmpty()) {
-                mNotificationManager.cancel(MESSAGE_SUMMARY_NOTIFICATION_ID);
+            // Cancel the system notification directly: the acknowledge path only handles pending
+            // notifications and cannot clean a system notification whose entries are already acknowledged.
+            final SystemNotification systemNotification = mConversationId2Notifications.remove(conversation.getId());
+            if (systemNotification != null) {
+                mNotificationManager.cancel(systemNotification.id);
+                updateMessageSummary();
             }
         }
     }
@@ -1449,7 +1542,7 @@ public class NotificationCenterImpl implements NotificationCenter {
         Filter<Notification> filter = new Filter<Notification>(null) {
             @Override
             public boolean accept(@NonNull Notification notif) {
-                return notif.getSystemNotificationId() == notificationId;
+                return notif.getSystemNotificationId() == notificationId && !notif.isAcknowledged();
             }
         };
 
@@ -1479,12 +1572,25 @@ public class NotificationCenterImpl implements NotificationCenter {
                             // MessagingStyle.getMessages() returns its actual Message ArrayList so we can simply remove the messages through the iterator.
                             Iterator<NotificationCompat.MessagingStyle.Message> msgIterator = messagingStyle.getMessages().iterator();
 
+                            boolean hasPendingMessage = false;
                             while (msgIterator.hasNext()) {
                                 ConversationService.DescriptorId msgDescriptorId = ConversationService.DescriptorId.fromString(msgIterator.next().getExtras().getString(DESCRIPTOR_ID_EXTRA));
 
-                                if (msgDescriptorId != null && !descriptorIds.contains(msgDescriptorId)) {
-                                    msgIterator.remove();
+                                if (msgDescriptorId != null) {
+                                    if (descriptorIds.contains(msgDescriptorId)) {
+                                        hasPendingMessage = true;
+                                    } else {
+                                        msgIterator.remove();
+                                    }
                                 }
+                            }
+
+                            // Only our own replies (no descriptor ID) remain: cancel instead of posting an empty notification.
+                            if (!hasPendingMessage) {
+                                mConversationId2Notifications.remove(conversationId);
+                                mNotificationManager.cancel(notificationId);
+                                updateMessageSummary();
+                                return;
                             }
 
                             android.app.Notification notif = new NotificationCompat.Builder(mApplication, activeNotification.getNotification())
@@ -1510,7 +1616,9 @@ public class NotificationCenterImpl implements NotificationCenter {
         }
 
         mNotificationManager.cancelAll();
-        mBadger.setBadgeNumber(0);
+        if (mBadger != null) {
+            mBadger.setBadgeNumber(0);
+        }
         synchronized (this) {
             mConversationId2Notifications.clear();
         }
@@ -1523,7 +1631,9 @@ public class NotificationCenterImpl implements NotificationCenter {
             Log.d(LOG_TAG, "updateApplicationBadgeNumber: applicationBadgeNumber=" + applicationBadgeNumber);
         }
 
-        mBadger.setBadgeNumber(applicationBadgeNumber);
+        if (mBadger != null) {
+            mBadger.setBadgeNumber(applicationBadgeNumber);
+        }
     }
 
     public android.app.Notification createOutgoingCallNotification(@NonNull Originator originator, @NonNull CallStatus callStatus, @Nullable UUID callId) {
@@ -1545,7 +1655,7 @@ public class NotificationCenterImpl implements NotificationCenter {
             Log.d(LOG_TAG, "createPlaceholderCallNotification: video=" + video);
         }
 
-        NotificationCompat.Builder notificationBuilder = new NotificationCompat.Builder(mApplication, mDefaultChannel);
+        NotificationCompat.Builder notificationBuilder = new NotificationCompat.Builder(mApplication, getDefaultChannel());
         notificationBuilder.setContentTitle(mApplication.getString(R.string.application_name));
         if (video) {
             notificationBuilder.setContentText(mApplication.getString(R.string.conversation_view_video_call));
@@ -1604,6 +1714,21 @@ public class NotificationCenterImpl implements NotificationCenter {
         cancelOrCleanNotification(notificationId);
     }
 
+    /**
+     * Hide the notification content on the lock screen: the system then shows the public version
+     * which only reveals the application name and a generic text.
+     */
+    private void setPrivateVisibility(@NonNull NotificationCompat.Builder notificationBuilder, @NonNull String channelId, @NonNull String publicText) {
+        android.app.Notification publicVersion = new NotificationCompat.Builder(mApplication, channelId)
+                .setSmallIcon(R.drawable.logo_small)
+                .setContentTitle(mApplication.getString(R.string.application_name))
+                .setContentText(publicText)
+                .build();
+
+        notificationBuilder.setVisibility(NotificationCompat.VISIBILITY_PRIVATE);
+        notificationBuilder.setPublicVersion(publicVersion);
+    }
+
     @NonNull
     private PendingIntent createPendingIntent(int requestCode, @NonNull Intent intent, int flags) {
 
@@ -1626,17 +1751,18 @@ public class NotificationCenterImpl implements NotificationCenter {
             Log.d(LOG_TAG, "createCallNotification: mode=" + mode + " originator=" + originator + " callId=" + callId);
         }
 
+        final String defaultChannelId = getDefaultChannel();
         String channelId;
 
         boolean video = mode.isVideo();
         if (CallStatus.isIncoming(mode) && !CallStatus.isAccepted(mode)) {
             channelId = video ? mVideoChannel : mAudioChannel;
         } else {
-            channelId = mDefaultChannel;
+            channelId = defaultChannelId;
         }
         NotificationCompat.Builder notificationBuilder = new NotificationCompat.Builder(mApplication, channelId);
 
-        boolean discreet = originator.getIdentityCapabilities().hasDiscreet() && !channelId.equals(mDefaultChannel);
+        boolean discreet = originator.getIdentityCapabilities().hasDiscreet() && !channelId.equals(defaultChannelId);
 
         String callerName;
         String callerShortcutId;
@@ -1791,17 +1917,17 @@ public class NotificationCenterImpl implements NotificationCenter {
             final PendingIntent muteCallPendingIntent = createServiceIntent(muteCall, PendingIntent.FLAG_UPDATE_CURRENT);
             NotificationCompat.Action muteAction;
 
-
             // Use material icons when applying notification styles, as they fit better with the default "hang up" icon.
             // NB: icons are not displayed on Android 7+ (API 24) when no notification style is applied.
-            int micOffIcon = R.drawable.mic_off;
-            int micOnIcon = R.drawable.mic;
+            // Samsung's OneUI doesn't display them either.
+            int icon = mute ? R.drawable.mic : R.drawable.mic_off;
 
-            if (mute) {
-                muteAction = new NotificationCompat.Action(micOffIcon, mApplication.getString(R.string.notification_center_mute), muteCallPendingIntent);
-            } else {
-                muteAction = new NotificationCompat.Action(micOnIcon, mApplication.getString(R.string.notification_center_unmute), muteCallPendingIntent);
-            }
+            int fillColor = Design.FONT_COLOR_DESCRIPTION; // any saturated accent; must not be white in dark mode
+            String label = mApplication.getString(mute ? R.string.notification_center_mute : R.string.notification_center_unmute);
+            SpannableString title = new SpannableString(label);
+            title.setSpan(new ForegroundColorSpan(fillColor), 0, title.length(), Spanned.SPAN_INCLUSIVE_INCLUSIVE);
+
+            muteAction = new NotificationCompat.Action(icon, title, muteCallPendingIntent);
 
             Intent terminateCall = new Intent(mApplication, CallService.class);
             terminateCall.setAction(CallService.ACTION_TERMINATE_CALL);
@@ -1848,7 +1974,7 @@ public class NotificationCenterImpl implements NotificationCenter {
         }
 
         // Create notification builder.
-        NotificationCompat.Builder notificationBuilder = new NotificationCompat.Builder(mApplication, mDefaultChannel);
+        NotificationCompat.Builder notificationBuilder = new NotificationCompat.Builder(mApplication, getDefaultChannel());
 
         final String message = transferring ? mApplication.getString(R.string.notification_center_transfering_data) : mApplication.getString(R.string.application_checking_connection);
         notificationBuilder.setContentTitle(message);
@@ -1872,9 +1998,7 @@ public class NotificationCenterImpl implements NotificationCenter {
             Log.d(LOG_TAG, "startMigrationService fullScreenActivity=" + fullScreenActivity);
         }
 
-        String channelId;
-
-        channelId = mDefaultChannel;
+        final String channelId = getDefaultChannel();
 
         NotificationCompat.Builder notificationBuilder = new NotificationCompat.Builder(mApplication, channelId);
 
@@ -1922,9 +2046,7 @@ public class NotificationCenterImpl implements NotificationCenter {
             Log.d(LOG_TAG, "startExportService progress=" + progress);
         }
 
-        String channelId;
-
-        channelId = mDefaultChannel;
+        final String channelId = getDefaultChannel();
 
         NotificationCompat.Builder notificationBuilder = new NotificationCompat.Builder(mApplication, channelId);
 
@@ -1944,7 +2066,7 @@ public class NotificationCenterImpl implements NotificationCenter {
 
         // Create notification builder.
 
-        notificationBuilder.setContentTitle("Export conversation");
+        notificationBuilder.setContentTitle(service.getString(R.string.export_view_title));
         notificationBuilder.setWhen(System.currentTimeMillis());
         notificationBuilder.setSmallIcon(R.drawable.logo_small);
         notificationBuilder.setPriority(NotificationCompat.PRIORITY_MAX);
@@ -1965,7 +2087,7 @@ public class NotificationCenterImpl implements NotificationCenter {
             Log.d(LOG_TAG, "startBackupService progress=" + progress);
         }
 
-        NotificationCompat.Builder notificationBuilder = new NotificationCompat.Builder(mApplication, mDefaultChannel);
+        NotificationCompat.Builder notificationBuilder = new NotificationCompat.Builder(mApplication, getDefaultChannel());
 
         PendingIntent pendingIntent = createPendingIntent(0, new Intent(mApplication, BackupActivity.class), PendingIntent.FLAG_UPDATE_CURRENT);
 
@@ -2089,6 +2211,28 @@ public class NotificationCenterImpl implements NotificationCenter {
         return avatar == null ? mTwinmeApplication.getDefaultAvatar() : avatar;
     }
 
+    /**
+     * Find the message notification currently displayed for the conversation.
+     * Used to rebuild the conversation cache after a process restart.
+     *
+     * @param conversationId the conversation id.
+     * @return the message notification or null if none is displayed.
+     */
+    @Nullable
+    private NewMessageNotification findActiveMessageNotification(@NonNull UUID conversationId) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "findActiveMessageNotification: conversationId=" + conversationId);
+        }
+
+        final String cid = conversationId.toString();
+        for (StatusBarNotification statusBarNotification : mNotificationManager.getActiveNotifications()) {
+            if (cid.equals(statusBarNotification.getNotification().extras.getString(CONVERSATION_ID_EXTRA))) {
+                return new NewMessageNotification(statusBarNotification.getId());
+            }
+        }
+        return null;
+    }
+
     private int newNotificationId() {
         if (DEBUG) {
             Log.d(LOG_TAG, "newNotificationId");
@@ -2105,7 +2249,7 @@ public class NotificationCenterImpl implements NotificationCenter {
         }
 
         // Save the last notification Id every 10 allocation.
-        if (needUpdate > 0) {
+        if (needUpdate > 0 && mSharedPreferences != null) {
             SharedPreferences.Editor editor = mSharedPreferences.edit();
             editor.putInt(NOTIFICATION_SEQUENCE, needUpdate);
             editor.apply();
@@ -2324,11 +2468,42 @@ public class NotificationCenterImpl implements NotificationCenter {
         }
     }
 
-    private void createNotificationChannels() {
+    /**
+     * Get the default notification channel Id, make sure the notification channels are initialized.
+     * @return the default notification channel.
+     */
+    private String getDefaultChannel() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "getDefaultChannel");
+        }
+
+        // Protect concurrent access.  `createNotificationChannels()` is call during the application
+        // startup but if we receive a push notification before being fully initialized, we must create
+        // the channels ourselves.  In other cases, this is fast and non-blocking.
+        synchronized (this) {
+            if (mDefaultChannel == null) {
+                createNotificationChannels();
+            }
+            return mDefaultChannel;
+        }
+    }
+
+    private synchronized void createNotificationChannels() {
         if (DEBUG) {
             Log.d(LOG_TAG, "createNotificationChannels");
         }
 
+        // If the initialization was done, do nothing.
+        if (mDefaultChannel != null && mSharedPreferences != null && mBadger != null) {
+            return;
+        }
+
+        // Make the system notification ID persistent.
+        // Allocate them in sequences of 10 and save in the preference the last sequence allocated.
+        // The first available ID when we restart is the last sequence number.
+        mSharedPreferences = mApplication.getSharedPreferences(NOTIFICATION_CENTER_PREFERENCES, android.content.Context.MODE_PRIVATE);
+
+        mBadger = Badger.getBadger(mApplication, new ComponentName(mApplication.getPackageName(), MainActivity.class.getName()));
         mLastNotificationId = mSharedPreferences.getInt(NOTIFICATION_SEQUENCE, 10);
         mNotificationId = mLastNotificationId;
 
@@ -2524,6 +2699,22 @@ public class NotificationCenterImpl implements NotificationCenter {
 
             case FIRE:
                 emoji = "\uD83D\uDD25"; // 🔥
+                break;
+
+            case THANKS:
+                emoji = "\uD83D\uDE4F"; // 🙏
+                break;
+
+            case ANGRY:
+                emoji = "\uD83D\uDE21"; // 😡
+                break;
+
+            case CELEBRATION:
+                emoji = "\uD83C\uDF89"; // 🎉
+                break;
+
+            case APPLAUSE:
+                emoji = "\uD83D\uDC4F"; // 👏
                 break;
 
             default:

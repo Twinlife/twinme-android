@@ -199,7 +199,9 @@ public class ShareListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
             ViewGroup.LayoutParams layoutParams = convertView.getLayoutParams();
             layoutParams.height = mItemHeight;
             convertView.setLayoutParams(layoutParams);
-            return new UISelectableContactViewHolder(mService, convertView, mNameId, mAvatarId, mCertifiedId, mSeparatorId, true);
+            return new UISelectableContactViewHolder(mService, convertView,
+                    R.id.add_group_member_activity_contact_item_container_view, mNameId, mAvatarId,
+                    mCertifiedId, mSeparatorId, true);
         }
     }
 

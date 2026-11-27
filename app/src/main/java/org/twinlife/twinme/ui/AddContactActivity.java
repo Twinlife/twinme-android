@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2015-2024 twinlife SA.
+ *  Copyright (c) 2015-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -39,7 +39,6 @@ import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
-import android.view.Window;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.ImageView;
@@ -248,7 +247,7 @@ public class AddContactActivity extends AbstractScannerActivity implements Share
                     if (bitmapToSave != null) {
                         new SaveTwincodeBackgroundAction(this, bitmapToSave, R.string.capture_view_qrcode_saved).start();
                     } else {
-                        toast(getString(R.string.application_operation_failure));
+                        toast(getString(org.twinlife.twinme.android.R.string.application_operation_failure));
                     }
 
                 });
@@ -414,7 +413,7 @@ public class AddContactActivity extends AbstractScannerActivity implements Share
         float[] outerRadii = new float[]{radius, radius, radius, radius, radius, radius, radius, radius};
 
         ShapeDrawable containerViewBackground = new ShapeDrawable(new RoundRectShape(outerRadii, null, null));
-        containerViewBackground.getPaint().setColor(Design.POPUP_BACKGROUND_COLOR);
+        containerViewBackground.getPaint().setColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         mTwincodeContainerView.setBackground(containerViewBackground);
 
         mNameView = findViewById(R.id.add_contact_activity_name_view);
@@ -656,7 +655,7 @@ public class AddContactActivity extends AbstractScannerActivity implements Share
         radius = Design.CONTAINER_RADIUS * Resources.getSystem().getDisplayMetrics().density;
         outerRadii = new float[]{radius, radius, radius, radius, radius, radius, radius, radius};
         ShapeDrawable twincodeViewBackground = new ShapeDrawable(new RoundRectShape(outerRadii, null, null));
-        twincodeViewBackground.getPaint().setColor(Design.POPUP_BACKGROUND_COLOR);
+        twincodeViewBackground.getPaint().setColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         mTwincodePasteView.setBackground(twincodeViewBackground);
 
         layoutParams = mTwincodePasteView.getLayoutParams();
@@ -705,7 +704,7 @@ public class AddContactActivity extends AbstractScannerActivity implements Share
         radius = Design.CONTAINER_RADIUS * Resources.getSystem().getDisplayMetrics().density;
         outerRadii = new float[]{radius, radius, radius, radius, radius, radius, radius, radius};
         ShapeDrawable invitationCodeViewBackground = new ShapeDrawable(new RoundRectShape(outerRadii, null, null));
-        invitationCodeViewBackground.getPaint().setColor(Design.POPUP_BACKGROUND_COLOR);
+        invitationCodeViewBackground.getPaint().setColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         mInvitationCodeView.setBackground(invitationCodeViewBackground);
 
         layoutParams = mInvitationCodeView.getLayoutParams();
@@ -1053,7 +1052,7 @@ public class AddContactActivity extends AbstractScannerActivity implements Share
                 if (bitmapToSave != null) {
                     new SaveTwincodeBackgroundAction(this, bitmapToSave, R.string.capture_view_qrcode_saved).start();
                 } else {
-                    toast(getString(R.string.application_operation_failure));
+                    toast(getString(org.twinlife.twinme.android.R.string.application_operation_failure));
                 }
             });
         }
@@ -1156,7 +1155,7 @@ public class AddContactActivity extends AbstractScannerActivity implements Share
         resetInvitationConfirmView.show();
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void onProfileViewClick() {
@@ -1302,7 +1301,7 @@ public class AddContactActivity extends AbstractScannerActivity implements Share
         successAuthentifiedRelationView.show();
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void updateTwincodeHeight() {
@@ -1482,10 +1481,9 @@ public class AddContactActivity extends AbstractScannerActivity implements Share
         viewGroup.addView(defaultConfirmView);
         defaultConfirmView.show();
 
-        Window window = getWindow();
-        window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+        setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 }

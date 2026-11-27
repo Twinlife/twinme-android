@@ -12,7 +12,6 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
-import android.view.Window;
 
 import androidx.core.graphics.ColorUtils;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -179,11 +178,10 @@ public class AboutActivity extends AbstractTwinmeActivity {
             }, true);
             whatsNewDialog.show();
 
-            Window window = getWindow();
-            window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+            setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
 
             int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-            setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+            setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         }
     }
 
@@ -203,11 +201,10 @@ public class AboutActivity extends AbstractTwinmeActivity {
             whatsNewDialog.setup(getTwinmeApplication().getLastVersion(), whatsNewDialog::dismiss, false);
             whatsNewDialog.show();
 
-            Window window = getWindow();
-            window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+            setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
 
             int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-            setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+            setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         }
     }
 }

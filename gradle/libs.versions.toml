@@ -1,20 +1,20 @@
 [versions]
 # Dependencies
-androidxCore = "1.16.0" # 1.17.0+ requires SDK 36
-annotation = "1.10.0"
+androidxCore = "1.19.1"
+annotation = "1.11.0"
 appcompat = "1.8.0"
-browser = "1.8.0" # 1.9.0+ requires SDK 36
-collection = "1.6.0"
+browser = "1.10.0"
+collection = "1.7.0"
 constraintlayout = "2.2.2"
 coreSplashscreen = "1.2.0"
 documentfile = "1.1.0"
 exifinterface = "1.4.2"
-glide = "5.0.7" # 5.0.9 requires SDK 37
+glide = "5.0.9"
 installreferrer = "2.2"
 lottie = "6.7.1"
 media = "1.8.0"
 material = "1.14.0"
-media3 = "1.9.3" # 1.10.0+ requires SDK 36
+media3 = "1.11.1"
 percentlayout = "1.0.0"
 recyclerview = "1.4.0"
 sharetarget = "1.2.0"
@@ -23,7 +23,7 @@ zip4j = "2.11.6"
 #Google
 firebaseMessaging = "23.2.1" # careful testing needed to update this
 playServicesBilling = "9.1.0" # careful testing needed to update this
-playServicesMaps = "20.0.0"
+playServicesMaps = "20.0.0" # 20.1.0 requires minSDK >= 24
 playServicesLocation = "21.4.0"
 
 # Huawei
@@ -32,18 +32,17 @@ huaweiAgconnect = "1.9.6.300"
 huaweiIap = "6.16.6.305"
 
 # Tests
-androidTestCore = "2.0.1"
 junit = "1.3.0"
 junitJupiter = "6.1.3"
 testCore = "1.7.0"
 
 # SDK
-compile-sdk-version = "android-35"
+compile-sdk-version = "37"
 min-sdk-version = "23"
-target-sdk-version = "35"
+target-sdk-version = "36"
 
 # Plugins / Build
-androidGradlePlugin = "9.1.1"
+androidGradlePlugin = "9.4.1"
 androidJunit5 = "2.0.1"
 desugarJdkLibs = "2.1.5"
 leakcanaryAndroid = "2.14"
@@ -97,8 +96,6 @@ desugar_jdk_libs = { module = "com.android.tools:desugar_jdk_libs", version.ref 
 leakcanary-android = { module = "com.squareup.leakcanary:leakcanary-android", version.ref = "leakcanaryAndroid" }
 
 # Tests
-android-test-core = { module = "de.mannodermaus.junit5:android-test-core", version.ref = "androidTestCore" }
-android-test-runner = { module = "de.mannodermaus.junit5:android-test-runner", version.ref = "androidTestCore" }
 junit-jupiter-api = { module = "org.junit.jupiter:junit-jupiter-api", version.ref = "junitJupiter" }
 junit-jupiter-params = { module = "org.junit.jupiter:junit-jupiter-params", version.ref = "junitJupiter" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }

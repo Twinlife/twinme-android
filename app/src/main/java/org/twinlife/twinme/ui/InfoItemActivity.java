@@ -738,7 +738,7 @@ public class InfoItemActivity extends BaseItemActivity implements InfoItemServic
     // Private methods
     //
 
-    private void initViews() {
+    protected void initViews() {
         if (DEBUG) {
             Log.d(LOG_TAG, "initViews");
         }
@@ -750,8 +750,16 @@ public class InfoItemActivity extends BaseItemActivity implements InfoItemServic
         setToolBar(R.id.info_item_activity_tool_bar);
         showToolBar(true);
         showBackButton(true);
-        setTitle(getString(R.string.conversation_view_menu_item_view_info_title));
-        applyInsets(R.id.info_item_activity_layout, R.id.info_item_activity_tool_bar, R.id.info_item_activity_item_info_list_view, Design.TOOLBAR_COLOR, false);
+        setTitle(getString(org.twinlife.twinme.android.R.string.application_info));
+        applyInsets(R.id.info_item_activity_layout, R.id.info_item_activity_tool_bar, getInfoListId(), Design.TOOLBAR_COLOR, false);
+    }
+
+    protected int getInfoListId() {
+        return R.id.info_item_activity_item_info_list_view;
+    }
+
+    protected boolean showItemPreview() {
+        return true;
     }
 
     private void updateViews() {
@@ -761,8 +769,10 @@ public class InfoItemActivity extends BaseItemActivity implements InfoItemServic
 
         if (mItem != null && (mContact != null || mGroup != null) && mIdentityAvatar != null && mAvatar != null) {
             List<Item> items = new ArrayList<>();
-            items.add(new TimeItem(mItem.getTimestamp()));
-            items.add(mItem);
+            if (showItemPreview()) {
+                items.add(new TimeItem(mItem.getTimestamp()));
+                items.add(mItem);
+            }
 
             switch (mItem.getType()) {
                 case MESSAGE:
@@ -865,7 +875,7 @@ public class InfoItemActivity extends BaseItemActivity implements InfoItemServic
 
             mInfoItemListAdapter = new InfoItemListAdapter(this, items, mItem, mCanUpdateCopy);
             LinearLayoutManager uiLinearLayoutManager = new LinearLayoutManager(this, RecyclerView.VERTICAL, false);
-            RecyclerView infoItemListView = findViewById(R.id.info_item_activity_item_info_list_view);
+            RecyclerView infoItemListView = findViewById(getInfoListId());
             infoItemListView.setLayoutManager(uiLinearLayoutManager);
             infoItemListView.setAdapter(mInfoItemListAdapter);
             infoItemListView.scrollToPosition(items.size() - 1);

@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2021 twinlife SA.
+ *  Copyright (c) 2021-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -14,14 +14,14 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 
 import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinme.skin.Design;
 import org.twinlife.twinme.ui.AbstractTwinmeActivity;
 import org.twinlife.twinme.ui.TwinmeApplication;
 
-public class DefaultTabViewHolder extends RecyclerView.ViewHolder {
+public class DefaultTabViewHolder extends AbstractViewHolder {
 
     private static final int TAB_GREY_COLOR = Color.argb(255, 119, 138, 159);
 
@@ -36,14 +36,15 @@ public class DefaultTabViewHolder extends RecyclerView.ViewHolder {
 
     public DefaultTabViewHolder(@NonNull View view, AbstractTwinmeActivity listActivity) {
 
-        super(view);
+        super(view, R.id.personalization_activity_default_tab_item_container_view,
+                R.id.personalization_activity_default_tab_item_separator_view);
 
         mListActivity = listActivity;
 
         ViewGroup.LayoutParams layoutParams = view.getLayoutParams();
         layoutParams.height = Design.SECTION_HEIGHT;
         view.setLayoutParams(layoutParams);
-        view.setBackgroundColor(Design.WHITE_COLOR);
+        setContainerBackgroundColor(Design.WHITE_COLOR);
 
         View callsView = view.findViewById(R.id.personalization_activity_default_tab_item_calls_view);
         callsView.setOnClickListener(v -> {
@@ -90,8 +91,13 @@ public class DefaultTabViewHolder extends RecyclerView.ViewHolder {
         mConversationsImageView.setColorFilter(TAB_GREY_COLOR);
         mNotificationsImageView.setColorFilter(TAB_GREY_COLOR);
 
-        float tabWidth = (float) (Design.DISPLAY_WIDTH / 4.0);
+        float tabWidth = (float) (getContainerWidth() / 4.0);
         final int defaultTab = mListActivity.getTwinmeApplication().defaultTab();
+
+        ViewGroup.LayoutParams layoutParams = mSelectedView.getLayoutParams();
+        layoutParams.width = (int) tabWidth;
+        mSelectedView.setLayoutParams(layoutParams);
+
         if (defaultTab == TwinmeApplication.DefaultTab.CALLS.ordinal()) {
             mCallsImageView.setColorFilter(Design.getMainStyle());
             mSelectedView.setX(0);
@@ -109,7 +115,7 @@ public class DefaultTabViewHolder extends RecyclerView.ViewHolder {
 
     private void updateColor() {
 
-        itemView.setBackgroundColor(Design.WHITE_COLOR);
+        setContainerBackgroundColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         mSelectedView.setBackgroundColor(Design.getMainStyle());
     }
 }

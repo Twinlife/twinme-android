@@ -299,7 +299,7 @@ public class NewConversationActivity extends AbstractTwinmeActivity implements C
         setToolBar(R.id.new_conversation_activity_tool_bar);
         showToolBar(true);
         showBackButton(true);
-        setBackgroundColor(Design.LIGHT_GREY_BACKGROUND_COLOR);
+        setBackgroundColor(Design.WHITE_COLOR);
         applyInsets(R.id.new_conversation_activity_layout, R.id.new_conversation_activity_tool_bar, R.id.new_conversation_activity_contact_list_view, Design.TOOLBAR_COLOR, false);
 
         setTitle(getString(R.string.conversations_view_title));
@@ -362,7 +362,7 @@ public class NewConversationActivity extends AbstractTwinmeActivity implements C
         newConversationRecyclerView.setLayoutManager(uiContactLinearLayoutManager);
         newConversationRecyclerView.setItemViewCacheSize(Design.ITEM_LIST_CACHE_SIZE);
         newConversationRecyclerView.setItemAnimator(null);
-        newConversationRecyclerView.setBackgroundColor(Design.LIGHT_GREY_BACKGROUND_COLOR);
+        newConversationRecyclerView.setBackgroundColor(Design.WHITE_COLOR);
 
         OnContactTouchListener onTouchContactListener = new OnContactTouchListener(this, newConversationRecyclerView, this);
         newConversationRecyclerView.addOnItemTouchListener(onTouchContactListener);
@@ -372,7 +372,7 @@ public class NewConversationActivity extends AbstractTwinmeActivity implements C
         // Setup the service after the view is initialized but before the adapter!
         mContactsService = new ContactsService(this, getTwinmeContext(), this);
 
-        mNewConversationListAdapter = new NewConversationListAdapter(this, mContactsService, Design.ITEM_VIEW_HEIGHT, mUIContacts, R.layout.contacts_fragment_contact_item, R.id.contacts_fragment_contact_item_name_view, R.id.contacts_fragment_contact_item_avatar_view, R.id.contacts_fragment_contact_item_tag_view, R.id.contacts_fragment_contact_item_tag_title_view, R.id.contacts_fragment_contact_item_certified_image_view, R.id.contacts_fragment_contact_item_separator_view);
+        mNewConversationListAdapter = new NewConversationListAdapter(this, mContactsService, Design.ITEM_VIEW_HEIGHT, mUIContacts, org.twinlife.twinme.android.R.layout.contacts_fragment_contact_item, org.twinlife.twinme.android.R.id.contacts_fragment_contact_item_name_view, org.twinlife.twinme.android.R.id.contacts_fragment_contact_item_avatar_view, org.twinlife.twinme.android.R.id.contacts_fragment_contact_item_tag_view, org.twinlife.twinme.android.R.id.contacts_fragment_contact_item_tag_title_view, org.twinlife.twinme.android.R.id.contacts_fragment_contact_item_certified_image_view, org.twinlife.twinme.android.R.id.contacts_fragment_contact_item_separator_view);
         newConversationRecyclerView.setAdapter(mNewConversationListAdapter);
 
         mUIInitialized = true;

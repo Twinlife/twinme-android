@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <androidx.percentlayout.widget.PercentRelativeLayout
+    <RelativeLayout
         android:id="@+id/preview_add_item_container"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -17,8 +17,7 @@
             android:scaleType="fitCenter"
             android:layout_centerInParent="true"
             android:src="@drawable/plus_icon"
-            app:layout_aspectRatio="100%"
             app:tint="#FFFFFF" />
-    </androidx.percentlayout.widget.PercentRelativeLayout>
+    </RelativeLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

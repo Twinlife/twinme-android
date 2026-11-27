@@ -3,32 +3,39 @@
     android:layout_width="match_parent"
     android:layout_height="120dp">
 
-    <ImageView
-        android:id="@+id/select_value_item_icon_view"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_centerVertical="true"
-        android:scaleType="fitCenter"/>
-
-    <TextView
-        android:id="@+id/select_value_item_title"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_centerVertical="true"/>
-
-    <ImageView
-        android:id="@+id/select_value_item_accessory_view"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_centerVertical="true"
-        android:layout_alignParentEnd="true"
-        android:scaleType="fitCenter"
-        android:src="@drawable/select_value_icon" />
-
-    <View
-        android:id="@+id/select_value_item_separator_view"
+    <RelativeLayout
+        android:id="@+id/select_value_item_container_view"
         android:layout_width="match_parent"
-        android:layout_height="0.5dp"
-        android:background="?attr/separator_color"
-        android:layout_alignParentBottom="true" />
+        android:layout_height="match_parent">
+
+        <ImageView
+            android:id="@+id/select_value_item_icon_view"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_centerVertical="true"
+            android:scaleType="fitCenter"/>
+
+        <TextView
+            android:id="@+id/select_value_item_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerVertical="true"/>
+
+        <ImageView
+            android:id="@+id/select_value_item_accessory_view"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerVertical="true"
+            android:layout_alignParentEnd="true"
+            android:scaleType="fitCenter"
+            android:src="@drawable/select_value_icon" />
+
+        <View
+            android:id="@+id/select_value_item_separator_view"
+            android:layout_width="match_parent"
+            android:layout_height="0.5dp"
+            android:background="?attr/separator_color"
+            android:layout_alignParentBottom="true" />
+
+    </RelativeLayout>
 </RelativeLayout>

@@ -5,40 +5,58 @@
     android:layout_height="wrap_content">
 
     <RelativeLayout
-        android:id="@+id/calls_fragment_add_external_call_item_add_view"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_centerVertical="true">
+        android:id="@+id/calls_fragment_add_external_call_item_container_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
 
-        <org.twinlife.twinme.utils.RoundedView
-            android:id="@+id/calls_fragment_add_external_call_item_rounded_view"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_centerVertical="true" />
+        <RelativeLayout
+            android:id="@+id/calls_fragment_add_external_call_item_add_view"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerVertical="true">
+
+            <org.twinlife.twinme.utils.RoundedView
+                android:id="@+id/calls_fragment_add_external_call_item_rounded_view"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_centerVertical="true" />
+
+            <ImageView
+                android:id="@+id/calls_fragment_add_external_call_item_image_view"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:scaleType="fitCenter"
+                android:layout_centerInParent="true"
+                android:src="@drawable/link_icon"
+                app:tint="#FFFFFF" />
+        </RelativeLayout>
+
+        <TextView
+            android:id="@+id/calls_fragment_add_external_call_item_title_view"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerVertical="true"
+            android:gravity="start"
+            android:layout_toEndOf="@id/calls_fragment_add_external_call_item_add_view"
+            android:layout_toStartOf="@+id/calls_fragment_add_external_call_item_accessory_view"
+            android:text="@string/calls_view_create_link" />
 
         <ImageView
-            android:id="@+id/calls_fragment_add_external_call_item_image_view"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:scaleType="fitCenter"
-            android:layout_centerInParent="true"
-            android:src="@drawable/add_external_call"
-            app:tint="#FFFFFF" />
+            android:id="@+id/calls_fragment_add_external_call_item_accessory_view"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_centerVertical="true"
+            android:layout_alignParentEnd="true"
+            android:src="@drawable/end_chevron"
+            app:tint="@color/accessory_color" />
+
+        <View
+            android:id="@+id/calls_fragment_add_external_call_item_separator_view"
+            android:layout_width="match_parent"
+            android:layout_height="0.5dp"
+            android:background="?attr/separator_color"
+            android:layout_alignParentBottom="true" />
+
     </RelativeLayout>
-
-    <TextView
-        android:id="@+id/calls_fragment_add_external_call_item_title_view"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_centerVertical="true"
-        android:layout_toEndOf="@id/calls_fragment_add_external_call_item_add_view"
-        android:text="@string/calls_view_create_link" />
-
-    <View
-        android:id="@+id/calls_fragment_add_external_call_item_separator_view"
-        android:layout_width="match_parent"
-        android:layout_height="0.5dp"
-        android:background="?attr/separator_color"
-        android:layout_alignParentBottom="true" />
 
 </RelativeLayout>

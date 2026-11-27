@@ -62,7 +62,7 @@ public class DefaultConfirmView extends AbstractBottomSheetView {
         mImageView.setVisibility(INVISIBLE);
 
         ViewGroup.LayoutParams layoutParams = mImageView.getLayoutParams();
-        layoutParams.height = (int) (DESIGN_AVATAR_HEIGHT * Design.HEIGHT_RATIO);
+        layoutParams.height = (int) (DESIGN_AVATAR_SIZE * Design.HEIGHT_RATIO);
     }
 
     public void setImage(Drawable drawable) {

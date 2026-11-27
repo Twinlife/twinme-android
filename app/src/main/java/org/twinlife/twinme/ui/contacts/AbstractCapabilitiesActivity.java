@@ -202,7 +202,7 @@ public class AbstractCapabilitiesActivity extends AbstractTwinmeActivity {
         premiumFeatureConfirmView.show();
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     public void showOnboardingView(boolean hideCancelAction) {
@@ -256,7 +256,7 @@ public class AbstractCapabilitiesActivity extends AbstractTwinmeActivity {
         onboardingConfirmView.show();
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     public void onSettingChangeValue(int switchTag, boolean value) {

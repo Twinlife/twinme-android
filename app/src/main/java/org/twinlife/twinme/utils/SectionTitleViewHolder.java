@@ -97,7 +97,6 @@ public class SectionTitleViewHolder extends RecyclerView.ViewHolder {
         updateViews(title, hideSeparator, null);
     }
 
-
     public void onBind(String title, boolean hideSeparator, @Nullable String badgeTitle, Runnable runnable) {
 
         updateViews(title, hideSeparator, badgeTitle);

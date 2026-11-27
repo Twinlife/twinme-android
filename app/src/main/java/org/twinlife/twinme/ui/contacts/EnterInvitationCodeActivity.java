@@ -325,7 +325,7 @@ public class EnterInvitationCodeActivity extends AbstractTwinmeActivity implemen
         float[] outerRadii = new float[]{radius, radius, radius, radius, radius, radius, radius, radius};
 
         GradientDrawable enterCodeViewBackground = new GradientDrawable();
-        enterCodeViewBackground.setColor(Design.POPUP_BACKGROUND_COLOR);
+        enterCodeViewBackground.setColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         enterCodeViewBackground.setCornerRadius((int) (radius));
         enterCodeViewBackground.setStroke(2, Color.BLACK);
         enterCodeOneView.setBackground(enterCodeViewBackground);
@@ -685,7 +685,7 @@ public class EnterInvitationCodeActivity extends AbstractTwinmeActivity implemen
             mProgressBarView.setVisibility(View.VISIBLE);
 
             int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-            setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+            setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
 
             hideKeyboard();
 
@@ -760,7 +760,7 @@ public class EnterInvitationCodeActivity extends AbstractTwinmeActivity implemen
         defaultConfirmView.show();
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void showInvitation(TwincodeOutbound twincodeOutbound) {
@@ -806,7 +806,7 @@ public class EnterInvitationCodeActivity extends AbstractTwinmeActivity implemen
             invitationCodeConfirmView.show();
 
             int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-            setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+            setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         });
     }
 

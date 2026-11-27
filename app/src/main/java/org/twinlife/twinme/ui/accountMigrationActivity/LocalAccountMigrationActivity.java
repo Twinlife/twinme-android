@@ -1,11 +1,12 @@
 /*
- *  Copyright (c) 2015-2025 twinlife SA.
+ *  Copyright (c) 2015-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
  *   Christian Jacquemot (Christian.Jacquemot@twinlife-systems.com)
  *   Stephane Carrez (Stephane.Carrez@twin.life)
  *   Fabrice Trescartes (Fabrice.Trescartes@twin.life)
+ *   Romain Kolb (romain.kolb@skyrock.com)
  */
 
 package org.twinlife.twinme.ui.accountMigrationActivity;
@@ -49,6 +50,7 @@ import org.twinlife.twinme.ui.Intents;
 import org.twinlife.twinme.ui.Settings;
 import org.twinlife.twinme.ui.TwinmeApplication;
 import org.twinlife.twinme.util.TwinmeAttributes;
+import org.twinlife.twinme.utils.SigningCertificates;
 
 import java.util.UUID;
 
@@ -109,8 +111,7 @@ public class LocalAccountMigrationActivity extends AbstractTwinmeActivity implem
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
         // Check that the caller is Twinme+
-        ComponentName caller = this.getCallingActivity();
-        if (caller == null || !TWINME_PLUS_ACTIVITY.equals(caller.getPackageName())) {
+        if (!isCallerTwinmePlus()) {
             setResult(Activity.RESULT_CANCELED);
             finish();
             return;
@@ -279,6 +280,34 @@ public class LocalAccountMigrationActivity extends AbstractTwinmeActivity implem
     //
     // Private methods
     //
+
+    /**
+     * Check that the activity was started for result by the Twinme+ application.
+     *
+     * The package name reported by the system must be the Twinme+ one and, on release builds, the caller
+     * must be signed by one of the pinned Twinme+ certificates: Twinme and Twinme+ are not signed with the
+     * same key, so the certificate cannot be compared with our own.  Debug and staging builds are signed
+     * with the debug key and skip the certificate check.
+     *
+     * @return true if the caller is Twinme+.
+     */
+    private boolean isCallerTwinmePlus() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "isCallerTwinmePlus");
+        }
+
+        final ComponentName caller = getCallingActivity();
+        if (caller == null || !TWINME_PLUS_ACTIVITY.equals(caller.getPackageName())) {
+
+            return false;
+        }
+        if (!org.twinlife.twinlife.BuildConfig.ENABLE_SIGNATURE_CHECK) {
+
+            return true;
+        }
+
+        return SigningCertificates.isTrustedPackage(getPackageManager(), caller.getPackageName(), BuildConfig.TWINME_PLUS_CERT_SHA256);
+    }
 
     protected void initViews() {
         if (DEBUG) {

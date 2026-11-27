@@ -71,6 +71,7 @@ public class SuccessBackupActivity extends AbstractTwinmeActivity {
 
         if (mBackupFilePath == null) {
             finish();
+            return;
         }
 
         String words = intent.getStringExtra(BackupService.BACKUP_SERVICE_PASSWORD_WORDS);
@@ -112,22 +113,6 @@ public class SuccessBackupActivity extends AbstractTwinmeActivity {
             mShowSuccessView = true;
             showSuccessView();
         }
-    }
-
-    @Override
-    protected void onDestroy() {
-        if (DEBUG) {
-            Log.d(LOG_TAG, "onDestroy");
-        }
-
-        File file = new File(mBackupFilePath);
-        runOnTwinlifeThread(() -> {
-            if (file.exists() && !file.delete()) {
-                Log.w(LOG_TAG, "Cannot remove backup");
-            }
-        });
-
-        super.onDestroy();
     }
 
     @Override
@@ -178,14 +163,12 @@ public class SuccessBackupActivity extends AbstractTwinmeActivity {
         File file = new File(mBackupFilePath);
         Uri uri = NamedFileProvider.getInstance().getUriForFile(this, file, file.getName());
 
+        // The file is not deleted when this screen is closed: the receiving application may read it later.
         Intent intent = new Intent();
         intent.setAction(Intent.ACTION_SEND);
         intent.setType("application/octet-stream");
-
-        if (mBackupFilePath != null) {
-            intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            intent.putExtra(Intent.EXTRA_STREAM, uri);
-        }
+        intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        intent.putExtra(Intent.EXTRA_STREAM, uri);
 
         startActivity(Intent.createChooser(intent, null));
     }
@@ -336,7 +319,7 @@ public class SuccessBackupActivity extends AbstractTwinmeActivity {
         onboardingConfirmView.show();
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void saveFileToUri(Uri uri) {

@@ -54,8 +54,16 @@ public abstract class AbstractMenuSelectActionView extends AbstractMenuView {
         }
 
         LayoutInflater inflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
-        inflater.inflate(R.layout.menu_icon_view, this, true);
+        inflater.inflate(getLayoutResourceId(), this, true);
         initViews();
+    }
+
+    protected int getLayoutResourceId() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "getLayoutResourceId");
+        }
+
+        return R.layout.menu_icon_view;
     }
 
     public void openMenu(boolean hideTitle) {
@@ -106,7 +114,7 @@ public abstract class AbstractMenuSelectActionView extends AbstractMenuView {
         float[] outerRadii = new float[]{radius, radius, radius, radius, 0, 0, 0, 0};
 
         ShapeDrawable scrollIndicatorBackground = new ShapeDrawable(new RoundRectShape(outerRadii, null, null));
-        scrollIndicatorBackground.getPaint().setColor(Design.POPUP_BACKGROUND_COLOR);
+        scrollIndicatorBackground.getPaint().setColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         mActionView.setBackground(scrollIndicatorBackground);
 
         View slideMarkView = findViewById(R.id.menu_icon_view_view_slide_mark_view);

@@ -18,7 +18,9 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import org.twinlife.device.android.twinme.BuildConfig;
 import org.twinlife.device.android.twinme.R;
+import org.twinlife.twinme.skin.Design;
 import org.twinlife.twinme.ui.rooms.InformationViewHolder;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 import org.twinlife.twinme.utils.SectionTitleViewHolder;
 
 import java.util.List;
@@ -103,9 +105,12 @@ public class AboutAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
         UIAboutItem item = mItems.get(position);
         if (viewType == SECTION && viewHolder instanceof SectionTitleViewHolder) {
             SectionTitleViewHolder sectionTitleViewHolder = (SectionTitleViewHolder) viewHolder;
-            sectionTitleViewHolder.onBind(item.getText(), false);
+            sectionTitleViewHolder.onBind(item.getText(), true);
         } else if (viewType == VALUE && viewHolder instanceof SettingValueViewHolder) {
             SettingValueViewHolder settingValueViewHolder = (SettingValueViewHolder) viewHolder;
+            settingValueViewHolder.setContainerBackgroundColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
+            settingValueViewHolder.setCornerPosition(AbstractViewHolder.ContainerPosition.ALL);
+            settingValueViewHolder.setDisplayMode(AbstractViewHolder.DisplayMode.INSET);
             settingValueViewHolder.itemView.setOnClickListener(view -> mActivity.onAboutItemClick(item.getType()));
             if (mActivity.getTwinmeApplication().getLastVersion() != null) {
                 settingValueViewHolder.onBind(item.getText(), BuildConfig.VERSION_NAME);
@@ -116,6 +121,7 @@ public class AboutAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
             SettingSectionViewHolder settingSectionViewHolder = (SettingSectionViewHolder) viewHolder;
             settingSectionViewHolder.itemView.setOnClickListener(view -> mActivity.onAboutItemClick(item.getType()));
             settingSectionViewHolder.onBind(item.getText(), false);
+            configureSectionContainer(settingSectionViewHolder, position);
         } else if (viewType == UPDATE && viewHolder instanceof UpdateAvailableViewHolder) {
             UpdateAvailableViewHolder updateAvailableViewHolder = (UpdateAvailableViewHolder) viewHolder;
             updateAvailableViewHolder.itemView.setOnClickListener(view -> mActivity.onAboutItemClick(item.getType()));
@@ -131,6 +137,16 @@ public class AboutAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
             AboutItemViewHolder aboutItemViewHolder = (AboutItemViewHolder) viewHolder;
             aboutItemViewHolder.onBind(item.getType() == UIAboutItem.AboutItemType.COPYRIGHT);
         }
+    }
+
+    private void configureSectionContainer(@NonNull SettingSectionViewHolder viewHolder, int position) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "configureSectionContainer: position=" + position);
+        }
+
+        final boolean hasPrevious = position > 0 && getItemViewType(position - 1) == SUBSECTION;
+        final boolean hasNext = position + 1 < mItems.size() && getItemViewType(position + 1) == SUBSECTION;
+        viewHolder.configureContainer(Design.BOTTOM_SHEET_BACKGROUND_COLOR, AbstractViewHolder.DisplayMode.INSET, hasPrevious, hasNext);
     }
 
     @Override

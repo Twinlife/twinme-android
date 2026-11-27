@@ -24,6 +24,7 @@ import org.twinlife.twinme.skin.DisplayMode;
 import org.twinlife.twinme.skin.FontSize;
 import org.twinlife.twinme.ui.Settings;
 import org.twinlife.twinme.ui.rooms.InformationViewHolder;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 import org.twinlife.twinme.utils.SectionTitleViewHolder;
 
 import java.util.ArrayList;
@@ -38,7 +39,7 @@ public class  PersonalizationListAdapter extends RecyclerView.Adapter<RecyclerVi
         void onUpdateDisplayMode(DisplayMode displayMode);
 
         void onUpdateFontSize(FontSize fontSize);
-        
+
         void onUpdateMainColor();
 
         void onUpdateConversationColor();
@@ -136,10 +137,17 @@ public class  PersonalizationListAdapter extends RecyclerView.Adapter<RecyclerVi
 
         int viewType = getItemViewType(position);
         UIPersonalizationItem item = mItems.get(position);
+
+        if (viewHolder instanceof AbstractViewHolder) {
+            final AbstractViewHolder containerHolder = (AbstractViewHolder) viewHolder;
+            final boolean hasPrevious = position > 0 && isContainerItem(position - 1);
+            final boolean hasNext = position + 1 < mItems.size() && isContainerItem(position + 1);
+            containerHolder.configureContainer(Design.BOTTOM_SHEET_BACKGROUND_COLOR, AbstractViewHolder.DisplayMode.INSET, hasPrevious, hasNext);
+        }
+
         if (viewType == TITLE && viewHolder instanceof SectionTitleViewHolder) {
             SectionTitleViewHolder sectionTitleViewHolder = (SectionTitleViewHolder) viewHolder;
-            boolean hideSeparator = item.getType() == UIPersonalizationItem.PersonalizationType.TAB_SECTION || item.getType() == UIPersonalizationItem.PersonalizationType.SOUND_VIBRATION_SECTION;
-            sectionTitleViewHolder.onBind(item.getTitle(), hideSeparator);
+            sectionTitleViewHolder.onBind(item.getTitle(), true);
         } else if (viewType == SUBSECTION && viewHolder instanceof SettingSectionViewHolder) {
             SettingSectionViewHolder settingSectionViewHolder = (SettingSectionViewHolder) viewHolder;
             settingSectionViewHolder.itemView.setOnClickListener(view -> mOnPersonalizationClickListener.onUpdateConversationColor());
@@ -171,7 +179,7 @@ public class  PersonalizationListAdapter extends RecyclerView.Adapter<RecyclerVi
 
             isSelected = defaultFontSize == fontSize.ordinal();
             personalizationViewHolder.itemView.setOnClickListener(view -> mOnPersonalizationClickListener.onUpdateFontSize(fontSize));
-            personalizationViewHolder.onBind(title, isSelected, Design.WHITE_COLOR);
+            personalizationViewHolder.onBind(title, isSelected, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         } else if (viewType == DEFAULT_TAB && viewHolder instanceof DefaultTabViewHolder) {
             DefaultTabViewHolder defaultTabViewHolder = (DefaultTabViewHolder) viewHolder;
             defaultTabViewHolder.onBind();
@@ -195,6 +203,15 @@ public class  PersonalizationListAdapter extends RecyclerView.Adapter<RecyclerVi
                 settingsViewHolder.onBind(uiSetting, uiSetting.getBoolean(), true, onCheckedChangeListener);
             }
         }
+    }
+
+    private boolean isContainerItem(int position) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "isContainerItem: position=" + position);
+        }
+
+        final int viewType = getItemViewType(position);
+        return viewType != TITLE && viewType != INFORMATION;
     }
 
     @Override
@@ -247,7 +264,7 @@ public class  PersonalizationListAdapter extends RecyclerView.Adapter<RecyclerVi
             int viewType = getItemViewType(position);
             if (viewType == TITLE && viewHolder instanceof SectionTitleViewHolder) {
                 SectionTitleViewHolder sectionTitleViewHolder = (SectionTitleViewHolder) viewHolder;
-                sectionTitleViewHolder.onBind(item.getTitle(), false);
+                sectionTitleViewHolder.onBind(item.getTitle(), true);
             }
         }
     }
@@ -275,8 +292,7 @@ public class  PersonalizationListAdapter extends RecyclerView.Adapter<RecyclerVi
             UIPersonalizationItem item = mItems.get(position);
             if (viewType == TITLE && viewHolder instanceof SectionTitleViewHolder) {
                 SectionTitleViewHolder sectionTitleViewHolder = (SectionTitleViewHolder) viewHolder;
-                boolean hideSeparator = item.getType() == UIPersonalizationItem.PersonalizationType.TAB_SECTION || item.getType() == UIPersonalizationItem.PersonalizationType.SOUND_VIBRATION_SECTION;
-                sectionTitleViewHolder.onBind(item.getTitle(), hideSeparator);
+                sectionTitleViewHolder.onBind(item.getTitle(), true);
             }
         }
     }
@@ -299,8 +315,5 @@ public class  PersonalizationListAdapter extends RecyclerView.Adapter<RecyclerVi
         mItems.add(new UIPersonalizationItem(UIPersonalizationItem.PersonalizationType.FONT_SMALL, mListActivity.getString(R.string.personalization_view_font_small), null));
         mItems.add(new UIPersonalizationItem(UIPersonalizationItem.PersonalizationType.FONT_MEDIUM, mListActivity.getString(R.string.personalization_view_font_large), null));
         mItems.add(new UIPersonalizationItem(UIPersonalizationItem.PersonalizationType.FONT_LARGE, mListActivity.getString(R.string.personalization_view_font_extra_large), null));
-        mItems.add(new UIPersonalizationItem(UIPersonalizationItem.PersonalizationType.SOUND_VIBRATION_SECTION, mListActivity.getString(R.string.settings_view_sound_vibrations_title), null));
-        mItems.add(new UIPersonalizationItem(UIPersonalizationItem.PersonalizationType.HAPTIC_FEEDBACK, mListActivity.getString(R.string.personalization_view_haptic_feedback), mListActivity.getString(R.string.personalization_view_haptic_feedback_message)));
-        mItems.add(new UIPersonalizationItem(UIPersonalizationItem.PersonalizationType.SOUND_EFFECTS, mListActivity.getString(R.string.settings_view_sound_effects_title), mListActivity.getString(R.string.settings_view_sound_effects_info)));
     }
 }

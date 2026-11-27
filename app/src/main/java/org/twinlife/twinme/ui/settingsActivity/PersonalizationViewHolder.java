@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2020 twinlife SA.
+ *  Copyright (c) 2020-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -14,24 +14,25 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 
 import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinme.skin.Design;
 
-public class PersonalizationViewHolder extends RecyclerView.ViewHolder {
+public class PersonalizationViewHolder extends AbstractViewHolder {
 
     private final TextView mTitleView;
     private final ImageView mSelectedView;
 
     public PersonalizationViewHolder(@NonNull View view) {
 
-        super(view);
+        super(view, R.id.personalization_activity_item_container_view,
+                R.id.personalization_activity_item_separator_view);
 
         ViewGroup.LayoutParams layoutParams = view.getLayoutParams();
         layoutParams.height = Design.SECTION_HEIGHT;
         view.setLayoutParams(layoutParams);
-        view.setBackgroundColor(Design.WHITE_COLOR);
+        setContainerBackgroundColor(Design.WHITE_COLOR);
 
         mTitleView = view.findViewById(R.id.personalization_activity_item_name_view);
         Design.updateTextFont(mTitleView, Design.FONT_REGULAR32);
@@ -44,7 +45,7 @@ public class PersonalizationViewHolder extends RecyclerView.ViewHolder {
     public void onBind(String title, boolean isSelected, int backgroundColor) {
 
         mTitleView.setText(title);
-        itemView.setBackgroundColor(backgroundColor);
+        setContainerBackgroundColor(backgroundColor);
 
         if (isSelected) {
             mSelectedView.setVisibility(View.VISIBLE);

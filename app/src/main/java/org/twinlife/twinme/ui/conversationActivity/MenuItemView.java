@@ -179,7 +179,7 @@ public class MenuItemView extends RelativeLayout {
 
         switch (menuType) {
             case TEXT:
-                mActions.add(new UIMenuAction(mConversationActivity.getString(R.string.conversation_view_menu_item_view_info_title), R.drawable.info_item, UIMenuAction.ActionType.INFO, true));
+                mActions.add(new UIMenuAction(mConversationActivity.getString(org.twinlife.twinme.android.R.string.application_info), R.drawable.info_item, UIMenuAction.ActionType.INFO, true));
                 if (selectedItem != null && !selectedItem.isPeerItem() && mCanEditMessage) {
                     mActions.add(new UIMenuAction(mConversationActivity.getString(R.string.application_edit), R.drawable.edit_message_icon, UIMenuAction.ActionType.EDIT, true));
                 }
@@ -195,7 +195,7 @@ public class MenuItemView extends RelativeLayout {
             case VIDEO:
             case AUDIO:
             case FILE:
-                mActions.add(new UIMenuAction(mConversationActivity.getString(R.string.conversation_view_menu_item_view_info_title), R.drawable.info_item, UIMenuAction.ActionType.INFO, true));
+                mActions.add(new UIMenuAction(mConversationActivity.getString(org.twinlife.twinme.android.R.string.application_info), R.drawable.info_item, UIMenuAction.ActionType.INFO, true));
                 mActions.add(new UIMenuAction(mConversationActivity.getString(R.string.conversation_view_menu_item_view_reply_title), R.drawable.reply_item, UIMenuAction.ActionType.REPLY, enableReply));
                 mActions.add(new UIMenuAction(mConversationActivity.getString(R.string.conversation_view_menu_item_view_forward_title), R.drawable.forward_item, UIMenuAction.ActionType.FORWARD, enableAction));
                 mActions.add(new UIMenuAction(mConversationActivity.getString(R.string.conversation_view_menu_item_view_share_title), R.drawable.share_item, UIMenuAction.ActionType.SHARE, enableAction));
@@ -205,14 +205,14 @@ public class MenuItemView extends RelativeLayout {
                 break;
 
             case POLL:
-                mActions.add(new UIMenuAction(mConversationActivity.getString(R.string.conversation_view_menu_item_view_info_title), R.drawable.info_item, UIMenuAction.ActionType.INFO, true));
+                mActions.add(new UIMenuAction(mConversationActivity.getString(org.twinlife.twinme.android.R.string.application_info), R.drawable.info_item, UIMenuAction.ActionType.INFO, true));
                 mActions.add(new UIMenuAction(mConversationActivity.getString(R.string.conversation_view_menu_item_view_delete_title), R.drawable.toolbar_trash_grey, UIMenuAction.ActionType.DELETE, enableReply));
                 mActions.add(new UIMenuAction(mConversationActivity.getString(R.string.application_select_more), R.drawable.select_more_item, UIMenuAction.ActionType.SELECT_MORE, true));
                 break;
 
             case INVITATION:
             case CLEAR:
-                mActions.add(new UIMenuAction(mConversationActivity.getString(R.string.conversation_view_menu_item_view_info_title), R.drawable.info_item, UIMenuAction.ActionType.INFO, true));
+                mActions.add(new UIMenuAction(mConversationActivity.getString(org.twinlife.twinme.android.R.string.application_info), R.drawable.info_item, UIMenuAction.ActionType.INFO, true));
                 mActions.add(new UIMenuAction(mConversationActivity.getString(R.string.conversation_view_menu_item_view_delete_title), R.drawable.toolbar_trash_grey, UIMenuAction.ActionType.DELETE, enableReply));
                 mActions.add(new UIMenuAction(mConversationActivity.getString(R.string.application_select_more), R.drawable.select_more_item, UIMenuAction.ActionType.SELECT_MORE, true));
                 break;

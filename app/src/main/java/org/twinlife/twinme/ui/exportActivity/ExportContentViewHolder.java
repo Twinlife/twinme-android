@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2023 twinlife SA.
+ *  Copyright (c) 2023-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -18,12 +18,12 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
 
 import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinme.skin.Design;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 
-public class ExportContentViewHolder extends RecyclerView.ViewHolder {
+public class ExportContentViewHolder extends AbstractViewHolder {
 
     private final TextView mTitleView;
     private final ImageView mImageView;
@@ -31,12 +31,11 @@ public class ExportContentViewHolder extends RecyclerView.ViewHolder {
 
     public ExportContentViewHolder(@NonNull View view) {
 
-        super(view);
+        super(view, R.id.export_activity_content_item_container_view, R.id.export_activity_content_item_separator_view);
 
         ViewGroup.LayoutParams layoutParams = view.getLayoutParams();
         layoutParams.height = Design.EXPORT_VIEW_HEIGHT;
         view.setLayoutParams(layoutParams);
-        view.setBackgroundColor(Design.WHITE_COLOR);
 
         mImageView = view.findViewById(R.id.export_activity_content_item_image);
         mImageView.setColorFilter(Design.SHOW_ICON_COLOR);
@@ -83,7 +82,6 @@ public class ExportContentViewHolder extends RecyclerView.ViewHolder {
 
     private void updateColor() {
 
-        itemView.setBackgroundColor(Design.WHITE_COLOR);
         mSelectedView.setColorFilter(Design.getMainStyle());
     }
 }

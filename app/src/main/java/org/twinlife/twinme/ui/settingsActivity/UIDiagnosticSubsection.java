@@ -81,8 +81,8 @@ public class UIDiagnosticSubsection extends UIDiagnosticItem {
 
         switch (mType) {
             case CONNECTION:
-                mTitle = context.getString(R.string.application_connected);
-                mIcon = R.drawable.connected_icon;
+                mTitle = context.getString(org.twinlife.twinme.android.R.string.application_connected);
+                mIcon = org.twinlife.twinme.android.R.drawable.connected_icon;
                 break;
 
             case PERMISSION_MICRO:

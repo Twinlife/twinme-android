@@ -19,6 +19,8 @@ import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.twinlife.device.android.twinme.R;
+import org.twinlife.twinme.skin.Design;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 import org.twinlife.twinme.utils.SectionTitleViewHolder;
 
 import java.util.List;
@@ -74,12 +76,32 @@ public class DiagnosticsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
         UIDiagnosticItem item = mItems.get(position);
         if (viewType == SECTION && viewHolder instanceof SectionTitleViewHolder) {
             SectionTitleViewHolder sectionTitleViewHolder = (SectionTitleViewHolder) viewHolder;
-            sectionTitleViewHolder.onBind(item.getTitle(), false);
+            sectionTitleViewHolder.onBind(item.getTitle(), true);
         } else if (viewType == SUBSECTION && item instanceof UIDiagnosticSubsection && viewHolder instanceof DiagnosticViewHolder) {
             UIDiagnosticSubsection subSection = (UIDiagnosticSubsection) item;
             DiagnosticViewHolder diagnosticViewHolder = (DiagnosticViewHolder) viewHolder;
             diagnosticViewHolder.onBind(subSection, false);
+            configureDiagnosticContainer(diagnosticViewHolder, position);
         }
+    }
+
+    private boolean isContainerItem(int position) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "isContainerItem: position=" + position);
+        }
+
+        final int viewType = getItemViewType(position);
+        return viewType == SUBSECTION;
+    }
+
+    private void configureDiagnosticContainer(@NonNull DiagnosticViewHolder viewHolder, int position) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "configureDiagnosticContainer: position=" + position);
+        }
+
+        final boolean hasPrevious = position > 0 && isContainerItem(position - 1);
+        final boolean hasNext = position + 1 < mItems.size() && isContainerItem(position + 1);
+        viewHolder.configureContainer(Design.BOTTOM_SHEET_BACKGROUND_COLOR, AbstractViewHolder.DisplayMode.INSET, hasPrevious, hasNext);
     }
 
     @Override
@@ -114,11 +136,12 @@ public class DiagnosticsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             UIDiagnosticItem item = mItems.get(position);
             if (viewType == SECTION && viewHolder instanceof SectionTitleViewHolder) {
                 SectionTitleViewHolder sectionTitleViewHolder = (SectionTitleViewHolder) viewHolder;
-                sectionTitleViewHolder.onBind(item.getTitle(), false);
+                sectionTitleViewHolder.onBind(item.getTitle(), true);
             } else if (viewType == SUBSECTION && item instanceof UIDiagnosticSubsection && viewHolder instanceof DiagnosticViewHolder) {
                 UIDiagnosticSubsection subSection = (UIDiagnosticSubsection) item;
                 DiagnosticViewHolder diagnosticViewHolder = (DiagnosticViewHolder) viewHolder;
                 diagnosticViewHolder.onBind(subSection, false);
+                configureDiagnosticContainer(diagnosticViewHolder, position);
             }
         }
     }
@@ -147,11 +170,12 @@ public class DiagnosticsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             UIDiagnosticItem item = mItems.get(position);
             if (viewType == SECTION && viewHolder instanceof SectionTitleViewHolder) {
                 SectionTitleViewHolder sectionTitleViewHolder = (SectionTitleViewHolder) viewHolder;
-                sectionTitleViewHolder.onBind(item.getTitle(), false);
+                sectionTitleViewHolder.onBind(item.getTitle(), true);
             } else if (viewType == SUBSECTION && item instanceof UIDiagnosticSubsection && viewHolder instanceof DiagnosticViewHolder) {
                 UIDiagnosticSubsection subSection = (UIDiagnosticSubsection) item;
                 DiagnosticViewHolder diagnosticViewHolder = (DiagnosticViewHolder) viewHolder;
                 diagnosticViewHolder.onBind(subSection, false);
+                configureDiagnosticContainer(diagnosticViewHolder, position);
             }
         }
     }

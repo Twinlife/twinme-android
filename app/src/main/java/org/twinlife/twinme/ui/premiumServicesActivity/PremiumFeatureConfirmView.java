@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2024-2025 twinlife SA.
+ *  Copyright (c) 2024-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -10,20 +10,16 @@ package org.twinlife.twinme.ui.premiumServicesActivity;
 
 import android.content.Context;
 import android.content.res.Configuration;
-import android.content.res.Resources;
 import android.graphics.Color;
-import android.graphics.Paint;
-import android.graphics.drawable.ShapeDrawable;
-import android.graphics.drawable.shapes.RoundRectShape;
 import android.util.AttributeSet;
 import android.util.Log;
 import android.view.LayoutInflater;
-import android.view.ViewGroup;
 import android.widget.ImageView;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.res.ResourcesCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinme.skin.Design;
@@ -35,6 +31,7 @@ public class PremiumFeatureConfirmView extends AbstractBottomSheetView {
 
     private static final int DESIGN_IMAGE_WIDTH = 400;
     private static final int DESIGN_IMAGE_HEIGHT = 240;
+    private static final int DESIGN_ACTION_HEIGHT = 120;
 
     private ImageView mPremiumFeatureImageView;
 
@@ -92,6 +89,9 @@ public class PremiumFeatureConfirmView extends AbstractBottomSheetView {
     }
 
     public void redirectStore() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "redirectStore");
+        }
 
         PremiumServicesActivity.redirectStoreUpgrade(getContext());
         animationCloseConfirmView();
@@ -129,37 +129,36 @@ public class PremiumFeatureConfirmView extends AbstractBottomSheetView {
         MarginLayoutParams marginLayoutParams = (MarginLayoutParams) mPremiumFeatureImageView.getLayoutParams();
         marginLayoutParams.topMargin = (int) (DESIGN_TITLE_MARGIN * Design.HEIGHT_RATIO);
 
-        float radius = Design.CONTAINER_RADIUS * Resources.getSystem().getDisplayMetrics().density;
-        float[] outerRadii = new float[]{radius, radius, radius, radius, radius, radius, radius, radius};
+        PremiumFeatureConfirmAdapter premiumFeatureConfirmAdapter = new PremiumFeatureConfirmAdapter(this::onActionClick);
+        RecyclerView actionListView = findViewById(R.id.premium_feature_confirm_view_action_list_view);
+        actionListView.setAdapter(new PremiumFeatureConfirmAdapter(this::onActionClick));
+        actionListView.setLayoutManager(new LinearLayoutManager(getContext()) {
+            @Override
+            public boolean canScrollVertically() {
+                return false;
+            }
+        });
 
-        ShapeDrawable confirmViewBackground = new ShapeDrawable(new RoundRectShape(outerRadii, null, null));
-        confirmViewBackground.getPaint().setColor(Design.getMainStyle());
-        mConfirmView.setBackground(confirmViewBackground);
-
-        TextView linkTextView = findViewById(R.id.premium_feature_confirm_view_link_view);
-        Design.updateTextFont(linkTextView, Design.FONT_MEDIUM34);
-        linkTextView.setTextColor(Design.getMainStyle());
-        linkTextView.setPaintFlags(linkTextView.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
-        linkTextView.setOnClickListener(view -> onPremiumServicesClick());
-
-        marginLayoutParams = (MarginLayoutParams) linkTextView.getLayoutParams();
-        marginLayoutParams.leftMargin = (int) (Design.TEXT_MARGIN * Design.WIDTH_RATIO);
-        marginLayoutParams.rightMargin = (int) (Design.TEXT_MARGIN * Design.WIDTH_RATIO);
-
-        ViewGroup.LayoutParams layoutParams = linkTextView.getLayoutParams();
-        layoutParams.width = Design.BUTTON_WIDTH;
-        layoutParams.height = Design.BUTTON_HEIGHT;
-
-        marginLayoutParams = (MarginLayoutParams) linkTextView.getLayoutParams();
-        marginLayoutParams.topMargin = (int) (DESIGN_MESSAGE_MARGIN * Design.HEIGHT_RATIO);
+        actionListView.getLayoutParams().height = (int) (premiumFeatureConfirmAdapter.getItemCount() * DESIGN_ACTION_HEIGHT * Design.HEIGHT_RATIO);
+        mConfirmView.setVisibility(GONE);
     }
 
-    private void onPremiumServicesClick() {
+    private void onActionClick(@NonNull UIBottomSheetActionItem item) {
         if (DEBUG) {
-            Log.d(LOG_TAG, "onPremiumServicesClick");
+            Log.d(LOG_TAG, "onActionClick: " + item.getType());
         }
 
-        PremiumServicesActivity.redirectToPremiumServices(getContext());
-        animationCloseConfirmView();
+        switch (item.getType()) {
+            case STORE:
+                redirectStore();
+                break;
+
+            case PREMIUM:
+                PremiumServicesActivity.redirectToPremiumServices(getContext());
+                animationCloseConfirmView();
+                break;
+        }
+
+
     }
 }

@@ -23,11 +23,6 @@
     <string name="application_color">色</string>
     <string name="application_configuration">構成</string>
     <string name="application_confirm_deletion">削除を確認してください</string>
-    <string name="application_connected">安全な接続が有効になっています。</string>
-    <string name="application_connection_status_no_network">インターネットアクセスなし。</string>
-    <string name="application_connection_status_no_network_message">ネットワーク接続を確認します。</string>
-    <string name="application_connection_status_no_services">サービスにアクセスできません。</string>
-    <string name="application_connection_status_no_services_message">VPN を使用してみます。</string>
     <string name="application_contact_not_found">この連絡先はあなたとの関係を削除したため、連絡が取れなくなりました。</string>
     <string name="application_continue_without_premium_services">プレミアム サービスなしで続行します。</string>
     <string name="application_create_group_no_profile">このグループであなたを代表するプロフィールを完成させる必要があります。 続行？</string>
@@ -60,26 +55,15 @@
     <string name="application_name_hint">名前</string>
     <string name="application_network_connecting">twinmeサービスへ接続</string>
     <string name="application_network_connectivity">ネットワーク接続が存在します</string>
-    <string name="application_network_status_airplane_message">機内モードが有効になっています。</string>
-    <string name="application_network_status_airplane_resolution">機内モードを無効にして、Wi-Fiまたはモバイルネットワークに接続してください。</string>
     <string name="application_network_status_connected_no_internet">twinmeサービスへのネットワークアクセスがありません。</string>
-    <string name="application_network_status_connected_resolution">別のネットワークに接続してみてください。</string>
-    <string name="application_network_status_connection_timeout">インターネット接続を確立できません。</string>
-    <string name="application_network_status_no_internet">インターネットに接続されていません。</string>
-    <string name="application_network_status_wifi_disabled">Wi-Fiが無効になっています。</string>
-    <string name="application_network_status_wifi_disabled_no_mobile">Wi-Fiが無効になっているため、モバイルインターネット接続がありません。</string>
-    <string name="application_network_status_wifi_disabled_no_mobile_resolution">Wi-Fiをオンにしてください。</string>
-    <string name="application_network_status_wifi_disabled_resolution">Wi-Fiをオンにするか、モバイルインターネット接続を有効にしてください。</string>
     <string name="application_new_feature">新しい！</string>
     <string name="application_no">いいえ</string>
     <string name="application_no_network_connectivity">ネットワークに接続できません</string>
     <string name="application_no_service">サービスがありません</string>
     <string name="application_not_authorized_operation">認定されていない操作です</string>
     <string name="application_not_authorized_operation_by_your_contact">連絡先によって許可されていない操作。</string>
-    <string name="application_not_connected">進行中の安全な接続…</string>
     <string name="application_not_signed_in">twinmeサービスに接続していません</string>
     <string name="application_now">今</string>
-    <string name="application_operation_failure">操作に失敗しました</string>
     <string name="application_operation_irreversible">この操作は元に戻せません</string>
     <string name="application_permission_camera">新しい写真またはビデオを撮影するには、カメラへのアクセス許可が必要です。</string>
     <string name="application_permission_scan_code">QRコードをスキャンするには、カメラへのアクセス許可が必要です。</string>
@@ -309,6 +293,7 @@
     <string name="backup_view_content_info">バックアップには、会話、通知、履歴は含まれません。</string>
     <string name="backup_view_copy_clipboard">クリップボードにコピー</string>
     <string name="backup_view_error_words">入力した単語ではバックアップを復号できません。</string>
+    <string name="backup_view_empty_database_error">バックアップするデータがありません。</string>
     <string name="backup_view_generate_key">新しい暗号化キーを生成</string>
     <string name="backup_view_generate_word">生成する</string>
     <string name="backup_view_last_backup">%1$sの最後のバックアップ</string>
@@ -340,6 +325,8 @@
     <string name="calls_view_all_call_segmented_control">すべて</string>
     <string name="calls_view_call_again_message">%1$sにかけ直しますか？</string>
     <string name="calls_view_call_again_title">折り返し電話</string>
+    <string name="calls_view_create_call_link_title">通話用リンクを作成する</string>
+    <string name="calls_view_create_call_link_subtitle">外部からの通話を受け取る、または通話をブラウザに転送する。</string>
     <string name="calls_view_create_link">「Click-to-Call」リンクを作成する</string>
     <string name="calls_view_incoming_call">電話の着信</string>
     <string name="calls_view_missed_call">不在着信</string>
@@ -466,7 +453,6 @@
     <string name="contacts_view_add_contact_subtitle">誰かを招待してあなたの招待コードをスキャンしてもらったり、相手の招待コードをスキャンしてもらったり...</string>
     <string name="contacts_view_invite_contact_title">連絡先を招待</string>
     <string name="contacts_view_scan_contact_title">招待コードをスキャンまたは入力</string>
-    <string name="contacts_view_title">連絡先</string>
 
     <!-- ConversationActivity -->
     <string name="conversation_view_audio_call">音声電話</string>
@@ -503,7 +489,6 @@
     <string name="conversation_view_menu_item_view_copy_title">コピーする</string>
     <string name="conversation_view_menu_item_view_delete_title">削除する</string>
     <string name="conversation_view_menu_item_view_forward_title">転送</string>
-    <string name="conversation_view_menu_item_view_info_title">情報</string>
     <string name="conversation_view_menu_item_view_operation_not_allowed">送信者が許可していない操作</string>
     <string name="conversation_view_menu_item_view_reply_title">応答</string>
     <string name="conversation_view_menu_item_view_save_message">保存しました</string>
@@ -512,6 +497,7 @@
     <string name="conversation_view_message">メッセージを入力してください</string>
     <string name="conversation_view_photo_camera">写真カメラ</string>
     <string name="conversation_view_record_confirm_send_record">送信するにはもう一度押します</string>
+    <string name="conversation_view_record_micro_already_in_use">録音できません。マイクはすでに他のサービスやアプリケーションで使用されています。</string>
     <string name="conversation_view_record_start_record">長押しすると記録できます</string>
     <string name="conversation_view_record_title">記録</string>
     <string name="conversation_view_reduce_menu_lower">スタンダード</string>
@@ -558,6 +544,8 @@
     <string name="conversations_view_no_conversation_message">エンドツーエンドの暗号化されたメッセージは、ピアツーピアで、デバイスからデバイスに直接交換されます。中間の配信サーバーはありません=クラウドにトレースはありません。</string>
     <string name="conversations_view_no_result_found">\'%1$s\' に該当する結果は見つかりませんでした。</string>
     <string name="conversations_view_start">会話を始める</string>
+    <string name="conversations_view_start_subtitle">連絡先から相手を選んで会話を始めるか、グループを作成します。</string>
+    <string name="conversations_view_start_title">会話を始める</string>
     <string name="conversations_view_title">会話</string>
     <string name="conversations_view_you">君</string>
 
@@ -718,6 +706,7 @@
 
     <!-- FatalErrorActivity -->
     <string name="fatal_error_view_error_code_message">致命的なエラー、コード %1$d。\nアプリケーションを再起動し、フィードバック メッセージを通じて問題を報告してください、可能であれば。 ご不便をおかけして申し訳ありません。</string>
+    <string name="fatal_error_view_error_database_downgrade">このバージョンではデータにアクセスできないため、アプリケーションをアップデートする必要があります。</string>
     <string name="fatal_error_view_error_message">致命的なエラー：%1$s&lt;br /&gt;
         アプリケーションを終了する必要があります。</string>
 
@@ -847,7 +836,7 @@
     <string name="notification_center_cancel">解散</string>
     <string name="notification_center_cleanup_conversation">古いメッセージの一部は削除されました。</string>
     <string name="notification_center_conference_join_call">1人の参加者が通話に参加しました。</string>
-    <string name="notification_center_connection_request">Permintaan koneksi</string>
+    <string name="notification_center_connection_request">接続リクエスト</string>
     <string name="notification_center_deleted_contact">連絡先が削除されました</string>
     <string name="notification_center_file_message">あなたにファイルを送った</string>
     <string name="notification_center_file_message_received">新しいファイル</string>
@@ -918,6 +907,7 @@
     <string name="notifications_view_title">通知</string>
 
     <!-- PersonalizationActivity -->
+    <string name="personalization_view_customization">カスタマイズ</string>
     <string name="personalization_view_font">文字フォント</string>
     <string name="personalization_view_font_extra_large">非常に大きい</string>
     <string name="personalization_view_font_large">大</string>
@@ -1071,6 +1061,7 @@
     <string name="restore_view_content_contact_deleted_message">バックアップ後に削除されたデータは復元できません。</string>
     <string name="restore_view_content_profile_reset">招待コードが変更されました。</string>
     <string name="restore_view_content_profile_reset_message">バックアップされたプロフィールに関連付けられた招待コードが無効です。復元プロセス中に新しい招待コードが生成されます。</string>
+    <string name="restore_view_empty_database_error">バックアップが空であるため、復元できません。</string>
     <string name="restore_view_enter_words">バックアップを復号化できるようにする12語のシリーズを入力します。</string>
     <string name="restore_view_error_message">バックアップの復元中にエラーが発生しました。</string>
     <string name="restore_view_error_message_verify_backup">バックアップの検証中にエラーが発生しました。</string>
@@ -1173,6 +1164,7 @@
     <string name="settings_view_sound_effects_title">効果音</string>
     <string name="settings_view_sound_enabled_title">サウンド通知</string>
     <string name="settings_view_sound_vibrations_title">サウンドとバイブレーション</string>
+    <string name="settings_view_sounds_and_effects_title">サウンドとエフェクト</string>
     <string name="settings_view_system_notifications_title">システム通知</string>
     <string name="settings_view_system_settings_title">システム設定</string>
     <string name="settings_view_turn_off_notification_sounds">通知音をオフにする</string>
@@ -1238,9 +1230,7 @@
     <string name="show_contact_view_identity_title">自己紹介</string>
     <string name="show_contact_view_last_calls">最後の呼び出し</string>
     <string name="show_contact_view_cleanup">クリーニング</string>
-    <string name="show_contact_view_pending">保留中</string>
     <string name="show_contact_view_pending_message">この関係が確立されつつあります。 お待ちください。</string>
-    <string name="show_contact_view_revoked">削除されました</string>
     <string name="show_contact_view_settings_coach_mark">あなたとのこの関係において、あなたの連絡先が何をすることが許可されているかを定義します。</string>
     <string name="show_contact_view_share_contact">この連絡先を共有</string>
     <string name="show_contact_view_video">ビデオ</string>

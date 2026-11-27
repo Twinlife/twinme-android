@@ -1,0 +1,9 @@
+# Start a video call from the conversation already open on screen.
+# The toolbar button has no stable view ID, only a localized content description.
+appId: org.twinlife.device.android.twinme.debug
+---
+- tapOn: "(Video call|Appel vidéo)"
+- extendedWaitUntil:
+    visible:
+      id: ".*:id/call_activity_hangup_view"
+    timeout: 10000

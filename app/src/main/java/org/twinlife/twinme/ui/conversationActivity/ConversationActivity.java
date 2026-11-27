@@ -647,7 +647,7 @@ public class ConversationActivity extends BaseItemActivity implements Conversati
                 for (Uri uri : uris) {
                     fileInfos.add(new FileInfo(getApplicationContext(), uri));
                 }
-                onPreviewMedia(fileInfos, false);
+                onPreviewMedia(fileInfos);
             }
         });
 
@@ -845,7 +845,7 @@ public class ConversationActivity extends BaseItemActivity implements Conversati
                             fileInfos.add(new FileInfo(getApplicationContext(), uri));
                         }
                     }
-                    onPreviewFile(fileInfos, false);
+                    onPreviewFile(fileInfos);
                     return;
 
                 case REQUEST_CREATE_DOCUMENT:
@@ -859,7 +859,7 @@ public class ConversationActivity extends BaseItemActivity implements Conversati
 
                 case REQUEST_TAKE_PHOTO:
                     if (mCaptureUri != null) {
-                        onPreviewMedia(Collections.singletonList(new FileInfo(getApplicationContext(), mCaptureUri)), false);
+                        onPreviewMedia(Collections.singletonList(new FileInfo(getApplicationContext(), mCaptureUri)));
                     }
                     return;
 
@@ -938,6 +938,7 @@ public class ConversationActivity extends BaseItemActivity implements Conversati
                         }
 
                         mEditText.setText("");
+                        saveTypedText();
                         closeReplyView();
                     } catch (Exception exception) {
                         Log.d(LOG_TAG, "exception=" + exception.getMessage());
@@ -1579,7 +1580,7 @@ public class ConversationActivity extends BaseItemActivity implements Conversati
         });
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     @Override
@@ -1676,8 +1677,39 @@ public class ConversationActivity extends BaseItemActivity implements Conversati
         }
 
         if (addReaction) {
-            mMenuReactionView.setVisibility(View.VISIBLE);
-            mMenuReactionView.openMenu();
+            final Item selectedItem = mSelectedItem;
+            final DescriptorId descriptorId = selectedItem.getDescriptorId();
+            final UUID twincodeOutboundId = mSubject == null ? null : mSubject.getTwincodeOutboundId();
+            if (selectedItem.getLikeDescriptorAnnotations().isEmpty() || twincodeOutboundId == null) {
+                mMenuReactionView.openMenu(-1);
+                mMenuReactionView.setVisibility(View.VISIBLE);
+            } else {
+                mConversationService.listAnnotations(descriptorId,
+                        (ErrorCode errorCode, Map<TwincodeOutbound, List<DescriptorAnnotation>> annotations) -> {
+                    int reactionType = -1;
+                    if (annotations != null) {
+                        for (Map.Entry<TwincodeOutbound, List<DescriptorAnnotation>> peerAnnotations : annotations.entrySet()) {
+                            if (twincodeOutboundId.equals(peerAnnotations.getKey().getId())) {
+                                for (DescriptorAnnotation annotation : peerAnnotations.getValue()) {
+                                    if (annotation.getType() == AnnotationType.LIKE) {
+                                        reactionType = (int) annotation.getValue();
+                                        break;
+                                    }
+                                }
+                                break;
+                            }
+                        }
+                    }
+
+                    final int selectedReactionType = reactionType;
+                    runOnUiThread(() -> {
+                        if (mIsMenuOpen && mSelectedItem == selectedItem) {
+                            mMenuReactionView.openMenu(selectedReactionType);
+                            mMenuReactionView.setVisibility(View.VISIBLE);
+                        }
+                    });
+                });
+            }
         }
 
         mMenuItemView.setVisibility(View.VISIBLE);
@@ -1691,7 +1723,7 @@ public class ConversationActivity extends BaseItemActivity implements Conversati
         mItemListAdapter.notifyItemRangeChanged(mFirstVisiblePosition, mCountVisibleItem);
         mItemListView.setScrollEnable(false);
 
-        setStatusBarColor(compositeColor, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(compositeColor, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     void setMenuPosition() {
@@ -1780,7 +1812,7 @@ public class ConversationActivity extends BaseItemActivity implements Conversati
             mFooterOverlayView.setVisibility(View.INVISIBLE);
             mReplyView.hideOverlay(true);
             mScrollIndicatorOverlayView.setVisibility(View.GONE);
-            
+
             mItemListView.setBackgroundColor(Design.CONVERSATION_BACKGROUND_COLOR);
             if (mCountVisibleItem == -1) {
                 mCountVisibleItem = mItemListViewLayoutManager.findLastVisibleItemPosition() - mItemListViewLayoutManager.findFirstVisibleItemPosition() + 1;
@@ -2194,7 +2226,7 @@ public class ConversationActivity extends BaseItemActivity implements Conversati
                 intent.putExtra(Intent.EXTRA_TEXT, content);
             }
 
-            startActivityForResult(Intent.createChooser(intent, getString(R.string.conversation_view_menu_item_view_share_title)), RESULT_DID_SHARE_ACTION);
+            startActivityForResult(ShareUtils.createShareChooser(this, intent, getString(R.string.conversation_view_menu_item_view_share_title)), RESULT_DID_SHARE_ACTION);
         }
     }
 
@@ -2733,7 +2765,7 @@ public class ConversationActivity extends BaseItemActivity implements Conversati
                 scrollToBottom();
             }
 
-            if (playSound && !isSilentModeEnable()) {
+            if (playSound && shouldPlaySound()) {
                 SoundEffect.playSoundWithType(SoundEffect.SoundEffectType.NEW_MESSAGE, this, getTwinmeApplication());
             }
         }
@@ -2823,7 +2855,7 @@ public class ConversationActivity extends BaseItemActivity implements Conversati
                         if (audioDescriptor.isAvailable()) {
                             addAudioDescriptor(audioDescriptor);
                             scrollToBottom();
-                            if (!isSilentModeEnable()) {
+                            if (shouldPlaySound()) {
                                 SoundEffect.playSoundWithType(SoundEffect.SoundEffectType.NEW_MESSAGE, this, getTwinmeApplication());
                             }
                         }
@@ -3069,7 +3101,7 @@ public class ConversationActivity extends BaseItemActivity implements Conversati
                         peerPollItem.updateVotes((PollDescriptor) descriptor);
                     }
 
-                    if (updateType == UpdateType.PEER_ANNOTATIONS && !updatedItem.isPeerItem() && !isSilentModeEnable()) {
+                    if (updateType == UpdateType.PEER_ANNOTATIONS && !updatedItem.isPeerItem() && shouldPlaySound()) {
                         SoundEffect.playSoundWithType(SoundEffect.SoundEffectType.EMOJI, this, getTwinmeApplication());
                     }
 
@@ -3250,7 +3282,7 @@ public class ConversationActivity extends BaseItemActivity implements Conversati
             mMenuItemView.post(this::closeMenu);
         }
 
-        if (!isSilentModeEnable()) {
+        if (shouldPlaySound()) {
             SoundEffect.playSoundWithType(SoundEffect.SoundEffectType.DELETE_MESSAGE, this, getTwinmeApplication());
         }
 
@@ -3333,7 +3365,7 @@ public class ConversationActivity extends BaseItemActivity implements Conversati
             mProgressBarView.setVisibility(View.VISIBLE);
 
             int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-            setStatusBarColor(color,  ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.POPUP_BACKGROUND_COLOR));
+            setStatusBarColor(color,  ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.BOTTOM_SHEET_BACKGROUND_COLOR));
         } else {
             mOverlayView.setVisibility(View.GONE);
             mProgressBarView.setVisibility(View.GONE);
@@ -3347,10 +3379,6 @@ public class ConversationActivity extends BaseItemActivity implements Conversati
         }
 
         sendFile(Uri.fromFile(recording), recording.getName(), Descriptor.Type.AUDIO_DESCRIPTOR, true, getTwinmeApplication().fileCopyAllowed(), 0);
-
-        if (!isSilentModeEnable()) {
-            SoundEffect.playSoundWithType(SoundEffect.SoundEffectType.SEND_MESSAGE, this, getTwinmeApplication());
-        }
 
         setSelectedMode(Mode.DEFAULT);
     }
@@ -3498,7 +3526,7 @@ public class ConversationActivity extends BaseItemActivity implements Conversati
             }
 
             runOnUiThread(() -> {
-                startActivityForResult(Intent.createChooser(intent, getString(R.string.conversation_view_menu_item_view_share_title)), RESULT_DID_SHARE_ACTION);
+                startActivityForResult(ShareUtils.createShareChooser(this, intent, getString(R.string.conversation_view_menu_item_view_share_title)), RESULT_DID_SHARE_ACTION);
                 onCancelSelectItemModeClick();
             });
         });
@@ -3546,7 +3574,7 @@ public class ConversationActivity extends BaseItemActivity implements Conversati
         deleteConfirmView.show();
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     //
@@ -3987,7 +4015,8 @@ public class ConversationActivity extends BaseItemActivity implements Conversati
 
         mEditText.setKeyBoardInputCallbackListener((inputContentInfo, flags, opts) -> {
             final Uri uri = inputContentInfo.getContentUri();
-            if (uri.getLastPathSegment() != null) {
+            // The URI is provided by the keyboard application: it must not designate one of our private files.
+            if (uri.getLastPathSegment() != null && ShareUtils.isAcceptableSource(getApplicationContext(), uri)) {
                 getTwinmeContext().execute(() -> {
                     final FileInfo fileInfo = new FileInfo(getApplicationContext(), uri);
                     final FileInfo copy;
@@ -4041,7 +4070,7 @@ public class ConversationActivity extends BaseItemActivity implements Conversati
         mHeaderOverlayView = findViewById(R.id.conversation_activity_header_overlay_view);
         mHeaderOverlayView.setBackgroundColor(Design.BACKGROUND_COLOR_WHITE_OPACITY85);
         mHeaderOverlayView.setOnClickListener(view -> closeMenu());
-        
+
         mFooterOverlayView = findViewById(R.id.conversation_activity_footer_overlay_view);
         mFooterOverlayView.setBackgroundColor(Design.BACKGROUND_COLOR_WHITE_OPACITY85);
         mFooterOverlayView.setOnClickListener(view -> closeMenu());
@@ -4378,7 +4407,7 @@ public class ConversationActivity extends BaseItemActivity implements Conversati
             mDeferredAllowCopyText = false;
             mDeferredTimeout = 0;
             mDeferredReplyTo = null;
-        } else if (!isSilentModeEnable()) {
+        } else if (shouldPlaySound()) {
             SoundEffect.playSoundWithType(SoundEffect.SoundEffectType.SEND_MESSAGE, this, getTwinmeApplication());
         }
     }
@@ -4425,13 +4454,13 @@ public class ConversationActivity extends BaseItemActivity implements Conversati
             final NetworkStatus net = new NetworkStatus();
             net.startMonitoring(this, (connected, connecting) -> {
                 if (!connected) {
-                    toast(getString(R.string.conversation_view_cannot_send) + "\n" + getString(net.getMessage()));
+                    runOnUiThread(() -> toast(getString(R.string.conversation_view_cannot_send) + "\n" + getString(net.getMessage())));
                 }
                 net.stopMonitoring(this);
             });
         }
 
-        if (!isSilentModeEnable()) {
+        if (shouldPlaySound()) {
             SoundEffect.playSoundWithType(SoundEffect.SoundEffectType.SEND_MESSAGE, this, getTwinmeApplication());
         }
 
@@ -4467,7 +4496,7 @@ public class ConversationActivity extends BaseItemActivity implements Conversati
             mMenuSendOptionView.openMenu(mAllowCopy);
 
             int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-            setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+            setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         }
     }
 
@@ -5757,7 +5786,7 @@ public class ConversationActivity extends BaseItemActivity implements Conversati
 
         LayerDrawable layerDrawable = new LayerDrawable(new Drawable[]{backgroundDrawable, gradientDrawable});
         setStatusBarDrawable(layerDrawable, navColor);
-        
+
         addBlurEffect();
     }
 
@@ -5900,9 +5929,9 @@ public class ConversationActivity extends BaseItemActivity implements Conversati
         }
     }
 
-    private void onPreviewMedia(List<FileInfo> fileInfos, boolean fromDirectShare) {
+    private void onPreviewMedia(List<FileInfo> fileInfos) {
         if (DEBUG) {
-            Log.d(LOG_TAG, "onPreviewMedia: fileInfos=" + fileInfos + " fromDirectShare=" + fromDirectShare);
+            Log.d(LOG_TAG, "onPreviewMedia: fileInfos=" + fileInfos);
         }
 
         Intent intent = new Intent(this, PreviewFileActivity.class);
@@ -5915,17 +5944,9 @@ public class ConversationActivity extends BaseItemActivity implements Conversati
             intent.putExtra(Intents.INTENT_TEXT_MESSAGE, mEditText.getText().toString());
         }
 
-        if (mSharedText != null) {
-            intent.putExtra(Intents.INTENT_TEXT_MESSAGE, mSharedText.toString());
-        }
-
         intent.putExtra(Intents.INTENT_PREVIEW_START_WITH_MEDIA, true);
         intent.putExtra(Intents.INTENT_SELECTED_FILES, new ArrayList<>(fileInfos));
         intent.putExtra(Intents.INTENT_ALLOW_COPY_FILE,  getTwinmeApplication().fileCopyAllowed());
-
-        if (fromDirectShare) {
-            intent.addFlags(Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
-        }
 
         startActivityForResult(intent, REQUEST_PREVIEW_MEDIA);
     }
@@ -5999,7 +6020,7 @@ public class ConversationActivity extends BaseItemActivity implements Conversati
             startActivity(ConversationFilesActivity.class, Intents.INTENT_GROUP_ID, mGroupId);
         }
     }
-    
+
     private void onManageConversationClick() {
         if (DEBUG) {
             Log.d(LOG_TAG, "onManageConversationClick");
@@ -6051,10 +6072,10 @@ public class ConversationActivity extends BaseItemActivity implements Conversati
         menuManageConversationView.openMenu(false);
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
-    private void onPreviewFile(List<FileInfo> fileInfos, boolean fromDirectShare) {
+    private void onPreviewFile(List<FileInfo> fileInfos) {
         if (DEBUG) {
             Log.d(LOG_TAG, "onPreviewFile: " + fileInfos);
         }
@@ -6069,14 +6090,6 @@ public class ConversationActivity extends BaseItemActivity implements Conversati
 
         if (mEditText.getText() != null) {
             intent.putExtra(Intents.INTENT_TEXT_MESSAGE, mEditText.getText().toString());
-        }
-
-        if (mSharedText != null) {
-            intent.putExtra(Intents.INTENT_TEXT_MESSAGE, mSharedText.toString());
-        }
-
-        if (fromDirectShare) {
-            intent.addFlags(Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
         }
 
         startActivityForResult(intent, REQUEST_PREVIEW_FILE);
@@ -6131,7 +6144,7 @@ public class ConversationActivity extends BaseItemActivity implements Conversati
         resetConversationConfirmView.show();
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
 
@@ -6544,7 +6557,7 @@ public class ConversationActivity extends BaseItemActivity implements Conversati
         mAnnotationsView.open(uiAnnotations);
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void showCallAgainConfirmView(boolean isVideoCall) {
@@ -6625,7 +6638,7 @@ public class ConversationActivity extends BaseItemActivity implements Conversati
         callAgainConfirmView.show();
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void showPremiumFeatureView(UIPremiumFeature.FeatureType featureType, boolean hideOverlay) {
@@ -6674,7 +6687,7 @@ public class ConversationActivity extends BaseItemActivity implements Conversati
         }
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void showPollResults(String title, List<UIPollResult> results) {
@@ -6719,7 +6732,7 @@ public class ConversationActivity extends BaseItemActivity implements Conversati
         pollResultView.show();
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void addBlurEffect() {
@@ -6847,50 +6860,29 @@ public class ConversationActivity extends BaseItemActivity implements Conversati
             Log.d(LOG_TAG, "handleDirectShare: intent=" + intent);
         }
 
-        getTwinmeContext().execute(() -> {
-
-            CharSequence sharedText = ShareUtils.getSharedText(intent);
-            List<FileInfo> sharedFiles = ShareUtils.getSharedFiles(getApplicationContext(), intent);
-
-            boolean mediaOnly = true;
-            for (FileInfo fileInfo : sharedFiles) {
-                String type = fileInfo.getMimeType();
-                if (type == null || (!type.startsWith("image/") && !type.startsWith("video/"))) {
-                    mediaOnly = false;
-                    break;
-                }
+        // Only text is shared to the conversation: the files of a direct share are sent by ShareActivity.
+        CharSequence sharedText = ShareUtils.getSharedText(intent);
+        if (!TextUtils.isEmpty(sharedText)) {
+            if (mInitToolbar) {
+                mEditText.setText(sharedText);
+                saveShortCutText(sharedText.toString());
+            } else {
+                mSharedText = sharedText;
             }
-
-            final boolean finalMediaOnly = mediaOnly;
-            runOnUiThread(() -> {
-                if (!TextUtils.isEmpty(sharedText)) {
-                    if (mInitToolbar) {
-                        mEditText.setText(sharedText);
-                        saveShortCutText(sharedText.toString());
-                    } else {
-                        mSharedText = sharedText;
-                    }
-                }
-
-                if (!sharedFiles.isEmpty()) {
-                    if (finalMediaOnly) {
-                        onPreviewMedia(sharedFiles, true);
-                    } else {
-                        onPreviewFile(sharedFiles, true);
-                    }
-                }
-            });
-
-        });
+        }
     }
 
-    private boolean isSilentModeEnable() {
+    private boolean shouldPlaySound() {
         if (DEBUG) {
-            Log.d(LOG_TAG, "isSilentModeEnable");
+            Log.d(LOG_TAG, "shouldPlaySound");
+        }
+
+        if (isNotRunning()) {
+            return false;
         }
 
         if (mSubject == null) {
-            return false;
+            return true;
         }
 
         boolean silentMode = false;
@@ -6911,7 +6903,7 @@ public class ConversationActivity extends BaseItemActivity implements Conversati
             silentMode = false;
         }
 
-        return silentMode;
+        return !silentMode;
     }
 
     private void backPressed() {

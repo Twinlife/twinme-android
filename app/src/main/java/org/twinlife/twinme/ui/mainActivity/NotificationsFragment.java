@@ -561,7 +561,9 @@ public class NotificationsFragment extends TabbarFragment implements Notificatio
 
             @Override
             public void onRightActionClick(int adapterPosition) {
-                onDeleteItem(mUINotifications.get(adapterPosition));
+                if (adapterPosition >= 0 && adapterPosition < mUINotifications.size()) {
+                    onDeleteItem(mUINotifications.get(adapterPosition));
+                }
             }
 
             @Override
@@ -650,7 +652,7 @@ public class NotificationsFragment extends TabbarFragment implements Notificatio
             deleteConfirmView.show();
 
             int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-            mTwinmeActivity.setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+            mTwinmeActivity.setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         });
     }
 
@@ -710,8 +712,8 @@ public class NotificationsFragment extends TabbarFragment implements Notificatio
                 for (int i = 1; i < uiNotifications.size(); i++) {
                     UINotification uiNotification2 = uiNotifications.get(i);
                     if (uiNotification.sameNotification(uiNotification2)) {
-                        for (int index = uiNotification2.getCount() - 1; index >= 0; index--) {
-                            uiNotification.addNotification(uiNotification2.getNotifications().get(index));
+                        for (Notification notification : uiNotification2.getNotifications()) {
+                            uiNotification.addOlderNotification(notification);
                         }
                     } else {
                         mUINotifications.add(uiNotification);

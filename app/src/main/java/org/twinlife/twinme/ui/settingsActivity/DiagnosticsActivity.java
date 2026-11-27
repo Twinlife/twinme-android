@@ -183,23 +183,23 @@ public class DiagnosticsActivity extends AbstractTwinmeActivity {
             UIDiagnosticSubsection.DiagnosticState state = UIDiagnosticSubsection.DiagnosticState.UNKNOWN;
             switch (appInfo.getType()) {
                 case CONNECTED:
-                    title = getString(R.string.application_connected);
+                    title = getString(org.twinlife.twinme.android.R.string.application_connected);
                     state = UIDiagnosticSubsection.DiagnosticState.OK;
                     break;
 
                 case CONNECTION_IN_PROGRESS:
-                    title = getString(R.string.application_not_connected);
+                    title = getString(org.twinlife.twinme.android.R.string.application_not_connected);
                     break;
 
                 case NO_SERVICES:
-                    title = getString(R.string.application_connection_status_no_services);
-                    subtitle = getString(R.string.application_connection_status_no_services_message);
+                    title = getString(org.twinlife.twinme.android.R.string.application_connection_status_no_services);
+                    subtitle = getString(org.twinlife.twinme.android.R.string.application_connection_status_no_services_message);
                     state = UIDiagnosticSubsection.DiagnosticState.KO;
                     break;
 
                 case OFFLINE:
-                    title = getString(R.string.application_connection_status_no_network);
-                    subtitle = getString(R.string.application_connection_status_no_network_message);
+                    title = getString(org.twinlife.twinme.android.R.string.application_connection_status_no_network);
+                    subtitle = getString(org.twinlife.twinme.android.R.string.application_connection_status_no_network_message);
                     state = UIDiagnosticSubsection.DiagnosticState.KO;
                     break;
             }
@@ -211,14 +211,17 @@ public class DiagnosticsActivity extends AbstractTwinmeActivity {
         net.startMonitoring(this, (connected, connecting) -> {
 
             if (connected) {
-                String subtitle = "";
+                final String subtitle;
                 if (net.isMobileConnected()) {
                     subtitle = getString(R.string.diagnostics_view_cellular_network);
                 } else if (net.isWifiConnected()) {
                     subtitle = getString(R.string.diagnostics_view_wifi);
+                } else {
+                    subtitle = "";
                 }
 
-                mDiagnosticsAdapter.updateConnectionState(getString(R.string.application_connected), subtitle, UIDiagnosticSubsection.DiagnosticState.OK);
+                // We are running from connectivity thread, make sure we run the UI update from the main UI thread.
+                runOnUiThread(() -> mDiagnosticsAdapter.updateConnectionState(getString(org.twinlife.twinme.android.R.string.application_connected), subtitle, UIDiagnosticSubsection.DiagnosticState.OK));
             }
 
 

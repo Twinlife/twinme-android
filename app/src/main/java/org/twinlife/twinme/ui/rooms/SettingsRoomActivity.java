@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2021 twinlife SA.
+ *  Copyright (c) 2021-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -24,6 +24,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.twinlife.device.android.twinme.R;
+import org.twinlife.twinlife.util.Utils;
 import org.twinlife.twinme.models.Contact;
 import org.twinlife.twinme.models.RoomConfig;
 import org.twinlife.twinme.services.EditRoomService;
@@ -53,6 +54,7 @@ public class SettingsRoomActivity extends AbstractTwinmeActivity implements Edit
     private Contact mRoom;
     private RoomConfig mRoomConfig;
 
+    @Nullable
     private EditRoomService mEditRoomService;
 
     private Menu mMenu;
@@ -79,17 +81,15 @@ public class SettingsRoomActivity extends AbstractTwinmeActivity implements Edit
         mNotificationMode = RoomConfig.NotificationMode.NOISY;
         mInvitationMode = RoomConfig.InvitationMode.INVITE_ADMIN;
 
+        Intent intent = getIntent();
+        UUID roomId = Utils.UUIDFromString(intent.getStringExtra(Intents.INTENT_CONTACT_ID));
+        if (roomId == null) {
+            finish();
+            return;
+        }
         initViews();
 
-        Intent intent = getIntent();
-        UUID roomId = null;
-        String value = intent.getStringExtra(Intents.INTENT_CONTACT_ID);
-        if (value != null) {
-            roomId = UUID.fromString(value);
-        }
-        if (roomId != null) {
-            mEditRoomService = new EditRoomService(this, getTwinmeContext(), this, roomId);
-        }
+        mEditRoomService = new EditRoomService(this, getTwinmeContext(), this, roomId);
     }
 
     //
@@ -102,6 +102,9 @@ public class SettingsRoomActivity extends AbstractTwinmeActivity implements Edit
             Log.d(LOG_TAG, "onDestroy");
         }
 
+        if (mEditRoomService != null) {
+            mEditRoomService.dispose();
+        }
         super.onDestroy();
     }
 

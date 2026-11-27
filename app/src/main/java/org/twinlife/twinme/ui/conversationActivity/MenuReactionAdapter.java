@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2023 twinlife SA.
+ *  Copyright (c) 2023-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -25,6 +25,7 @@ public class MenuReactionAdapter extends RecyclerView.Adapter<ReactionViewHolder
 
     private final AbstractTwinmeActivity mActivity;
     private List<UIReaction> mReactions;
+    private int mSelectedReactionType = -1;
     private final OnReactionClickListener mOnReactionClickListener;
 
     public interface OnReactionClickListener {
@@ -39,9 +40,10 @@ public class MenuReactionAdapter extends RecyclerView.Adapter<ReactionViewHolder
         mReactions = reactions;
     }
 
-    public void setReactions(List<UIReaction> reactions) {
+    public void setReactions(List<UIReaction> reactions, int selectedReactionType) {
 
         mReactions = reactions;
+        mSelectedReactionType = selectedReactionType;
         synchronized (this) {
             notifyDataSetChanged();
         }
@@ -69,7 +71,8 @@ public class MenuReactionAdapter extends RecyclerView.Adapter<ReactionViewHolder
     public void onBindViewHolder(@NonNull ReactionViewHolder viewHolder, int position) {
 
         UIReaction uiReaction = mReactions.get(position);
-        viewHolder.onBind(ResourcesCompat.getDrawable(mActivity.getResources(), uiReaction.getImage(), mActivity.getTheme()));
+        viewHolder.onBind(ResourcesCompat.getDrawable(mActivity.getResources(), uiReaction.getImage(), mActivity.getTheme()),
+                uiReaction.getReactionType().ordinal() == mSelectedReactionType);
     }
 
     @Override

@@ -22,11 +22,6 @@
     <string name="application_color">Culoare</string>
     <string name="application_configuration">Configurație</string>
     <string name="application_confirm_deletion">Confirmați ștergerea</string>
-    <string name="application_connected">Conexiune securizată activată.</string>
-    <string name="application_connection_status_no_network">Fără acces la Internet.</string>
-    <string name="application_connection_status_no_network_message">Verificați conexiunea la rețea.</string>
-    <string name="application_connection_status_no_services">Fără acces la serviciu.</string>
-    <string name="application_connection_status_no_services_message">Încercați utilizarea unui VPN.</string>
     <string name="application_contact_not_found">Acest contact a șters relația cu dvs. și nu mai este disponibil.</string>
     <string name="application_continue_without_premium_services">Continuați fără servicii premium</string>
     <string name="application_create_group_no_profile">Trebuie să completați un profil care vă reprezintă în acest grup. Continuați?</string>
@@ -58,27 +53,16 @@
     <string name="application_name_hint">Nume</string>
     <string name="application_network_connecting">Conectare la serviciul twinme</string>
     <string name="application_network_connectivity">Conectivitatea rețelei există</string>
-    <string name="application_network_status_airplane_message">Modul Avion este activat.</string>
-    <string name="application_network_status_airplane_resolution">Vă rugăm să dezactivați Modul Avion și să vă conectați la o rețea Wi-Fi sau mobilă.</string>
     <string name="application_network_status_connected_no_internet">Fără acces la serviciul twinme.</string>
-    <string name="application_network_status_connected_resolution">Încercați să vă conectați la o altă rețea.</string>
-    <string name="application_network_status_connection_timeout">Nu se poate stabili conexiunea la Internet.</string>
-    <string name="application_network_status_no_internet">Fără conexiune Internet.</string>
-    <string name="application_network_status_wifi_disabled">Wi-Fi este dezactivat.</string>
-    <string name="application_network_status_wifi_disabled_no_mobile">Wi-Fi este dezactivat și nu există conexiune mobilă la Internet.</string>
-    <string name="application_network_status_wifi_disabled_no_mobile_resolution">Vă rugăm să activați Wi-Fi.</string>
-    <string name="application_network_status_wifi_disabled_resolution">Vă rugăm să activați Wi-Fi sau o conexiune mobilă.</string>
     <string name="application_new_feature">Nou!</string>
     <string name="application_no">Nu</string>
     <string name="application_no_network_connectivity">Fără conectivitate la rețea</string>
     <string name="application_no_service">Fără serviciu</string>
     <string name="application_not_authorized_operation">Operațiune neautorizată</string>
     <string name="application_not_authorized_operation_by_your_contact">Operațiune neautorizată de contactul dvs.</string>
-    <string name="application_not_connected">Conexiune securizată în curs…</string>
     <string name="application_not_signed_in">Neconectat la serviciul twinme</string>
     <string name="application_now">Acum</string>
     <string name="application_one_item_selected">1 element selectat</string>
-    <string name="application_operation_failure">Eroare operațiune</string>
     <string name="application_operation_irreversible">Această operațiune este ireversibilă</string>
     <string name="application_permission_camera">Permisiunea de acces la cameră este necesară pentru a face o fotografie sau un videoclip.</string>
     <string name="application_permission_scan_code">Permisiunea de acces la cameră este necesară pentru a scana un cod QR.</string>
@@ -244,12 +228,12 @@
     <string name="add_contact_view_scan_message_migration_link">Acest link corespunde unei migrări de cont</string>
     <string name="add_contact_view_scan_message_transfer_link">Acest link corespunde unui transfer de apel</string>
     <string name="add_contact_view_scan_title">Scanare</string>
-    <string name="add_contact_view_share_image_message">Importați sau scanați acest cod QR de invitație cu Skred pentru a adăuga \"%1$s\" ca contact.</string>
-    <string name="add_contact_view_share_message_part_1">%1$s vă invită să intrați într-o relație privată pe Skred.</string>
-    <string name="add_contact_view_share_message_part_2">Skred este un serviciu de mesagerie peer-to-peer cu criptare end-to-end și apeluri video/voce HD. Nu este necesară înregistrarea.</string>
-    <string name="add_contact_view_share_message_part_3">Deschideți acest URL cu Skred pe dispozitivul dvs. mobil pentru a adăuga \"%1$s\" ca contact:</string>
-    <string name="add_contact_view_share_message_part_4">Alternativ, puteți importa sau scana codul QR de invitație din imaginea atașată cu Skred.</string>
-    <string name="add_contact_view_share_title">%1$s vă invită pe Skred</string>
+    <string name="add_contact_view_share_image_message">Importați sau scanați acest cod QR de invitație cu twinme pentru a adăuga \"%1$s\" ca contact.</string>
+    <string name="add_contact_view_share_message_part_1">%1$s vă invită să intrați într-o relație privată pe twinme.</string>
+    <string name="add_contact_view_share_message_part_2">twinme este un serviciu de mesagerie peer-to-peer cu criptare end-to-end și apeluri video/voce HD. Nu este necesară înregistrarea.</string>
+    <string name="add_contact_view_share_message_part_3">Deschideți acest URL cu twinme pe dispozitivul dvs. mobil pentru a adăuga \"%1$s\" ca contact:</string>
+    <string name="add_contact_view_share_message_part_4">Alternativ, puteți importa sau scana codul QR de invitație din imaginea atașată cu twinme.</string>
+    <string name="add_contact_view_share_title">%1$s vă invită pe twinme</string>
     <string name="add_contact_view_social_subtitle">mesaj, e-mail, rețea socială</string>
     <string name="add_contact_view_social_title">Trimiteți codul printr-o aplicație</string>
     <string name="add_contact_view_title">Invitație</string>
@@ -308,6 +292,7 @@
     <string name="backup_view_content_info">Copiile de rezervă nu includ conversații, notificări și istoric.</string>
     <string name="backup_view_copy_clipboard">Copiați în clipboard</string>
     <string name="backup_view_error_words">Cuvintele introduse nu permit decriptarea copiei de rezervă.</string>
+    <string name="backup_view_empty_database_error">Nu există date de salvat.</string>
     <string name="backup_view_generate_key">Generați o nouă cheie de criptare</string>
     <string name="backup_view_generate_word">Generează</string>
     <string name="backup_view_last_backup">Ultima copie de rezervă la %1$s</string>
@@ -391,6 +376,8 @@
     <string name="calls_view_all_call_segmented_control">Toate</string>
     <string name="calls_view_call_again_message">Doriți să reapelați %1$s?</string>
     <string name="calls_view_call_again_title">Reapelați</string>
+    <string name="calls_view_create_call_link_title">Creează linkuri pentru apeluri</string>
+    <string name="calls_view_create_call_link_subtitle">Primește apeluri externe sau transferă un apel către un browser.</string>
     <string name="calls_view_create_link">Creați un link „click-to-call”</string>
     <string name="calls_view_incoming_call">Apel primit</string>
     <string name="calls_view_missed_call">Apel pierdut</string>
@@ -465,7 +452,6 @@
     <string name="contacts_view_add_contact_subtitle">Invitați pe cineva să scaneze codul dvs. sau scanați-l pe al lor…</string>
     <string name="contacts_view_invite_contact_title">Invitați un contact</string>
     <string name="contacts_view_scan_contact_title">Scanați sau introduceți un cod de invitație</string>
-    <string name="contacts_view_title">Contacte</string>
 
     <!-- ConversationActivity -->
     <string name="conversation_view_audio_call">Apel vocal</string>
@@ -501,7 +487,6 @@
     <string name="conversation_view_menu_item_view_copy_title">Copiați</string>
     <string name="conversation_view_menu_item_view_delete_title">Ștergeți</string>
     <string name="conversation_view_menu_item_view_forward_title">Redirecționați</string>
-    <string name="conversation_view_menu_item_view_info_title">Info</string>
     <string name="conversation_view_menu_item_view_operation_not_allowed">Operațiune nepermisă de expeditor</string>
     <string name="conversation_view_menu_item_view_reply_title">Răspundeți</string>
     <string name="conversation_view_menu_item_view_save_message">Salvat!</string>
@@ -510,6 +495,7 @@
     <string name="conversation_view_message">Scrieți un mesaj</string>
     <string name="conversation_view_photo_camera">Cameră foto</string>
     <string name="conversation_view_record_confirm_send_record">Apăsați din nou pentru a trimite</string>
+    <string name="conversation_view_record_micro_already_in_use">Înregistrarea nu este posibilă; microfonul este deja utilizat de un alt serviciu sau de o altă aplicație.</string>
     <string name="conversation_view_record_start_record">Apăsați și țineți pentru a înregistra</string>
     <string name="conversation_view_record_title">Înregistrare</string>
     <string name="conversation_view_reduce_menu_lower">Standard</string>
@@ -556,6 +542,8 @@
     <string name="conversations_view_no_conversation_message">Mesajele criptate end-to-end sunt schimbate direct între dispozitive, peer-to-peer, fără un server intermediar = fără urme în cloud.</string>
     <string name="conversations_view_no_result_found">Nu a fost găsit niciun rezultat pentru „%1$s”.</string>
     <string name="conversations_view_start">Începeți o conversație</string>
+    <string name="conversations_view_start_subtitle">Începe o conversație cu unul dintre contactele tale sau creează un grup.</string>
+    <string name="conversations_view_start_title">Începe o conversație</string>
     <string name="conversations_view_title">Conversații</string>
     <string name="conversations_view_you">Dvs.</string>
 
@@ -715,6 +703,7 @@
 
     <!-- FatalErrorActivity -->
     <string name="fatal_error_view_error_code_message">Eroare fatală, cod %1$d.\nReporniți aplicația și raportați problema printr-un mesaj de feedback, dacă puteți. Ne cerem scuze pentru neplăceri.</string>
+    <string name="fatal_error_view_error_database_downgrade">Trebuie să actualizezi aplicația pentru a accesa datele, deoarece această versiune nu oferă suport în acest sens.</string>
     <string name="fatal_error_view_error_message">Eroare fatală: %1$s<br /> Trebuie să închideți aplicația.</string>
 
     <!-- FeedbackActivity -->
@@ -843,7 +832,7 @@
     <string name="notification_center_cancel">Închide</string>
     <string name="notification_center_cleanup_conversation">Unele mesaje vechi au fost șterse.</string>
     <string name="notification_center_conference_join_call">Un participant s-a alăturat apelului.</string>
-    <string name="notification_center_connection_request">Żądanie połączenia</string>
+    <string name="notification_center_connection_request">Cerere de conectare</string>
     <string name="notification_center_deleted_contact">Contact șters</string>
     <string name="notification_center_file_message">V-a trimis un fișier</string>
     <string name="notification_center_file_message_received">Fișier nou</string>
@@ -914,6 +903,7 @@
     <string name="notifications_view_title">Notificări</string>
 
     <!-- PersonalizationActivity -->
+    <string name="personalization_view_customization">Personalizare</string>
     <string name="personalization_view_font">Fonturi de caractere</string>
     <string name="personalization_view_font_extra_large">Foarte mare</string>
     <string name="personalization_view_font_large">Mare</string>
@@ -1067,10 +1057,11 @@
     <string name="restore_view_content_contact_deleted_message">Datele șterse după realizarea copiei de rezervă nu pot fi restaurate.</string>
     <string name="restore_view_content_profile_reset">Codul de invitație s-a schimbat.</string>
     <string name="restore_view_content_profile_reset_message">Codul de invitație asociat profilului salvat este invalid. Un nou cod de invitație va fi generat în timpul procesului de restaurare.</string>
+    <string name="restore_view_empty_database_error">Copia de rezervă este goală și, prin urmare, nu poate fi restaurată.</string>
     <string name="restore_view_enter_words">Introduceți seria de 12 cuvinte care permite decriptarea copiei de rezervă.</string>
     <string name="restore_view_error_message">Eroare la restaurarea copiei de rezervă.</string>
     <string name="restore_view_error_message_verify_backup">Eroare la verificarea copiei de rezervă.</string>
-    <string name="restore_view_file_not_supported">Fișierul de backup trebuie să fie în formatul \"skrdbckp\".</string>
+    <string name="restore_view_file_not_supported">Fișierul de backup trebuie să fie în formatul \"twmbckp\".</string>
     <string name="restore_view_more_recent_backup">A fost realizată o copie de rezervă mai recentă cu același cont.</string>
     <string name="restore_view_onboarding">Restaurarea unei copii de rezervă va înlocui datele curente ale contului.</string>
     <string name="restore_view_onboarding_words">Pentru a restaura o copie de rezervă, va trebui să introduceți seria de 12 cuvinte care permite decriptarea acesteia.</string>
@@ -1149,6 +1140,7 @@
     <string name="settings_view_sound_effects_title">Efecte sonore</string>
     <string name="settings_view_sound_enabled_title">NOTIFICĂRI SONORE</string>
     <string name="settings_view_sound_vibrations_title">Sunete și vibrații</string>
+    <string name="settings_view_sounds_and_effects_title">Sunete și efecte</string>
     <string name="settings_view_system_notifications_title">Notificări sistem</string>
     <string name="settings_view_system_settings_title">Setări sistem</string>
     <string name="settings_view_turn_off_notification_sounds">Oprește sunetele notificărilor</string>
@@ -1234,9 +1226,7 @@
     <string name="show_contact_view_history_title">Istoric</string>
     <string name="show_contact_view_identity_title">Mă cunoaște ca</string>
     <string name="show_contact_view_last_calls">Ultimele apeluri</string>
-    <string name="show_contact_view_pending">În curs</string>
     <string name="show_contact_view_pending_message">Această relație este în curs de stabilire. Vă rugăm să așteptați.</string>
-    <string name="show_contact_view_revoked">Șters</string>
     <string name="show_contact_view_settings_coach_mark">Definește ce are voie să facă acest contact în relația cu dvs.</string>
     <string name="show_contact_view_share_contact">Distribuie acest contact</string>
     <string name="show_contact_view_video">Video</string>

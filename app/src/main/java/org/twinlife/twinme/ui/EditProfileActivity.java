@@ -29,7 +29,6 @@ import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
-import android.view.Window;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -141,6 +140,9 @@ public class EditProfileActivity extends AbstractEditActivity implements EditIde
         }
 
         mEditIdentityService.dispose();
+        if (mEditableView != null) {
+            mEditableView.onDestroy();
+        }
 
         super.onDestroy();
     }
@@ -771,8 +773,7 @@ public class EditProfileActivity extends AbstractEditActivity implements EditIde
 
                 viewGroup.removeView(menuSelectValueView);
 
-                Window window = getWindow();
-                window.setNavigationBarColor(Design.WHITE_COLOR);
+                setNavigationBarColor(Design.WHITE_COLOR);
             }
 
             @Override
@@ -793,8 +794,7 @@ public class EditProfileActivity extends AbstractEditActivity implements EditIde
         viewGroup.addView(menuSelectValueView);
         menuSelectValueView.openMenu(MenuSelectValueView.MenuType.PROFILE_UPDATE_MODE, getTwinmeApplication().updateProfileMode());
 
-        Window window = getWindow();
-        window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+        setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void openMenuPropagatingProfileView() {
@@ -813,8 +813,7 @@ public class EditProfileActivity extends AbstractEditActivity implements EditIde
                 viewGroup.removeView(menuPropagatingProfileView);
                 saveProfile();
 
-                Window window = getWindow();
-                window.setNavigationBarColor(Design.WHITE_COLOR);
+                setNavigationBarColor(Design.WHITE_COLOR);
             }
 
             @Override
@@ -831,8 +830,7 @@ public class EditProfileActivity extends AbstractEditActivity implements EditIde
                 }
                 saveProfile();
 
-                Window window = getWindow();
-                window.setNavigationBarColor(Design.WHITE_COLOR);
+                setNavigationBarColor(Design.WHITE_COLOR);
             }
         };
 
@@ -841,8 +839,7 @@ public class EditProfileActivity extends AbstractEditActivity implements EditIde
 
         menuPropagatingProfileView.openMenu(getTwinmeApplication().updateProfileMode());
 
-        Window window = getWindow();
-        window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+        setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void openMenuPhoto() {
@@ -876,8 +873,7 @@ public class EditProfileActivity extends AbstractEditActivity implements EditIde
 
                 viewGroup.removeView(menuPhotoView);
 
-                Window window = getWindow();
-                window.setNavigationBarColor(Design.WHITE_COLOR);
+                setNavigationBarColor(Design.WHITE_COLOR);
             }
         };
 
@@ -890,8 +886,7 @@ public class EditProfileActivity extends AbstractEditActivity implements EditIde
         menuPhotoView.setActions(actions, this);
         menuPhotoView.openMenu(false);
 
-        Window window = getWindow();
-        window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+        setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     @Override

@@ -23,11 +23,6 @@
     <string name="application_color">اللون</string>
     <string name="application_configuration">ترتيب</string>
     <string name="application_confirm_deletion">أكِّد الحذف</string>
-    <string name="application_connected">تم تفعيل الاتصال الآمن.</string>
-    <string name="application_connection_status_no_network">لا يوجد اتصال بالإنترنت.</string>
-    <string name="application_connection_status_no_network_message">تحقق من اتصال الشبكة الخاصة بك.</string>
-    <string name="application_connection_status_no_services">لا يمكن الوصول إلى الخدمة.</string>
-    <string name="application_connection_status_no_services_message">حاول استخدام VPN.</string>
     <string name="application_contact_not_found">حذفت جهة الاتصال هذه هذه العلاقة معك ولم تعد متاحة.</string>
     <string name="application_continue_without_premium_services">استمر بدون خدمات متميزة.</string>
     <string name="application_create_group_no_profile">يجب عليك إكمال ملف تعريف يمثلك في هذه المجموعة. يتابع؟</string>
@@ -60,26 +55,15 @@
     <string name="application_name_hint">الكنية</string>
     <string name="application_network_connecting">جارٍ الاتصال بخدمة twinme</string>
     <string name="application_network_connectivity">الاتصال بالشبكة موجود</string>
-    <string name="application_network_status_airplane_message">تم تنشيط وضع الطائرة.</string>
-    <string name="application_network_status_airplane_resolution">يُرجى تعطيل وضع الطائرة والاتصال بشبكة Wi-Fi أو شبكة الجوّال.</string>
     <string name="application_network_status_connected_no_internet">لا يوجد وصول شبكة إلى خدمة twinme.</string>
-    <string name="application_network_status_connected_resolution">حاول الاتصال بشبكة أخرى.</string>
-    <string name="application_network_status_connection_timeout">تعذر إقامة اتصال أنترنت.</string>
-    <string name="application_network_status_no_internet">لا يوجد اتصال أنترنت.</string>
-    <string name="application_network_status_wifi_disabled">تم تعطيل شبكة Wi-Fi.</string>
-    <string name="application_network_status_wifi_disabled_no_mobile">تم تعطيل شبكة Wi-Fi ولا يوجد اتصال بشبكة الجوّال.</string>
-    <string name="application_network_status_wifi_disabled_no_mobile_resolution">يُرجى تشغيل شبكة Wi-Fi.</string>
-    <string name="application_network_status_wifi_disabled_resolution">يُرجى تشغيل شبكة Wi-Fi أو تنشيط اتصال أنترنت الجوّال.</string>
     <string name="application_new_feature">جديد !</string>
     <string name="application_no">لا</string>
     <string name="application_no_network_connectivity">لا يوجد اتصال بالشبكة</string>
     <string name="application_no_service">لاتوجد خدمة</string>
     <string name="application_not_authorized_operation">عملية غير مصرح بها</string>
     <string name="application_not_authorized_operation_by_your_contact">العملية غير مصرح بها من قبل جهة الاتصال الخاصة بك</string>
-    <string name="application_not_connected">الاتصال الآمن قيد التقدم…</string>
     <string name="application_not_signed_in">غير متصل بخدمات twinme</string>
     <string name="application_now">الآن</string>
-    <string name="application_operation_failure">فشلت العملية</string>
     <string name="application_operation_irreversible">هذه العملية لا رجعة فيها</string>
     <string name="application_permission_camera">مطلوب إذن للوصول إلى الكاميرا لالتقاط صورة جديدة أو مقطع فيديو.</string>
     <string name="application_permission_scan_code">إذن الوصول إلى الكاميرا ضروري لمسح رمز الاستجابة السريعة ضوئيًا.</string>
@@ -309,6 +293,7 @@
     <string name="backup_view_content_info">لا تشمل النسخ الاحتياطية المحادثات والإشعارات وسجل التصفح.</string>
     <string name="backup_view_copy_clipboard">النسخ إلى الحافظة</string>
     <string name="backup_view_error_words">الكلمات المدخلة لا تسمح بفك تشفير النسخة الاحتياطية.</string>
+    <string name="backup_view_empty_database_error">لا توجد بيانات لحفظها.</string>
     <string name="backup_view_generate_key">إنشاء مفتاح تشفير جديد</string>
     <string name="backup_view_generate_word">يولد</string>
     <string name="backup_view_last_backup">آخر نسخة احتياطية على %1$s</string>
@@ -340,6 +325,8 @@
     <string name="calls_view_all_call_segmented_control">الكل</string>
     <string name="calls_view_call_again_message">هل تريد الاتصال بـ%1$s؟</string>
     <string name="calls_view_call_again_title">معاودة الإتصال</string>
+    <string name="calls_view_create_call_link_title">إنشاء روابط للمكالمات</string>
+    <string name="calls_view_create_call_link_subtitle">استقبال مكالمات خارجية أو تحويل مكالمة إلى متصفح.</string>
     <string name="calls_view_create_link">أنشئ رابط \"click-to-call\"</string>
     <string name="calls_view_incoming_call">مكالمة واردة</string>
     <string name="calls_view_missed_call">مكالمة فائتة</string>
@@ -466,7 +453,6 @@
     <string name="contacts_view_add_contact_subtitle">قم بدعوة شخص ما لمسح رمز الدعوة الخاص بك، أو مسح رمز الدعوة الخاص به...</string>
     <string name="contacts_view_invite_contact_title">قم بدعوة جهة اتصال</string>
     <string name="contacts_view_scan_contact_title">امسح رمز الدعوة أو أدخله</string>
-    <string name="contacts_view_title">جهات الاتصال</string>
 
     <!-- ConversationActivity -->
     <string name="conversation_view_audio_call">مكالمة صوتية</string>
@@ -503,7 +489,6 @@
     <string name="conversation_view_menu_item_view_copy_title">نسخ</string>
     <string name="conversation_view_menu_item_view_delete_title">حذف</string>
     <string name="conversation_view_menu_item_view_forward_title">نقل</string>
-    <string name="conversation_view_menu_item_view_info_title">معلومات</string>
     <string name="conversation_view_menu_item_view_operation_not_allowed">العملية غير مسموح بها من قبل المرسل</string>
     <string name="conversation_view_menu_item_view_reply_title">رد</string>
     <string name="conversation_view_menu_item_view_save_message">تم الحفظ!</string>
@@ -512,6 +497,7 @@
     <string name="conversation_view_message">اكتب رسالة</string>
     <string name="conversation_view_photo_camera">كاميرا الصور</string>
     <string name="conversation_view_record_confirm_send_record">اضغط مرة أخرى للإرسال</string>
+    <string name="conversation_view_record_micro_already_in_use">تعذّر التسجيل؛ الميكروفون قيد الاستخدام حالياً من قِبل خدمة أو تطبيق آخر.</string>
     <string name="conversation_view_record_start_record">اضغط مع الاستمرار للتسجيل</string>
     <string name="conversation_view_record_title">سجل</string>
     <string name="conversation_view_reduce_menu_lower">اساسي</string>
@@ -558,6 +544,8 @@
     <string name="conversations_view_no_conversation_message">يتم تبادل الرسائل ، المشفرة من طرف إلى طرف ، في نظير إلى نظير ، مباشرة من جهاز إلى آخر ، بدون خادم توزيع وسيط = لا توجد آثار في السحابة.</string>
     <string name="conversations_view_no_result_found">لم يتم العثور على نتائج لـ %1$s.</string>
     <string name="conversations_view_start">ابدأ محادثة</string>
+    <string name="conversations_view_start_subtitle">ابدأ محادثة مع أحد جهات اتصالك أو أنشئ مجموعة.</string>
+    <string name="conversations_view_start_title">ابدأ محادثة</string>
     <string name="conversations_view_title">المحادثات</string>
     <string name="conversations_view_you">أنت</string>
     
@@ -718,6 +706,7 @@
 
     <!-- FatalErrorActivity -->
     <string name="fatal_error_view_error_code_message">خطأ فادح، الكود %1$d.\nالرجاء إعادة تشغيل التطبيق، والإبلاغ عن المشكلة عبر رسالة ملاحظات، إذا أمكن. نأسف للإزعاج.</string>
+    <string name="fatal_error_view_error_database_downgrade">يجب عليك تحديث التطبيق للوصول إلى بياناته، حيث إن هذا الإصدار لا يدعم ذلك.</string>
     <string name="fatal_error_view_error_message">خطأ فادح: %1$s&lt;br /&gt;
         يجب عليك إغلاق التطبيق.</string>
 
@@ -918,6 +907,7 @@
     <string name="notifications_view_title">إخطارات</string>
 
     <!-- PersonalizationActivity -->
+    <string name="personalization_view_customization">التخصيص</string>
     <string name="personalization_view_font">خطوط الأحرف</string>
     <string name="personalization_view_font_extra_large">كبير جدا</string>
     <string name="personalization_view_font_large">كبير</string>
@@ -1071,6 +1061,7 @@
     <string name="restore_view_content_contact_deleted_message">لا يمكن استعادة البيانات المحذوفة بعد النسخ الاحتياطي.</string>
     <string name="restore_view_content_profile_reset">تم تغيير رمز الدعوة.</string>
     <string name="restore_view_content_profile_reset_message">رمز الدعوة المرتبط بالملف الشخصي الذي تم نسخه احتياطيًا غير صالح. سيتم إنشاء رمز دعوة جديد أثناء عملية الاستعادة.</string>
+    <string name="restore_view_empty_database_error">ملف النسخ الاحتياطي فارغ، وبالتالي لا يمكن استعادته.</string>
     <string name="restore_view_enter_words">أدخل سلسلة من 12 كلمة تسمح بفك تشفير النسخ الاحتياطي.</string>
     <string name="restore_view_error_message">حدث خطأ أثناء استعادة النسخة الاحتياطية.</string>
     <string name="restore_view_error_message_verify_backup">خطأ في التحقق من النسخة الاحتياطية.</string>
@@ -1173,6 +1164,7 @@
     <string name="settings_view_sound_effects_title">المؤثرات الصوتية</string>
     <string name="settings_view_sound_enabled_title">أصوات الإخطار</string>
     <string name="settings_view_sound_vibrations_title">الأصوات والاهتزازات</string>
+    <string name="settings_view_sounds_and_effects_title">الأصوات والمؤثرات</string>
     <string name="settings_view_system_notifications_title">إخطارات النظام</string>
     <string name="settings_view_system_settings_title">اعدادات النظام</string>
     <string name="settings_view_turn_off_notification_sounds">إيقاف أصوات الإشعارات</string>
@@ -1238,9 +1230,7 @@
     <string name="show_contact_view_identity_title">تعرف لي مثل</string>
     <string name="show_contact_view_last_calls">أحدث المكالمات</string>
     <string name="show_contact_view_cleanup">تنظيف</string>
-    <string name="show_contact_view_pending">ريثما</string>
     <string name="show_contact_view_pending_message">يتم تأسيس هذه العلاقة. انتظر من فضلك.</string>
-    <string name="show_contact_view_revoked">تم الحذف</string>
     <string name="show_contact_view_settings_coach_mark">حدد ما هو مسموح لجهة الاتصال الخاصة بك القيام به في هذه العلاقة معك.</string>
     <string name="show_contact_view_share_contact">مشاركة جهة الاتصال هذه</string>
     <string name="show_contact_view_video">فيديو</string>

@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2025 twinlife SA.
+ *  Copyright (c) 2025-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -18,6 +18,8 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.twinlife.device.android.twinme.R;
+import org.twinlife.twinme.skin.Design;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 import org.twinlife.twinme.utils.SectionTitleViewHolder;
 import org.twinlife.twinme.utils.faq.UIFAQCategory;
 import org.twinlife.twinme.utils.faq.UIFAQItem;
@@ -84,12 +86,25 @@ public class FAQAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         UIFAQItem item = mItems.get(position);
         if (viewType == SECTION && viewHolder instanceof SectionTitleViewHolder) {
             SectionTitleViewHolder sectionTitleViewHolder = (SectionTitleViewHolder) viewHolder;
-            sectionTitleViewHolder.onBind(item.getTitle(), false);
+            sectionTitleViewHolder.onBind(item.getTitle(), true);
         } else if (viewType == FAQ && viewHolder instanceof FAQViewHolder) {
             FAQViewHolder faqViewHolder = (FAQViewHolder) viewHolder;
             faqViewHolder.itemView.setOnClickListener(view -> mFAQActivity.onFAQClick(item));
             faqViewHolder.onBind(item, false);
+
+            final boolean hasPrevious = position > 0 && isContainerItem(position - 1);
+            final boolean hasNext = position + 1 < mItems.size() && isContainerItem(position + 1);
+            faqViewHolder.configureContainer(Design.BOTTOM_SHEET_BACKGROUND_COLOR, AbstractViewHolder.DisplayMode.INSET, hasPrevious, hasNext);
         }
+    }
+
+    private boolean isContainerItem(int position) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "isContainerItem: position=" + position);
+        }
+
+        final int viewType = getItemViewType(position);
+        return viewType == FAQ;
     }
 
     @Override

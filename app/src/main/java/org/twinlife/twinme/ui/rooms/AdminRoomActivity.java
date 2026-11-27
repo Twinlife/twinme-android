@@ -25,7 +25,6 @@ import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
-import android.view.Window;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -35,6 +34,7 @@ import androidx.core.graphics.ColorUtils;
 
 import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinlife.TwincodeURI;
+import org.twinlife.twinlife.util.Utils;
 import org.twinlife.twinme.models.Contact;
 import org.twinlife.twinme.models.RoomConfig;
 import org.twinlife.twinme.services.EditRoomService;
@@ -87,7 +87,7 @@ public class AdminRoomActivity extends AbstractEditActivity implements EditRoomS
         }
     }
 
-
+    @Nullable
     private UUID mRoomId;
     private EditableView mEditableView;
     private ImageView mNoAvatarView;
@@ -101,10 +101,12 @@ public class AdminRoomActivity extends AbstractEditActivity implements EditRoomS
     private Bitmap mUpdatedRoomAvatar;
     private File mUpdatedRoomAvatarFile;
     private String mRoomWelcome;
+    @Nullable
     private EditRoomService mEditRoomService;
 
     private RemoveListener mRemoveListener;
 
+    @Nullable
     private Contact mRoom;
     private RoomConfig mRoomConfig;
 
@@ -121,9 +123,10 @@ public class AdminRoomActivity extends AbstractEditActivity implements EditRoomS
         super.onCreate(savedInstanceState);
 
         Intent intent = getIntent();
-        String value = intent.getStringExtra(Intents.INTENT_CONTACT_ID);
-        if (value != null) {
-            mRoomId = UUID.fromString(value);
+        mRoomId = Utils.UUIDFromString(intent.getStringExtra(Intents.INTENT_CONTACT_ID));
+        if (mRoomId == null) {
+            finish();
+            return;
         }
 
         initViews();
@@ -160,7 +163,9 @@ public class AdminRoomActivity extends AbstractEditActivity implements EditRoomS
             Log.d(LOG_TAG, "onDestroy");
         }
 
-        mEditRoomService.dispose();
+        if (mEditRoomService != null) {
+            mEditRoomService.dispose();
+        }
 
         // Cleanup capture and cropped images.
         if (mEditableView != null) {
@@ -659,7 +664,7 @@ public class AdminRoomActivity extends AbstractEditActivity implements EditRoomS
             Log.d(LOG_TAG, "onSaveClick");
         }
 
-        if (!mCanSave) {
+        if (!mCanSave || mRoom == null) {
             return;
         }
 
@@ -749,8 +754,11 @@ public class AdminRoomActivity extends AbstractEditActivity implements EditRoomS
             Log.d(LOG_TAG, "onInviteClick");
         }
 
+        if (mRoomId == null) {
+            return;
+        }
         final TwincodeURI invitationLink = mRoomConfig != null ? mRoomConfig.getInvitationURI() : null;
-        if (invitationLink != null || mRoom.getPublicPeerTwincodeOutboundId() != null) {
+        if (invitationLink != null || (mRoom != null && mRoom.getPublicPeerTwincodeOutboundId() != null)) {
             Intent intent = new Intent(this, AddParticipantsRoomActivity.class);
             intent.putExtra(Intents.INTENT_CONTACT_ID, mRoomId.toString());
             if (invitationLink != null) {
@@ -766,6 +774,9 @@ public class AdminRoomActivity extends AbstractEditActivity implements EditRoomS
             Log.d(LOG_TAG, "onInvitationCodeClick");
         }
 
+        if (mRoom == null) {
+            return;
+        }
         final TwincodeURI invitationLink = mRoomConfig != null ? mRoomConfig.getInvitationURI() : null;
         if (invitationLink != null || mRoom.getPublicPeerTwincodeOutboundId() != null) {
             Intent intent = new Intent(this, InvitationRoomActivity.class);
@@ -814,7 +825,7 @@ public class AdminRoomActivity extends AbstractEditActivity implements EditRoomS
                 viewGroup.removeView(deleteConfirmView);
                 setStatusBarColor();
 
-                if (fromConfirmAction) {
+                if (fromConfirmAction && mRoom != null) {
                     mEditRoomService.deleteRoom(mRoom);
                 } else {
                     mRemoveListener.enable();
@@ -826,7 +837,7 @@ public class AdminRoomActivity extends AbstractEditActivity implements EditRoomS
         deleteConfirmView.show();
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void openMenuPhoto() {
@@ -860,8 +871,7 @@ public class AdminRoomActivity extends AbstractEditActivity implements EditRoomS
 
                 viewGroup.removeView(menuPhotoView);
 
-                Window window = getWindow();
-                window.setNavigationBarColor(Design.WHITE_COLOR);
+                setNavigationBarColor(Design.WHITE_COLOR);
             }
         };
 
@@ -874,7 +884,6 @@ public class AdminRoomActivity extends AbstractEditActivity implements EditRoomS
         menuPhotoView.setActions(actions, this);
         menuPhotoView.openMenu(true);
 
-        Window window = getWindow();
-        window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+        setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 }

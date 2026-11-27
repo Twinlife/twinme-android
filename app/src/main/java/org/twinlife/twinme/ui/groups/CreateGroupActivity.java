@@ -27,7 +27,6 @@ import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
-import android.view.Window;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -126,6 +125,10 @@ public class CreateGroupActivity extends AbstractEditActivity implements GroupSe
 
         super.onCreate(savedInstanceState);
 
+        mGroupService = new GroupService(this, getTwinmeContext(), this);
+
+        initViews();
+
         if (savedInstanceState != null) {
             if (mEditableView != null) {
                 mEditableView.onCreate(savedInstanceState);
@@ -137,10 +140,6 @@ public class CreateGroupActivity extends AbstractEditActivity implements GroupSe
         if (mSelectedMembers == null) {
             mSelectedMembers = "";
         }
-
-        mGroupService = new GroupService(this, getTwinmeContext(), this);
-
-        initViews();
     }
 
     @Override
@@ -870,8 +869,7 @@ public class CreateGroupActivity extends AbstractEditActivity implements GroupSe
 
                 viewGroup.removeView(menuPhotoView);
 
-                Window window = getWindow();
-                window.setNavigationBarColor(Design.WHITE_COLOR);
+                setNavigationBarColor(Design.WHITE_COLOR);
             }
         };
 
@@ -884,8 +882,7 @@ public class CreateGroupActivity extends AbstractEditActivity implements GroupSe
         menuPhotoView.setActions(actions, this);
         menuPhotoView.openMenu(true);
 
-        Window window = getWindow();
-        window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+        setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     @Override

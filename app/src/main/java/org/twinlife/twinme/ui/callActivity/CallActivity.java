@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2014-2025 twinlife SA.
+ *  Copyright (c) 2014-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -312,7 +312,7 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
 
                     case CallService.MESSAGE_CREATE_OUTGOING_CALL:
                     case CallService.MESSAGE_CALLS_MERGED:
-                            // Started an outgoing call
+                        // Started an outgoing call
                         CallActivity.this.updateViews();
                         break;
 
@@ -390,7 +390,7 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
     private View mBackgroundView;
     private ProgressBar mProgressBarView;
     private View mContentView;
-    private View mHeaderView;
+    private ViewGroup mHeaderView;
     private CallMenuView mCallMenuView;
     private CallStreamingAudioView mCallStreamingAudioView;
     private CallConversationView mCallConversationView;
@@ -431,6 +431,7 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
     private Bitmap mOriginatorAvatar;
     private Bitmap mOriginatorIdentityAvatar;
     private boolean mTerminated = false;
+    private boolean mTerminatedLayoutTransitions = false;
     private boolean mConnected = false;
     private boolean mStarted = false;
     private boolean mIsCallStartedInVideo = false;
@@ -557,6 +558,12 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
 
         mTerminated = false;
         mStarted = false;
+        if (mTerminatedLayoutTransitions) {
+            // The activity is reused for a new call: restore the layout animations disabled by the terminated screen.
+            mTerminatedLayoutTransitions = false;
+            mParticipantsView.setLayoutTransition(new LayoutTransition());
+            mHeaderView.setLayoutTransition(new LayoutTransition());
+        }
         mOriginatorId = Utils.UUIDFromString(intent.getStringExtra(Intents.INTENT_CONTACT_ID));
 
         mGroupId = Utils.UUIDFromString(intent.getStringExtra(Intents.INTENT_GROUP_ID));
@@ -620,10 +627,8 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
         switch (mMode) {
             case OUTGOING_CALL:
             case OUTGOING_VIDEO_CALL:
-            case OUTGOING_VIDEO_BELL:
             case INCOMING_CALL:
             case INCOMING_VIDEO_CALL:
-            case INCOMING_VIDEO_BELL:
             case ACCEPTED_INCOMING_CALL:
                 break;
 
@@ -786,10 +791,10 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
             Log.d(LOG_TAG, "onResume");
         }
 
+        super.onResume();
+
         // Setup the call participant observer before getting the new call service state.
         CallService.setObserver(this);
-
-        super.onResume();
 
         // If the call is finished, terminate the activity (unless a message() dialog is pending).
         CallStatus currentMode = CallService.getCurrentMode();
@@ -1104,7 +1109,7 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
         if (!mOriginator.hasPeer()) {
             terminateCall(TerminateReason.REVOKED, false);
             
-            ViewGroup viewGroup = findViewById(R.id.call_activity_layout);
+            ViewGroup viewGroup = findViewById(R.id.call_activity_view);
 
             AlertMessageView alertMessageView = new AlertMessageView(this, null);
             alertMessageView.setWindowHeight(getWindow().getDecorView().getHeight());
@@ -1137,7 +1142,7 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
             alertMessageView.show();
 
             int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-            setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+            setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
 
             return;
         }
@@ -1187,7 +1192,7 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
         updateViews();
     }
 
-    private void onMessageChangeConnectionState(@NonNull Intent intent) {
+    protected void onMessageChangeConnectionState(@NonNull Intent intent) {
         if (DEBUG) {
             Log.d(LOG_TAG, "onMessageChangeConnectionState: intent=" + intent);
         }
@@ -1358,6 +1363,11 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
             mIsAudioMute = audioMute;
             mCallMenuView.setIsAudioMuted(mIsAudioMute);
             mCallMenuView.updateMenu();
+
+            if (mCallParticipantLocaleView != null) {
+                mCallParticipantLocaleView.setMicroMute(mIsAudioMute);
+                mCallParticipantLocaleView.updateViews();
+            }
         }
     }
 
@@ -1468,7 +1478,7 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
 
     private void onUpdateHoldState(@NonNull Intent intent) {
         if (DEBUG) {
-            Log.d(LOG_TAG, "onUpdateHoldState");
+            Log.d(LOG_TAG, "onUpdateHoldState: intent=" + intent);
         }
 
         CallStatus mode = (CallStatus) intent.getSerializableExtra(CallService.CALL_SERVICE_STATE);
@@ -1497,7 +1507,7 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
         startService(result);
     }
 
-    private void onBackClick() {
+    protected void onBackClick() {
         if (DEBUG) {
             Log.d(LOG_TAG, "onBackClick");
         }
@@ -1541,8 +1551,12 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
         if (mAudioCallService == null) {
             mAudioCallService = new AudioCallService(this, getTwinmeContext(), this, mOriginatorId, mGroupId);
             mConnected = mAudioCallService.isConnected();
-            if (mConnected && mMode == CallStatus.ACCEPTED_INCOMING_CALL && !mStarted) {
-                acceptCall();
+
+            // Accept the incoming call only when the activity is resumed and the permissions are granted:
+            // the permission dialog pauses the activity and startCall() is called again from
+            // onResume(), onRequestPermissions() or onGetOriginator() when isCallReady() returns true.
+            if (isCallReady()) {
+                startCall();
             }
         }
 
@@ -1641,7 +1655,7 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
         if (errorCode == ErrorCode.ITEM_NOT_FOUND) {
             terminateCall(TerminateReason.REVOKED, false);
 
-            ViewGroup viewGroup = findViewById(R.id.call_activity_layout);
+            ViewGroup viewGroup = findViewById(R.id.call_activity_view);
 
             AlertMessageView alertMessageView = new AlertMessageView(this, null);
             alertMessageView.setWindowHeight(getWindow().getDecorView().getHeight());
@@ -1673,7 +1687,7 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
             alertMessageView.show();
 
             int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-            setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+            setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
 
             return;
         }
@@ -1730,10 +1744,22 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
             Log.d(LOG_TAG, "onRemoveParticipants: participants=" + participants);
         }
 
-        updateParticipantsView(CallService.getState());
+        // When the peer terminates the call, the CallService removes the participants on the peer connection
+        // thread and posts this callback before the terminate message reaches this activity: the call state
+        // is already terminated but mMode is still active. Leave the views alone, otherwise the remote view
+        // is removed and the terminated screen has no avatar to display: the terminate message updates them.
+        final CallState callState = CallService.getState();
+        if (callState != null && CallStatus.isTerminated(callState.getStatus())) {
+
+            return;
+        }
+
+        updateCallParticipantView();
 
         for (AbstractCallParticipantView cpv : mCallParticipantViewList) {
-            cpv.bringVideoToFront();
+            if (!cpv.isMainParticipant()) {
+                cpv.bringVideoToFront();
+            }
         }
     }
 
@@ -1889,6 +1915,12 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
             Log.d(LOG_TAG, "onPopDescriptor: participant=" + participant + " descriptor=" + descriptor);
         }
 
+        // Geolocation is not supported: ignore it and do not report it as a new message.
+        if (descriptor.getType() == ConversationService.Descriptor.Type.GEOLOCATION_DESCRIPTOR) {
+
+            return;
+        }
+
         mUnreadMessageView.setVisibility(View.VISIBLE);
         SoundEffect.playSoundWithType(SoundEffect.SoundEffectType.NEW_MESSAGE, this, getTwinmeApplication());
 
@@ -1921,7 +1953,6 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
             Log.d(LOG_TAG, "onUpdateGeolocation: participant=" + participant + " descriptor=" + descriptor);
         }
 
-        Log.e(LOG_TAG, "onUpdateGeolocation: participant=" + participant + " descriptor=" + descriptor);
     }
 
     /**
@@ -1935,7 +1966,6 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
             Log.d(LOG_TAG, "onDeleteDescriptor: participant=" + participant + " descriptorId=" + descriptorId);
         }
 
-        Log.e(LOG_TAG, "onDeleteDescriptor: participant=" + participant + " descriptorId=" + descriptorId);
     }
 
     private void startCall() {
@@ -2454,7 +2484,7 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
 
             marginLayoutParams.bottomMargin = PARTICIPANTS_BOTTOM_MARGIN + (MENU_VIEW_HEIGHT - DEFAULT_MENU_VIEW_BOTTOM_MARGIN + playerHeight + callHoldHeight + callInfoHeight);
 
-            ((ViewGroup) mHeaderView).getLayoutTransition().enableTransitionType(LayoutTransition.CHANGING);
+            mHeaderView.getLayoutTransition().enableTransitionType(LayoutTransition.CHANGING);
             marginLayoutParams = (ViewGroup.MarginLayoutParams) mHeaderView.getLayoutParams();
             marginLayoutParams.topMargin = 0;
 
@@ -2500,7 +2530,7 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
 
             marginLayoutParams.bottomMargin = playerHeight + callHoldHeight + callInfoHeight;
 
-            ((ViewGroup) mHeaderView).getLayoutTransition().enableTransitionType(LayoutTransition.CHANGING);
+            mHeaderView.getLayoutTransition().enableTransitionType(LayoutTransition.CHANGING);
             marginLayoutParams = (ViewGroup.MarginLayoutParams) mHeaderView.getLayoutParams();
             marginLayoutParams.topMargin = -BUTTON_HEIGHT;
 
@@ -2603,7 +2633,7 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
             Log.d(LOG_TAG, "updateViews");
         }
 
-        if (!mUIInitialized || mMode == null) {
+        if (mMode == null || !mUIInitialized) {
 
             return;
         }
@@ -2619,7 +2649,6 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
 
             case INCOMING_CALL:
             case INCOMING_VIDEO_CALL:
-            case INCOMING_VIDEO_BELL:
                 if (mMode == CallStatus.INCOMING_CALL) {
                     mMessageView.setText(getString(R.string.audio_call_view_calling));
                 } else if (mMode == CallStatus.INCOMING_VIDEO_CALL) {
@@ -2633,8 +2662,6 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
 
             case OUTGOING_CALL:
             case OUTGOING_VIDEO_CALL:
-            case OUTGOING_VIDEO_BELL:
-            case IN_VIDEO_BELL:
                 mCallMenuView.setVisibility(View.VISIBLE);
                 mMessageView.setVisibility(View.VISIBLE);
                 mCallInfoView.setVisibility(View.GONE);
@@ -2722,9 +2749,19 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
                 mCameraControlView.setVisibility(View.GONE);
                 mTerminatedView.setVisibility(View.VISIBLE);
 
+                // The local thumbnail is hidden by the layout pass below and the menu is shown again by
+                // setMenuVisibility(true): make both containers lay out the terminated screen at once
+                // (no fade of the thumbnail, no slide of the remote view and of the header).
+                if (!mTerminatedLayoutTransitions) {
+                    mTerminatedLayoutTransitions = true;
+                    disableLayoutTransitionAnimations(mParticipantsView.getLayoutTransition());
+                    disableLayoutTransitionAnimations(mHeaderView.getLayoutTransition());
+                }
+                // Show the header (and the terminated text) at once instead of fading it in with the menu.
+                mHeaderView.setAlpha(1.f);
+
                 if (mCallCertifyView != null) {
                     mCallCertifyView.setVisibility(View.GONE);
-                    mHeaderView.setAlpha(1.f);
                 }
                 break;
 
@@ -2776,7 +2813,6 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
 
         switch (mMode) {
             case INCOMING_VIDEO_CALL:
-            case IN_VIDEO_BELL:
             case IN_CALL:
             case IN_VIDEO_CALL:
                 if (CallStatus.isActive(mMode) && mCallCertifyView == null && !mHideMenuOnVideoCall) {
@@ -2804,6 +2840,20 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
             default:
                 break;
         }
+    }
+
+    /**
+     * Make the layout transition instantaneous. Only the animators and durations are changed: the DISAPPEARING
+     * and CHANGE_DISAPPEARING transition types stay enabled because hiding a child must still cancel the running
+     * CHANGING animations, otherwise the container skips its layout pass and its children are never laid out.
+     *
+     * @param transition the layout transition.
+     */
+    private static void disableLayoutTransitionAnimations(@NonNull LayoutTransition transition) {
+        transition.setAnimator(LayoutTransition.DISAPPEARING, null);
+        transition.setDuration(0);
+        transition.setStartDelay(LayoutTransition.APPEARING, 0);
+        transition.setStartDelay(LayoutTransition.CHANGE_DISAPPEARING, 0);
     }
 
     private void updateModeInCall() {
@@ -2855,6 +2905,10 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
                 boolean unreadMessage = false;
 
                 for (ConversationService.Descriptor descriptor : callState.getDescriptors()) {
+                    if (descriptor.getType() != ConversationService.Descriptor.Type.OBJECT_DESCRIPTOR) {
+                        continue;
+                    }
+
                     boolean isLocal = !callState.isPeerDescriptor(descriptor);
 
                     String name = "";
@@ -3003,8 +3057,7 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
                 defaultConfirmView.bringToFront();
                 defaultConfirmView.show();
 
-                Window window = getWindow();
-                window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+                setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
             } else {
                 if (getTwinmeApplication().startOnboarding(TwinmeApplication.OnboardingType.REMOTE_CAMERA) && !mShowRemoteCameraOnboardingView) {
                     mShowRemoteCameraOnboardingView = true;
@@ -3050,7 +3103,7 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
                     onboardingConfirmView.show();
 
                     int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-                    setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+                    setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
                     return;
                 }
                 showPremiumFeature(UIPremiumFeature.FeatureType.CAMERA_CONTROL);
@@ -3154,7 +3207,7 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
                 invitationCodeConfirmView.show();
 
                 int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-                setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+                setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
             });
         }
     }
@@ -3440,7 +3493,7 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
                 return String.format(getString(R.string.audio_call_view_terminate_success), mOriginatorName);
 
             case TIMEOUT:
-                if (mMode == CallStatus.OUTGOING_CALL || mMode == CallStatus.OUTGOING_VIDEO_CALL || mMode == CallStatus.OUTGOING_VIDEO_BELL) {
+                if (mMode == CallStatus.OUTGOING_CALL || mMode == CallStatus.OUTGOING_VIDEO_CALL) {
 
                     return String.format(getString(R.string.audio_call_view_terminate_timeout), mOriginatorName);
                 }
@@ -3468,7 +3521,7 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
                     }
                 }
                 return  getString(R.string.show_call_view_schedule_call) + " : " + message;
-                
+
             default:
                 String reason;
                 if (mStartTime > 0) {
@@ -4350,8 +4403,7 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
                 defaultConfirmView.bringToFront();
                 defaultConfirmView.show();
 
-                Window window = getWindow();
-                window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+                setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
                 break;
             }
 
@@ -4394,7 +4446,7 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
                 alertMessageView.show();
 
                 int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-                setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+                setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
 
                 break;
             }
@@ -4412,6 +4464,7 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
             Log.d(LOG_TAG, "updateAudioStreaming: " + participant + " event=" + event);
         }
 
+        final boolean hadPlayer = mStreamPlayer != null;
         switch (event) {
             case EVENT_STREAM_START:
                 if (participant.getStreamPlayer() != null) {
@@ -4482,6 +4535,12 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
             mCallStreamingAudioView.setSound(mStreamPlayer.getMediaInfo());
         } else {
             mCallStreamingAudioView.setVisibility(View.GONE);
+        }
+
+        boolean hasPlayer = mStreamPlayer != null;
+        if (hadPlayer && !hasPlayer) {
+            // streaming stopped, compute participants container bottom margin
+            animateMenu();
         }
     }
 
@@ -4807,7 +4866,7 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
             Log.d(LOG_TAG, "onInfoCallParticipantClick: " + name);
         }
 
-        ViewGroup viewGroup = findViewById(R.id.call_activity_layout);
+        ViewGroup viewGroup = findViewById(R.id.call_activity_view);
 
         AlertMessageView alertMessageView = new AlertMessageView(this, null);
         alertMessageView.setWindowHeight(getWindow().getDecorView().getHeight());
@@ -4838,7 +4897,7 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
         alertMessageView.show();
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void onCancelCallParticipantClick(AbstractCallParticipantView callParticipantView) {
@@ -5244,7 +5303,7 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
         onboardingConfirmView.show();
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void showPremiumFeature(UIPremiumFeature.FeatureType featureType) {
@@ -5284,7 +5343,7 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
         premiumFeatureConfirmView.show();
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void showCallQualityView() {
@@ -5330,8 +5389,7 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
         callQualityView.bringToFront();
         callQualityView.show();
 
-        Window window = getWindow();
-        window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+        setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void openSelectAudioSourceView() {
@@ -5478,11 +5536,8 @@ public class CallActivity extends TwinmeImmersiveActivityImpl implements AudioCa
 
         switch (mMode) {
             case INCOMING_CALL:
-            case INCOMING_VIDEO_BELL:
             case OUTGOING_CALL:
             case OUTGOING_VIDEO_CALL:
-            case OUTGOING_VIDEO_BELL:
-            case IN_VIDEO_BELL:
                 terminateCall(TerminateReason.CANCEL, true);
                 break;
 

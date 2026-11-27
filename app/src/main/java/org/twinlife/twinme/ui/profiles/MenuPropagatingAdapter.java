@@ -85,7 +85,7 @@ public class MenuPropagatingAdapter extends RecyclerView.Adapter<Personalization
         }
 
 
-        viewHolder.onBind(title, isSelected, Design.POPUP_BACKGROUND_COLOR);
+        viewHolder.onBind(title, isSelected, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     @Override

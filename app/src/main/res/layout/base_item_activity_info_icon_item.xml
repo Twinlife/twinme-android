@@ -5,6 +5,7 @@
     android:layout_height="120dp">
 
     <androidx.percentlayout.widget.PercentRelativeLayout
+        android:id="@+id/info_icon_item_container"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
@@ -41,6 +42,7 @@
             app:layout_marginRightPercent="4.27%" />
 
         <View
+            android:id="@+id/info_icon_item_separator"
             android:layout_width="match_parent"
             android:layout_height="0.5dp"
             android:background="?attr/separator_color"

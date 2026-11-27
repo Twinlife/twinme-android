@@ -17,9 +17,11 @@ import androidx.core.content.res.ResourcesCompat;
 
 import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinme.skin.Design;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
+import androidx.annotation.NonNull;
 import org.twinlife.twinme.utils.CommonUtils;
 
-public class InfoIconItemViewHolder extends BaseItemViewHolder {
+public class InfoIconItemViewHolder extends AbstractViewHolder {
 
     private static final float DESIGN_ITEM_VIEW_HEIGHT = 120f;
     private static final float DESIGN_ICON_SIZE = 36f;
@@ -30,13 +32,17 @@ public class InfoIconItemViewHolder extends BaseItemViewHolder {
         ITEM_VIEW_HEIGHT = (int) (DESIGN_ITEM_VIEW_HEIGHT * Design.HEIGHT_RATIO);
     }
 
+    private final BaseItemActivity mBaseItemActivity;
+
     private final TextView mTitleView;
     private final TextView mDateTextView;
     private final ImageView mIconView;
 
     InfoIconItemViewHolder(BaseItemActivity baseItemActivity, View view) {
 
-        super(baseItemActivity, view);
+        super(view, R.id.info_icon_item_container, R.id.info_icon_item_separator);
+
+        mBaseItemActivity = baseItemActivity;
 
         ViewGroup.LayoutParams layoutParams = view.getLayoutParams();
         layoutParams.height = ITEM_VIEW_HEIGHT;
@@ -61,8 +67,7 @@ public class InfoIconItemViewHolder extends BaseItemViewHolder {
         mDateTextView.setTextColor(Design.FONT_COLOR_DEFAULT);
     }
 
-    @Override
-    void onBind(Item item) {
+    void onBind(@NonNull Item item) {
 
         if (!(item instanceof InfoEphemeralItem) && !(item instanceof InfoDeleteItem)) {
             return;
@@ -72,21 +77,21 @@ public class InfoIconItemViewHolder extends BaseItemViewHolder {
             InfoDeleteItem infoDeleteItem = (InfoDeleteItem) item;
             mIconView.setImageDrawable(ResourcesCompat.getDrawable(itemView.getResources(), R.drawable.toolbar_trash_grey, null));
             mIconView.setColorFilter(Design.DELETE_COLOR_RED);
-            mTitleView.setText(itemView.getResources().getString(R.string.info_item_view_deleted));
+            mTitleView.setText(mBaseItemActivity.getString(R.string.info_item_view_deleted));
 
             long peerDeletedTimestamp = infoDeleteItem.getItem().getPeerDeletedTimestamp();
             if (peerDeletedTimestamp > 0) {
-                mDateTextView.setText(CommonUtils.formatItemInterval(getBaseItemActivity(), peerDeletedTimestamp));
+                mDateTextView.setText(CommonUtils.formatItemInterval(mBaseItemActivity, peerDeletedTimestamp));
             }
         } else {
             InfoEphemeralItem infoEphemeralItem = (InfoEphemeralItem) item;
             mIconView.setImageDrawable(ResourcesCompat.getDrawable(itemView.getResources(), R.drawable.ephemeral_icon, null));
             mIconView.setColorFilter(Design.BLACK_COLOR);
-            mTitleView.setText(itemView.getResources().getString(R.string.application_timeout));
+            mTitleView.setText(mBaseItemActivity.getString(R.string.application_timeout));
 
             long timeInterval = infoEphemeralItem.getItem().getReadTimestamp() + infoEphemeralItem.getItem().getExpireTimeout();
             if (timeInterval > 0) {
-                mDateTextView.setText(CommonUtils.formatItemInterval(getBaseItemActivity(), timeInterval));
+                mDateTextView.setText(CommonUtils.formatItemInterval(mBaseItemActivity, timeInterval));
             }
         }
     }

@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2022-2023 twinlife SA.
+ *  Copyright (c) 2022-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -20,7 +20,12 @@ import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinme.skin.Design;
 import org.twinlife.twinme.skin.EmojiSize;
 import org.twinlife.twinme.skin.TextStyle;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
+import org.twinlife.twinme.ui.viewHolders.SeparatorViewHolder;
 import org.twinlife.twinme.utils.SectionTitleViewHolder;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class ConversationSettingsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     private static final String LOG_TAG = "PersonalizationList...";
@@ -37,24 +42,20 @@ public class ConversationSettingsAdapter extends RecyclerView.Adapter<RecyclerVi
 
     private final OnConversationSettingsClickListener mOnConversationSettingsClickListener;
 
-    private static final int ITEM_COUNT = 5;
-
-    private static final int POSITION_COLORS_BACKGROUND = 0;
-    private static final int SECTION_EMOJI = 1;
-
-    private static final int POSITION_SMALL_EMOJI = 2;
-    private static final int POSITION_STANDARD_EMOJI = 3;
-    private static final int POSITION_LARGE_EMOJI = 4;
-
     private static final int TITLE = 0;
-    private static final int PERSONNALIZATION = 1;
+    private static final int PERSONALIZATION = 1;
     private static final int SUBSECTION = 2;
+    private static final int SEPARATOR = 3;
+
+    @NonNull
+    private final List<UIConversationSettingItem> mItems = new ArrayList<>();
 
     ConversationSettingsAdapter(ConversationSettingsActivity listActivity, OnConversationSettingsClickListener onConversationSettingsClickListener) {
 
         mListActivity = listActivity;
         mOnConversationSettingsClickListener = onConversationSettingsClickListener;
         setHasStableIds(true);
+        initItems();
     }
 
     public void updateColor() {
@@ -62,7 +63,7 @@ public class ConversationSettingsAdapter extends RecyclerView.Adapter<RecyclerVi
             Log.d(LOG_TAG, "updateColor");
         }
 
-        notifyItemRangeChanged(0, ITEM_COUNT);
+        notifyItemRangeChanged(0, mItems.size());
     }
 
     @Override
@@ -71,7 +72,7 @@ public class ConversationSettingsAdapter extends RecyclerView.Adapter<RecyclerVi
             Log.d(LOG_TAG, "getItemCount");
         }
 
-        return ITEM_COUNT;
+        return mItems.size();
     }
 
     @Override
@@ -80,12 +81,18 @@ public class ConversationSettingsAdapter extends RecyclerView.Adapter<RecyclerVi
             Log.d(LOG_TAG, "getItemViewType: " + position);
         }
 
-        if (position == SECTION_EMOJI) {
-            return TITLE;
-        } else if (position == POSITION_COLORS_BACKGROUND) {
-            return SUBSECTION;
-        } else {
-            return PERSONNALIZATION;
+        switch (mItems.get(position).getType()) {
+            case EMOJI_TITLE:
+                return TITLE;
+
+            case COLORS_BACKGROUND:
+                return SUBSECTION;
+
+            case SEPARATOR:
+                return SEPARATOR;
+
+            default:
+                return PERSONALIZATION;
         }
     }
 
@@ -96,40 +103,47 @@ public class ConversationSettingsAdapter extends RecyclerView.Adapter<RecyclerVi
         }
 
         int viewType = getItemViewType(position);
+        final UIConversationSettingItem item = mItems.get(position);
 
         if (viewType == TITLE && viewHolder instanceof SectionTitleViewHolder) {
             SectionTitleViewHolder sectionTitleViewHolder = (SectionTitleViewHolder) viewHolder;
-            sectionTitleViewHolder.onBind(getSectionTitle(position), false);
+            sectionTitleViewHolder.onBind(item.getText(), true);
         } else if (viewType == SUBSECTION && viewHolder instanceof SettingSectionViewHolder) {
             SettingSectionViewHolder settingSectionViewHolder = (SettingSectionViewHolder) viewHolder;
             settingSectionViewHolder.itemView.setOnClickListener(view -> mOnConversationSettingsClickListener.onColorsAndBackgroundClick());
-            settingSectionViewHolder.onBind(mListActivity.getString(R.string.conversation_settings_view_background_colors), false);
-        } else if (viewType == PERSONNALIZATION && viewHolder instanceof EmojiSizeViewHolder) {
+            settingSectionViewHolder.onBind(item.getText(), false);
+        } else if (viewType == PERSONALIZATION && viewHolder instanceof EmojiSizeViewHolder) {
             EmojiSizeViewHolder emojiSizeViewHolder = (EmojiSizeViewHolder) viewHolder;
 
-            boolean isSelected = false;
-            String title = "";
-
-            int emojiFontSize = mListActivity.getTwinmeApplication().emojiFontSize();
+            final int emojiFontSize = mListActivity.getTwinmeApplication().emojiFontSize();
             EmojiSize emojiSize = EmojiSize.STANDARD;
-            if (position == POSITION_SMALL_EMOJI) {
-                title = mListActivity.getString(R.string.personalization_view_font_small);
-                emojiSizeViewHolder.itemView.setOnClickListener(view -> mOnConversationSettingsClickListener.onUpdateEmojiSize(EmojiSize.SMALL));
-                isSelected = emojiFontSize == EmojiSize.SMALL.ordinal();
+            if (item.getType() == UIConversationSettingItem.ConversationSettingItemType.EMOJI_SMALL) {
                 emojiSize = EmojiSize.SMALL;
-            } else if (position == POSITION_STANDARD_EMOJI) {
-                title = mListActivity.getString(R.string.conversation_view_reduce_menu_lower);
-                emojiSizeViewHolder.itemView.setOnClickListener(view -> mOnConversationSettingsClickListener.onUpdateEmojiSize(EmojiSize.STANDARD));
-                isSelected = emojiFontSize == EmojiSize.STANDARD.ordinal();
-            } else if (position == POSITION_LARGE_EMOJI) {
-                title = mListActivity.getString(R.string.personalization_view_font_large);
-                emojiSizeViewHolder.itemView.setOnClickListener(view -> mOnConversationSettingsClickListener.onUpdateEmojiSize(EmojiSize.LARGE));
-                isSelected = emojiFontSize == EmojiSize.LARGE.ordinal();
+            } else if (item.getType() == UIConversationSettingItem.ConversationSettingItemType.EMOJI_LARGE) {
                 emojiSize = EmojiSize.LARGE;
             }
+            final EmojiSize selectedEmojiSize = emojiSize;
+            emojiSizeViewHolder.itemView.setOnClickListener(
+                    view -> mOnConversationSettingsClickListener.onUpdateEmojiSize(selectedEmojiSize));
             TextStyle textStyle = Design.getSampleEmojiFont(mListActivity, mListActivity.getTwinmeApplication(), emojiSize);
-            emojiSizeViewHolder.onBind(title, textStyle, isSelected);
+            emojiSizeViewHolder.onBind(item.getText(), textStyle, emojiFontSize == emojiSize.ordinal());
         }
+
+        if (viewHolder instanceof AbstractViewHolder) {
+            final AbstractViewHolder containerHolder = (AbstractViewHolder) viewHolder;
+            final boolean hasPrevious = position > 0 && isContainerItem(position - 1);
+            final boolean hasNext = position + 1 < mItems.size() && isContainerItem(position + 1);
+            containerHolder.configureContainer(Design.BOTTOM_SHEET_BACKGROUND_COLOR, AbstractViewHolder.DisplayMode.INSET, hasPrevious, hasNext);
+        }
+    }
+
+    private boolean isContainerItem(int position) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "isContainerItem: position=" + position);
+        }
+
+        final int viewType = getItemViewType(position);
+        return viewType != TITLE && viewType != SEPARATOR;
     }
 
     @Override
@@ -148,6 +162,9 @@ public class ConversationSettingsAdapter extends RecyclerView.Adapter<RecyclerVi
         } else if (viewType == SUBSECTION) {
             convertView = inflater.inflate(R.layout.settings_activity_item_section, parent, false);
             return new SettingSectionViewHolder(convertView);
+        } else if (viewType == SEPARATOR) {
+            convertView = inflater.inflate(org.twinlife.twinme.android.R.layout.separator_item, parent, false);
+            return new SeparatorViewHolder(convertView, false);
         } else {
             convertView = inflater.inflate(R.layout.conversation_settings_activity_emoji_size_item, parent, false);
             return new EmojiSizeViewHolder(convertView);
@@ -161,10 +178,10 @@ public class ConversationSettingsAdapter extends RecyclerView.Adapter<RecyclerVi
         }
 
         int position = viewHolder.getBindingAdapterPosition();
-        int viewType = getItemViewType(position);
-        if (viewType == TITLE && position != -1 && viewHolder instanceof SectionTitleViewHolder) {
+        if (position != RecyclerView.NO_POSITION && getItemViewType(position) == TITLE &&
+                viewHolder instanceof SectionTitleViewHolder) {
             SectionTitleViewHolder sectionTitleViewHolder = (SectionTitleViewHolder) viewHolder;
-            sectionTitleViewHolder.onBind(getSectionTitle(position), false);
+            sectionTitleViewHolder.onBind(mItems.get(position).getText(), true);
         }
     }
 
@@ -186,24 +203,28 @@ public class ConversationSettingsAdapter extends RecyclerView.Adapter<RecyclerVi
         super.onViewAttachedToWindow(viewHolder);
 
         int position = viewHolder.getBindingAdapterPosition();
-        int viewType = getItemViewType(position);
-        if (viewType == TITLE && position != -1 && viewHolder instanceof SectionTitleViewHolder) {
+        if (position != RecyclerView.NO_POSITION && getItemViewType(position) == TITLE &&
+                viewHolder instanceof SectionTitleViewHolder) {
             SectionTitleViewHolder sectionTitleViewHolder = (SectionTitleViewHolder) viewHolder;
-            sectionTitleViewHolder.onBind(getSectionTitle(position), false);
+            sectionTitleViewHolder.onBind(mItems.get(position).getText(), true);
         }
     }
 
-    private String getSectionTitle(int position) {
+    private void initItems() {
         if (DEBUG) {
-            Log.d(LOG_TAG, "getSectionTitle: " + position);
+            Log.d(LOG_TAG, "initItems");
         }
 
-        String title = "";
-
-        if (position == SECTION_EMOJI) {
-            title = mListActivity.getString(R.string.conversation_settings_view_emoji_size);
-        }
-
-        return title;
+        mItems.add(new UIConversationSettingItem(UIConversationSettingItem.ConversationSettingItemType.SEPARATOR, ""));
+        mItems.add(new UIConversationSettingItem(UIConversationSettingItem.ConversationSettingItemType.COLORS_BACKGROUND,
+                mListActivity.getString(R.string.conversation_settings_view_background_colors)));
+        mItems.add(new UIConversationSettingItem(UIConversationSettingItem.ConversationSettingItemType.EMOJI_TITLE,
+                mListActivity.getString(R.string.conversation_settings_view_emoji_size)));
+        mItems.add(new UIConversationSettingItem(UIConversationSettingItem.ConversationSettingItemType.EMOJI_SMALL,
+                mListActivity.getString(R.string.personalization_view_font_small)));
+        mItems.add(new UIConversationSettingItem(UIConversationSettingItem.ConversationSettingItemType.EMOJI_STANDARD,
+                mListActivity.getString(R.string.conversation_view_reduce_menu_lower)));
+        mItems.add(new UIConversationSettingItem(UIConversationSettingItem.ConversationSettingItemType.EMOJI_LARGE,
+                mListActivity.getString(R.string.personalization_view_font_large)));
     }
 }

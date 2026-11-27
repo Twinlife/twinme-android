@@ -1,0 +1,6 @@
+# Hang up the call in progress.
+appId: org.twinlife.device.android.twinme.debug
+---
+- runFlow: show_call_controls.yaml
+- tapOn:
+    id: ".*:id/call_activity_hangup_view"

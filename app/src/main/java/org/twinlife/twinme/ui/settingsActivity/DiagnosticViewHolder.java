@@ -20,12 +20,12 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.res.ResourcesCompat;
-import androidx.recyclerview.widget.RecyclerView;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 
 import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinme.skin.Design;
 
-public class DiagnosticViewHolder extends RecyclerView.ViewHolder {
+public class DiagnosticViewHolder extends AbstractViewHolder {
     private static final String LOG_TAG = "DiagnosticViewHolder";
     private static final boolean DEBUG = false;
 
@@ -47,7 +47,7 @@ public class DiagnosticViewHolder extends RecyclerView.ViewHolder {
 
     public DiagnosticViewHolder(@NonNull View view) {
 
-        super(view);
+        super(view, R.id.diagnostic_item_container_view, R.id.diagnostic_item_separator_view);
 
         ViewGroup.LayoutParams layoutParams = view.getLayoutParams();
         layoutParams.height = ITEM_VIEW_HEIGHT;
@@ -94,7 +94,7 @@ public class DiagnosticViewHolder extends RecyclerView.ViewHolder {
             Log.d(LOG_TAG, "onBind: item=" + item);
         }
 
-        itemView.setBackgroundColor(Design.WHITE_COLOR);
+        setContainerBackgroundColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
 
         SpannableStringBuilder spannableStringBuilder = new SpannableStringBuilder();
         spannableStringBuilder.append(item.getTitle());

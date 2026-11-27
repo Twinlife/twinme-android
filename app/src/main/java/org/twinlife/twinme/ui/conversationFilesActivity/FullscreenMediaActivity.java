@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2023-2025 twinlife SA.
+ *  Copyright (c) 2023-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -40,10 +40,13 @@ import org.twinlife.twinme.skin.Design;
 import org.twinlife.twinme.ui.Intents;
 import org.twinlife.twinme.ui.Permission;
 import org.twinlife.twinme.ui.baseItemActivity.Item;
+import org.twinlife.twinme.ui.conversationActivity.InfoMediaActivity;
 import org.twinlife.twinme.ui.contacts.DeleteConfirmView;
 import org.twinlife.twinme.utils.AbstractBottomSheetView;
 import org.twinlife.twinme.utils.FileInfo;
+import org.twinlife.twinme.utils.RoundedView;
 import org.twinlife.twinme.utils.SaveBackgroundAction;
+import org.twinlife.twinme.utils.ShareUtils;
 
 import java.io.File;
 import java.util.Arrays;
@@ -70,8 +73,12 @@ public class FullscreenMediaActivity extends AbstractFilesActivity {
     }
 
     private static final float DESIGN_HEADER_HEIGHT = 100f;
-    private static final float DESIGN_FOOTER_HEIGHT = 130f;
-    private static final float DESIGN_ACTION_WIDTH = 120f;
+    private static final float DESIGN_FOOTER_HEIGHT = 120f;
+
+    protected static final float DESIGN_ACTION_MARGIN = 12f;
+    protected static final float DESIGN_ACTION_SIZE = 80f;
+    protected static final float DESIGN_ACTION_ICON_SIZE = 32f;
+    protected static final float DESIGN_ACTION_INFO_SIZE = 40f;
 
     private FullScreenMediaRecyclerView mMediaListView;
     private FullscreenMediaAdapter mFullscreenMediaAdapter;
@@ -382,14 +389,14 @@ public class FullscreenMediaActivity extends AbstractFilesActivity {
         setStatusBarColor(Color.BLACK);
 
         Window window = getWindow();
-        window.setNavigationBarColor(Color.BLACK);
+        setNavigationBarColor(Color.BLACK);
         window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
         window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
 
         applyInsets(R.id.fullscreen_media_activity_layout, -1, -1, Color.BLACK, false);
 
         mHeaderView = findViewById(R.id.fullscreen_media_activity_header_view);
-        mHeaderView.setBackgroundColor(Color.BLACK);
+        mHeaderView.setBackgroundColor(Color.TRANSPARENT);
 
         ViewGroup.LayoutParams layoutParams = mHeaderView.getLayoutParams();
         layoutParams.height = (int) (DESIGN_HEADER_HEIGHT * Design.HEIGHT_RATIO);
@@ -397,11 +404,45 @@ public class FullscreenMediaActivity extends AbstractFilesActivity {
         View closeView = findViewById(R.id.fullscreen_media_activity_header_close_view);
         closeView.setOnClickListener(view -> onCloseClick());
 
-        layoutParams = closeView.getLayoutParams();
-        layoutParams.width = (int) (DESIGN_ACTION_WIDTH * Design.WIDTH_RATIO);
+        ViewGroup.MarginLayoutParams marginLayoutParams = (ViewGroup.MarginLayoutParams) closeView.getLayoutParams();
+        marginLayoutParams.leftMargin = (int) (DESIGN_ACTION_MARGIN * Design.WIDTH_RATIO);
+
+        RoundedView closeRoundedView = findViewById(R.id.fullscreen_media_activity_header_close_rounded_view);
+        closeRoundedView.setColor(Design.BACK_VIEW_COLOR);
+
+        layoutParams = closeRoundedView.getLayoutParams();
+        layoutParams.width = (int) (DESIGN_ACTION_SIZE * Design.HEIGHT_RATIO);
+        layoutParams.height = (int) (DESIGN_ACTION_SIZE * Design.HEIGHT_RATIO);
+
+        ImageView closeImageView = findViewById(R.id.fullscreen_media_activity_header_close_image_view);
+        closeImageView.setColorFilter(Color.WHITE);
+
+        layoutParams = closeImageView.getLayoutParams();
+        layoutParams.width = (int) (DESIGN_ACTION_ICON_SIZE * Design.HEIGHT_RATIO);
+        layoutParams.height = (int) (DESIGN_ACTION_ICON_SIZE * Design.HEIGHT_RATIO);
+
+        View infoView = findViewById(R.id.fullscreen_media_activity_header_info_view);
+        infoView.setOnClickListener(view -> onInfoClick());
+
+        marginLayoutParams = (ViewGroup.MarginLayoutParams) infoView.getLayoutParams();
+        marginLayoutParams.rightMargin = (int) (DESIGN_ACTION_MARGIN * Design.WIDTH_RATIO);
+
+        RoundedView infoRoundedView = findViewById(R.id.fullscreen_media_activity_header_info_rounded_view);
+        infoRoundedView.setColor(Design.BACK_VIEW_COLOR);
+
+        layoutParams = infoRoundedView.getLayoutParams();
+        layoutParams.width = (int) (DESIGN_ACTION_SIZE * Design.HEIGHT_RATIO);
+        layoutParams.height = (int) (DESIGN_ACTION_SIZE * Design.HEIGHT_RATIO);
+
+        ImageView infoImageView = findViewById(R.id.fullscreen_media_activity_header_info_image_view);
+        infoImageView.setColorFilter(Color.WHITE);
+
+        layoutParams = infoImageView.getLayoutParams();
+        layoutParams.width = (int) (DESIGN_ACTION_INFO_SIZE * Design.HEIGHT_RATIO);
+        layoutParams.height = (int) (DESIGN_ACTION_INFO_SIZE * Design.HEIGHT_RATIO);
 
         mFooterView = findViewById(R.id.fullscreen_media_activity_footer_view);
-        mFooterView.setBackgroundColor(Color.BLACK);
+        mFooterView.setBackgroundColor(Color.TRANSPARENT);
 
         layoutParams = mFooterView.getLayoutParams();
         layoutParams.height = (int) (DESIGN_FOOTER_HEIGHT * Design.HEIGHT_RATIO);
@@ -409,29 +450,82 @@ public class FullscreenMediaActivity extends AbstractFilesActivity {
         mSaveView = findViewById(R.id.fullscreen_media_activity_footer_save_view);
         mSaveView.setOnClickListener(view -> onSaveClick());
 
-        layoutParams = mSaveView.getLayoutParams();
-        layoutParams.width = (int) (DESIGN_ACTION_WIDTH * Design.WIDTH_RATIO);
+        marginLayoutParams = (ViewGroup.MarginLayoutParams) mSaveView.getLayoutParams();
+        marginLayoutParams.leftMargin = (int) (DESIGN_ACTION_MARGIN * Design.WIDTH_RATIO);
+
+        RoundedView saveRoundedView = findViewById(R.id.fullscreen_media_activity_footer_save_rounded_view);
+        saveRoundedView.setColor(Design.BACK_VIEW_COLOR);
+
+        layoutParams = saveRoundedView.getLayoutParams();
+        layoutParams.width = (int) (DESIGN_ACTION_SIZE * Design.HEIGHT_RATIO);
+        layoutParams.height = (int) (DESIGN_ACTION_SIZE * Design.HEIGHT_RATIO);
+
+        ImageView saveImageView = findViewById(R.id.fullscreen_media_activity_footer_save_image_view);
+        saveImageView.setColorFilter(Color.WHITE);
+
+        layoutParams = saveImageView.getLayoutParams();
+        layoutParams.width = (int) (DESIGN_ACTION_ICON_SIZE * Design.HEIGHT_RATIO);
+        layoutParams.height = (int) (DESIGN_ACTION_ICON_SIZE * Design.HEIGHT_RATIO);
 
         mShareView = findViewById(R.id.fullscreen_media_activity_footer_share_view);
         mShareView.setOnClickListener(view -> onShareClick());
 
-        layoutParams = mShareView.getLayoutParams();
-        layoutParams.width = (int) (DESIGN_ACTION_WIDTH * Design.WIDTH_RATIO);
+        marginLayoutParams = (ViewGroup.MarginLayoutParams) mShareView.getLayoutParams();
+        marginLayoutParams.leftMargin = (int) (DESIGN_ACTION_MARGIN * Design.WIDTH_RATIO);
+
+        RoundedView shareRoundedView = findViewById(R.id.fullscreen_media_activity_footer_share_rounded_view);
+        shareRoundedView.setColor(Design.BACK_VIEW_COLOR);
+
+        layoutParams = shareRoundedView.getLayoutParams();
+        layoutParams.width = (int) (DESIGN_ACTION_SIZE * Design.HEIGHT_RATIO);
+        layoutParams.height = (int) (DESIGN_ACTION_SIZE * Design.HEIGHT_RATIO);
+
+        ImageView shareImageView = findViewById(R.id.fullscreen_media_activity_footer_share_image_view);
+        shareImageView.setColorFilter(Color.WHITE);
+
+        layoutParams = shareImageView.getLayoutParams();
+        layoutParams.width = (int) (DESIGN_ACTION_ICON_SIZE * Design.HEIGHT_RATIO);
+        layoutParams.height = (int) (DESIGN_ACTION_ICON_SIZE * Design.HEIGHT_RATIO);
 
         mMuteView = findViewById(R.id.fullscreen_media_activity_footer_mute_view);
         mMuteView.setOnClickListener(view -> onMuteClick());
 
-        layoutParams = mMuteView.getLayoutParams();
-        layoutParams.width = (int) (DESIGN_ACTION_WIDTH * Design.WIDTH_RATIO);
+        marginLayoutParams = (ViewGroup.MarginLayoutParams) mMuteView.getLayoutParams();
+        marginLayoutParams.rightMargin = (int) (DESIGN_ACTION_MARGIN * Design.WIDTH_RATIO);
+
+        RoundedView muteRoundedView = findViewById(R.id.fullscreen_media_activity_footer_mute_rounded_view);
+        muteRoundedView.setColor(Design.BACK_VIEW_COLOR);
+
+        layoutParams = muteRoundedView.getLayoutParams();
+        layoutParams.width = (int) (DESIGN_ACTION_SIZE * Design.HEIGHT_RATIO);
+        layoutParams.height = (int) (DESIGN_ACTION_SIZE * Design.HEIGHT_RATIO);
 
         mMuteImageView = findViewById(R.id.fullscreen_media_activity_footer_mute_image_view);
         mMuteImageView.setColorFilter(Color.WHITE);
 
+        layoutParams = mMuteImageView.getLayoutParams();
+        layoutParams.width = (int) (DESIGN_ACTION_ICON_SIZE * Design.HEIGHT_RATIO);
+        layoutParams.height = (int) (DESIGN_ACTION_ICON_SIZE * Design.HEIGHT_RATIO);
+
         View deleteView = findViewById(R.id.fullscreen_media_activity_footer_delete_view);
         deleteView.setOnClickListener(view -> onDeleteClick());
 
-        layoutParams = deleteView.getLayoutParams();
-        layoutParams.width = (int) (DESIGN_ACTION_WIDTH * Design.WIDTH_RATIO);
+        marginLayoutParams = (ViewGroup.MarginLayoutParams) deleteView.getLayoutParams();
+        marginLayoutParams.rightMargin = (int) (DESIGN_ACTION_MARGIN * Design.WIDTH_RATIO);
+
+        RoundedView deleteRoundedView = findViewById(R.id.fullscreen_media_activity_footer_delete_rounded_view);
+        deleteRoundedView.setColor(Design.BACK_VIEW_COLOR);
+
+        layoutParams = deleteRoundedView.getLayoutParams();
+        layoutParams.width = (int) (DESIGN_ACTION_SIZE * Design.HEIGHT_RATIO);
+        layoutParams.height = (int) (DESIGN_ACTION_SIZE * Design.HEIGHT_RATIO);
+
+        ImageView deleteImageView = findViewById(R.id.fullscreen_media_activity_footer_delete_image_view);
+        deleteImageView.setColorFilter(Color.WHITE);
+
+        layoutParams = deleteImageView.getLayoutParams();
+        layoutParams.width = (int) (DESIGN_ACTION_ICON_SIZE * Design.HEIGHT_RATIO);
+        layoutParams.height = (int) (DESIGN_ACTION_ICON_SIZE * Design.HEIGHT_RATIO);
 
         mFullscreenMediaAdapter = new FullscreenMediaAdapter(this, mItems);
         mLinearLayoutManager = new MediaLinearLayoutManager(this, RecyclerView.HORIZONTAL, false);
@@ -478,6 +572,25 @@ public class FullscreenMediaActivity extends AbstractFilesActivity {
         }
 
         finish();
+    }
+
+    private void onInfoClick() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "onInfoClick");
+        }
+
+        final Item currentItem = getCurrentItem();
+        if (currentItem == null) {
+            return;
+        }
+
+        Intent intent = new Intent(this, InfoMediaActivity.class);
+        Intent sourceIntent = getIntent();
+        intent.putExtra(Intents.INTENT_CONTACT_ID, sourceIntent.getStringExtra(Intents.INTENT_CONTACT_ID));
+        intent.putExtra(Intents.INTENT_GROUP_ID, sourceIntent.getStringExtra(Intents.INTENT_GROUP_ID));
+        intent.putExtra(Intents.INTENT_DESCRIPTOR_ID, currentItem.getDescriptorId().toString());
+        intent.putExtra(Intents.INTENT_IS_PEER_ITEM, currentItem.isPeerItem());
+        startActivity(intent);
     }
 
     @Nullable
@@ -557,7 +670,7 @@ public class FullscreenMediaActivity extends AbstractFilesActivity {
                 intent.putExtra(Intent.EXTRA_STREAM, uri);
             }
 
-            startActivityForResult(Intent.createChooser(intent, getString(R.string.conversation_view_menu_item_view_share_title)), RESULT_DID_SHARE_ACTION);
+            startActivityForResult(ShareUtils.createShareChooser(this, intent, getString(R.string.conversation_view_menu_item_view_share_title)), RESULT_DID_SHARE_ACTION);
         }
     }
 

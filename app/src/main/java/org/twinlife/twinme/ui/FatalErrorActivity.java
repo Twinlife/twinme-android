@@ -67,7 +67,7 @@ public class FatalErrorActivity extends Activity {
                 mMessage = application.getString(R.string.application_migration_no_storage_space);
             } else {
                 int code = TwinmeApplicationImpl.errorToMessageId(ErrorCode.valueOf(value));
-                if (code == R.string.application_operation_failure) {
+                if (code == org.twinlife.twinme.android.R.string.application_operation_failure) {
                     code = R.string.fatal_error_view_error_code_message;
                 }
                 mMessage = application.getString(code);

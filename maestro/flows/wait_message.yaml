@@ -1,0 +1,9 @@
+# Wait until MESSAGE appears in the conversation already open on screen.
+appId: org.twinlife.device.android.twinme.debug
+---
+- extendedWaitUntil:
+    visible:
+      text: ${MESSAGE}
+      childOf:
+        id: ".*:id/conversation_activity_item_list_view"
+    timeout: 30000

@@ -17,7 +17,7 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_PHONE_CALL" />
@@ -104,11 +104,15 @@
         android:supportsRtl="true"
         android:theme="@style/TwinmeTheme"
         android:dataExtractionRules="@xml/data_extraction_rules"
-	android:networkSecurityConfig="@xml/network_security_config"
+        android:usesCleartextTraffic="false"
+        android:allowTaskReparenting="false"
+        android:appCategory="social"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:enableOnBackInvokedCallback="true"
         android:localeConfig="@xml/locales_config"
-        android:largeHeap="true"
-        tools:targetApi="34">
+        android:largeHeap="true">
+
+        <property android:name="android.window.PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY" android:value="true" />
 
         <!-- Disable wearable notification bridge -->
         <meta-data
@@ -137,6 +141,18 @@
             android:screenOrientation="portrait"
             android:theme="@style/TwinmeThemeWithNoActionBar"
             android:windowSoftInputMode="adjustPan" />
+
+        <activity
+            android:name="org.twinlife.twinme.ui.authenticator.AuthenticatorRequestActivity"
+            android:configChanges="orientation|screenSize"
+            android:screenOrientation="portrait"
+            android:theme="@style/TwinmeThemeWithNoActionBar" />
+        <activity
+            android:name="org.twinlife.twinme.ui.authenticator.AuthenticatorActivity"
+            android:configChanges="orientation|screenSize"
+            android:screenOrientation="portrait"
+            android:theme="@style/TwinmeThemeWithNoActionBar" />
+
         <activity
             android:name="org.twinlife.twinme.ui.callActivity.AddCallParticipantActivity"
             android:configChanges="orientation|screenSize"
@@ -194,7 +210,7 @@
             android:theme="@style/TwinmeThemeWithNoActionBar" />
         <activity
             android:name="org.twinlife.twinme.ui.backupActivity.BackupActivity"
-            android:configChanges="orientation|screenSize"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|uiMode|locale|layoutDirection|fontScale|density|keyboard|keyboardHidden|navigation"
             android:screenOrientation="portrait"
             android:theme="@style/TwinmeThemeWithNoActionBar" />
         <activity
@@ -204,7 +220,7 @@
             android:theme="@style/TwinmeThemeWithNoActionBar" />
         <activity
             android:name="org.twinlife.twinme.ui.backupActivity.RestoreActivity"
-            android:configChanges="orientation|screenSize"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|uiMode|locale|layoutDirection|fontScale|density|keyboard|keyboardHidden|navigation"
             android:screenOrientation="portrait"
             android:theme="@style/TwinmeThemeWithNoActionBar"
             android:windowSoftInputMode="stateHidden|adjustResize"/>
@@ -416,6 +432,12 @@
             android:theme="@style/TwinmeThemeWithNoActionBar"
             android:windowSoftInputMode="stateHidden|adjustResize" />
         <activity
+            android:name="org.twinlife.twinme.ui.conversationActivity.InfoMediaActivity"
+            android:configChanges="orientation|screenSize"
+            android:screenOrientation="portrait"
+            android:theme="@style/TwinmeThemeWithNoActionBar"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
+        <activity
             android:name="org.twinlife.twinme.ui.LastCallsActivity"
             android:configChanges="orientation|screenSize"
             android:screenOrientation="portrait"
@@ -575,6 +597,12 @@
             android:configChanges="orientation|screenSize"
             android:screenOrientation="portrait"
             android:theme="@style/TwinmeThemeWithNoActionBar"
+            android:windowSoftInputMode="stateHidden" />
+        <activity
+            android:name="org.twinlife.twinme.ui.settingsActivity.NotificationsSettingsActivity"
+            android:configChanges="orientation|screenSize"
+            android:screenOrientation="portrait"
+            android:theme="@style/TwinmeThemeWithNoActionBar"
             android:exported="true"
             android:windowSoftInputMode="stateHidden">
             <intent-filter>
@@ -588,6 +616,8 @@
             android:screenOrientation="portrait"
             android:theme="@style/TwinmeThemeWithNoActionBar"
             android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
             android:windowSoftInputMode="stateHidden|adjustResize" >
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />

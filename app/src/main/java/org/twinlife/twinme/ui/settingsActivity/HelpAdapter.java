@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2025 twinlife SA.
+ *  Copyright (c) 2025-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -18,7 +18,9 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinme.skin.Design;
-import org.twinlife.twinme.ui.accountActivity.SettingIconViewHolder;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
+import org.twinlife.twinme.ui.viewHolders.SeparatorViewHolder;
+import org.twinlife.twinme.ui.viewHolders.SettingIconViewHolder;
 import org.twinlife.twinme.utils.SectionTitleViewHolder;
 
 import java.util.List;
@@ -31,6 +33,7 @@ public class HelpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     private static final int SECTION = 0;
     private static final int SUBSECTION = 1;
+    private static final int SEPARATOR = 2;
 
     private final List<UIHelpItem> mItems = new java.util.ArrayList<>();
 
@@ -58,7 +61,8 @@ public class HelpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
         UIHelpItem item = mItems.get(position);
         if (item instanceof UIHelpSection) {
-            return SECTION;
+            UIHelpSection section = (UIHelpSection) item;
+            return section.getHelpSectionType() == UIHelpSection.HelpSectionType.GENERAL ? SEPARATOR : SECTION;
         } else {
             return SUBSECTION;
         }
@@ -72,15 +76,39 @@ public class HelpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
         int viewType = getItemViewType(position);
         UIHelpItem item = mItems.get(position);
-        if (viewType == SECTION && viewHolder instanceof SectionTitleViewHolder) {
-            SectionTitleViewHolder sectionTitleViewHolder = (SectionTitleViewHolder) viewHolder;
-            sectionTitleViewHolder.onBind(item.getTitle(), false);
+        if (viewType == SECTION) {
+            UIHelpSection section = (UIHelpSection) item;
+            if (section.getHelpSectionType() != UIHelpSection.HelpSectionType.GENERAL && viewHolder instanceof SectionTitleViewHolder) {
+                SectionTitleViewHolder sectionTitleViewHolder = (SectionTitleViewHolder) viewHolder;
+                sectionTitleViewHolder.onBind(item.getTitle(), true);
+            }
         } else if (viewType == SUBSECTION && item instanceof UIHelpSubSection && viewHolder instanceof SettingIconViewHolder) {
             UIHelpSubSection subSection = (UIHelpSubSection) item;
             SettingIconViewHolder settingIconViewHolder = (SettingIconViewHolder) viewHolder;
-            settingIconViewHolder.itemView.setOnClickListener(view -> mHelpActivity.onSubSectionClick(subSection.getHelpSubSectionType()));
-            settingIconViewHolder.onBind(subSection.getTitle(), Design.FONT_COLOR_DEFAULT, subSection.getIcon(), Design.BLACK_COLOR, false);
+            configureContainer(settingIconViewHolder, subSection, position);
         }
+    }
+
+    private void configureContainer(@NonNull SettingIconViewHolder settingIconViewHolder, @NonNull UIHelpSubSection subSection, int position) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "configureContainer: position=" + position);
+        }
+
+        settingIconViewHolder.itemView.setOnClickListener(view -> mHelpActivity.onSubSectionClick(subSection.getHelpSubSectionType()));
+        settingIconViewHolder.onBind(subSection.getTitle(), Design.FONT_COLOR_DEFAULT, subSection.getIcon(), Design.BLACK_COLOR, false);
+
+        final boolean hasPrevious = position > 0 && isContainerItem(position - 1);
+        final boolean hasNext = position + 1 < mItems.size() && isContainerItem(position + 1);
+        settingIconViewHolder.configureContainer(Design.BOTTOM_SHEET_BACKGROUND_COLOR, AbstractViewHolder.DisplayMode.INSET, hasPrevious, hasNext);
+    }
+
+    private boolean isContainerItem(int position) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "isContainerItem: position=" + position);
+        }
+
+        final int viewType = getItemViewType(position);
+        return viewType == SUBSECTION;
     }
 
     @Override
@@ -96,8 +124,11 @@ public class HelpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         if (viewType == SECTION) {
             convertView = inflater.inflate(R.layout.section_title_item, parent, false);
             return new SectionTitleViewHolder(convertView);
+        } else if (viewType == SEPARATOR) {
+            convertView = inflater.inflate(org.twinlife.twinme.android.R.layout.separator_item, parent, false);
+            return new SeparatorViewHolder(convertView, false);
         } else {
-            convertView = inflater.inflate(R.layout.setting_icon_item, parent, false);
+            convertView = inflater.inflate(org.twinlife.twinme.android.R.layout.setting_icon_item, parent, false);
             return new SettingIconViewHolder(convertView);
         }
     }
@@ -115,12 +146,11 @@ public class HelpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             UIHelpItem item = mItems.get(position);
             if (viewType == SECTION && viewHolder instanceof SectionTitleViewHolder) {
                 SectionTitleViewHolder sectionTitleViewHolder = (SectionTitleViewHolder) viewHolder;
-                sectionTitleViewHolder.onBind(item.getTitle(), false);
+                sectionTitleViewHolder.onBind(item.getTitle(), true);
             } else if (viewType == SUBSECTION && item instanceof UIHelpSubSection && viewHolder instanceof SettingIconViewHolder) {
                 UIHelpSubSection subSection = (UIHelpSubSection) item;
                 SettingIconViewHolder settingIconViewHolder = (SettingIconViewHolder) viewHolder;
-                settingIconViewHolder.itemView.setOnClickListener(view -> mHelpActivity.onSubSectionClick(subSection.getHelpSubSectionType()));
-                settingIconViewHolder.onBind(subSection.getTitle(), Design.FONT_COLOR_DEFAULT, subSection.getIcon(), Design.BLACK_COLOR, false);
+                configureContainer(settingIconViewHolder, subSection, position);
             }
         }
     }
@@ -149,12 +179,11 @@ public class HelpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             UIHelpItem item = mItems.get(position);
             if (viewType == SECTION && viewHolder instanceof SectionTitleViewHolder) {
                 SectionTitleViewHolder sectionTitleViewHolder = (SectionTitleViewHolder) viewHolder;
-                sectionTitleViewHolder.onBind(item.getTitle(), false);
+                sectionTitleViewHolder.onBind(item.getTitle(), true);
             } else if (viewType == SUBSECTION && item instanceof UIHelpSubSection && viewHolder instanceof SettingIconViewHolder) {
                 UIHelpSubSection subSection = (UIHelpSubSection) item;
                 SettingIconViewHolder settingIconViewHolder = (SettingIconViewHolder) viewHolder;
-                settingIconViewHolder.itemView.setOnClickListener(view -> mHelpActivity.onSubSectionClick(subSection.getHelpSubSectionType()));
-                settingIconViewHolder.onBind(subSection.getTitle(), Design.FONT_COLOR_DEFAULT, subSection.getIcon(), Design.BLACK_COLOR, false);
+                configureContainer(settingIconViewHolder, subSection, position);
             }
         }
     }
@@ -173,9 +202,7 @@ public class HelpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         sections.add(new UIHelpSection(mHelpActivity, UIHelpSection.HelpSectionType.ADVANCED_SERVICES));
 
         for (UIHelpSection section : sections) {
-            if (section.getTitle() != null && !section.getTitle().isEmpty()) {
-                mItems.add(section);
-            }
+            mItems.add(section);
             mItems.addAll(section.getItems());
         }
 

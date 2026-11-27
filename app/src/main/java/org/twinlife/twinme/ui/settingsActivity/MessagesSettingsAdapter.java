@@ -19,8 +19,10 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.twinlife.device.android.twinme.R;
+import org.twinlife.twinme.skin.Design;
 import org.twinlife.twinme.ui.Settings;
 import org.twinlife.twinme.ui.rooms.InformationViewHolder;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 import org.twinlife.twinme.utils.SectionTitleViewHolder;
 
 import java.util.ArrayList;
@@ -114,12 +116,17 @@ public class MessagesSettingsAdapter extends RecyclerView.Adapter<RecyclerView.V
 
         int viewType = getItemViewType(position);
         UIMessageSettingItem item = mItems.get(position);
+
+        if (viewHolder instanceof AbstractViewHolder) {
+            configureContainer((AbstractViewHolder) viewHolder, position);
+        }
+        
         if (viewType == INFO && viewHolder instanceof InformationViewHolder) {
             InformationViewHolder informationViewHolder = (InformationViewHolder) viewHolder;
             informationViewHolder.onBind(item.getText(), item.hideSeparator());
         } else if (viewType == TITLE && viewHolder instanceof SectionTitleViewHolder) {
             SectionTitleViewHolder sectionTitleViewHolder = (SectionTitleViewHolder) viewHolder;
-            sectionTitleViewHolder.onBind(item.getText(), item.hideSeparator());
+            sectionTitleViewHolder.onBind(item.getText(), true);
         } else if (viewType == CHECKBOX && viewHolder instanceof SettingSwitchViewHolder) {
             SettingSwitchViewHolder settingsViewHolder = (SettingSwitchViewHolder) viewHolder;
 
@@ -178,6 +185,25 @@ public class MessagesSettingsAdapter extends RecyclerView.Adapter<RecyclerView.V
         }
     }
 
+    private void configureContainer(@NonNull AbstractViewHolder viewHolder, int position) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "configureContainer: position=" + position);
+        }
+
+        final boolean hasPrevious = position > 0 && isContainerItem(position - 1);
+        final boolean hasNext = position + 1 < mItems.size() && isContainerItem(position + 1);
+        viewHolder.configureContainer(Design.BOTTOM_SHEET_BACKGROUND_COLOR, AbstractViewHolder.DisplayMode.INSET, hasPrevious, hasNext);
+    }
+
+    private boolean isContainerItem(int position) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "isContainerItem: position=" + position);
+        }
+
+        final int viewType = getItemViewType(position);
+        return viewType == CHECKBOX || viewType == VALUE;
+    }
+
     @Override
     @NonNull
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -215,7 +241,7 @@ public class MessagesSettingsAdapter extends RecyclerView.Adapter<RecyclerView.V
             if (viewType == TITLE && viewHolder instanceof SectionTitleViewHolder) {
                 SectionTitleViewHolder sectionTitleViewHolder = (SectionTitleViewHolder) viewHolder;
                 UIMessageSettingItem item = mItems.get(position);
-                sectionTitleViewHolder.onBind(item.getText(), item.hideSeparator());
+                sectionTitleViewHolder.onBind(item.getText(), true);
             }
         }
     }
@@ -227,10 +253,6 @@ public class MessagesSettingsAdapter extends RecyclerView.Adapter<RecyclerView.V
 
         mItems.clear();
 
-        mItems.add(new UIMessageSettingItem(UIMessageSettingItem.MessageSettingItemType.SECTION, mListActivity.getString(R.string.settings_view_system_notifications_title), false));
-        mItems.add(new UIMessageSettingItem(UIMessageSettingItem.MessageSettingItemType.NOTIFICATION_DISPLAY_SENDER, mListActivity.getString(R.string.settings_view_display_notification_sender_title), false));
-        mItems.add(new UIMessageSettingItem(UIMessageSettingItem.MessageSettingItemType.NOTIFICATION_DISPLAY_CONTENT, mListActivity.getString(R.string.settings_view_display_notification_content_title), false));
-        mItems.add(new UIMessageSettingItem(UIMessageSettingItem.MessageSettingItemType.NOTIFICATION_DISPLAY_LIKE, mListActivity.getString(R.string.settings_view_display_notification_like_title), false));
         mItems.add(new UIMessageSettingItem(UIMessageSettingItem.MessageSettingItemType.SECTION, mListActivity.getString(R.string.settings_view_permissions_title), true));
         mItems.add(new UIMessageSettingItem(UIMessageSettingItem.MessageSettingItemType.INFO, mListActivity.getString(R.string.settings_view_allow_copy_category_title), true));
         mItems.add(new UIMessageSettingItem(UIMessageSettingItem.MessageSettingItemType.ALLOW_COPY_TEXT, mListActivity.getString(R.string.settings_view_allow_copy_text_title), false));

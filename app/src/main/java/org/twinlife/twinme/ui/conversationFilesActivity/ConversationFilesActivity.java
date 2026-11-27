@@ -46,6 +46,7 @@ import org.twinlife.twinme.ui.conversationActivity.NamedFileProvider;
 import org.twinlife.twinme.utils.AbstractBottomSheetView;
 import org.twinlife.twinme.utils.CommonUtils;
 import org.twinlife.twinme.utils.FileInfo;
+import org.twinlife.twinme.utils.ShareUtils;
 import org.twinlife.twinme.utils.async.Loader;
 import org.twinlife.twinme.utils.async.LoaderListener;
 import org.twinlife.twinme.utils.async.Manager;
@@ -353,7 +354,7 @@ public class ConversationFilesActivity extends AbstractFilesActivity implements 
             intent.putExtra(Intent.EXTRA_TEXT, stringBuilder.toString());
         }
 
-        startActivityForResult(Intent.createChooser(intent, getString(R.string.conversation_view_menu_item_view_share_title)), RESULT_DID_SHARE_ACTION);
+        startActivityForResult(ShareUtils.createShareChooser(this, intent, getString(R.string.conversation_view_menu_item_view_share_title)), RESULT_DID_SHARE_ACTION);
     }
 
     @Override
@@ -396,7 +397,7 @@ public class ConversationFilesActivity extends AbstractFilesActivity implements 
         deleteConfirmView.show();
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     @Override

@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/authenticator_request_activity_layout"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:baselineAligned="false"
+    android:orientation="horizontal">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/authenticator_request_activity_tool_bar"
+        android:minHeight="?attr/actionBarSize"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <TextView
+            android:id="@+id/toolbar_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            style="@style/TextAppearance.AppCompat.Widget.ActionBar.Title" />
+
+        <TextView
+            android:id="@+id/authenticator_request_activity_cancel_view"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_gravity="start|center_vertical"
+            android:gravity="center_vertical"
+            android:text="@string/application_cancel"
+            android:textColor="@android:color/white" />
+
+    </androidx.appcompat.widget.Toolbar>
+
+    <RelativeLayout
+        android:id="@+id/authenticator_request_activity_container_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_centerHorizontal="true"
+        android:layout_below="@+id/authenticator_request_activity_tool_bar">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/authenticator_request_activity_image_view"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:elevation="5dp"
+            android:padding="3dp"
+            app:strokeWidth="3dp"
+            android:visibility="gone"
+            app:strokeColor="@android:color/white"
+            app:shapeAppearanceOverlay="@style/CircleImageView"
+            android:layout_centerHorizontal="true" />
+
+        <RelativeLayout
+            android:id="@+id/authenticator_request_activity_icon_view"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:elevation="8dp"
+            android:layout_alignBottom="@id/authenticator_request_activity_image_view"
+            android:layout_alignEnd="@+id/authenticator_request_activity_image_view"
+            android:layout_centerHorizontal="true"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/authenticator_request_activity_icon_image_view"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerInParent="true"
+                android:scaleType="fitCenter"
+                android:src="@drawable/premium_privacy_dark_icon_1"/>
+
+        </RelativeLayout>
+
+        <TextView
+            android:id="@+id/authenticator_request_activity_service_view"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_centerHorizontal="true"
+            android:layout_below="@+id/authenticator_request_activity_image_view"
+            android:gravity="center" />
+
+        <TextView
+            android:id="@+id/authenticator_request_activity_message_view"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_centerHorizontal="true"
+            android:layout_below="@+id/authenticator_request_activity_service_view"
+            android:gravity="center" />
+
+        <RelativeLayout
+            android:id="@+id/authenticator_request_activity_enter_code_view"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerHorizontal="true"
+            android:layout_below="@+id/authenticator_request_activity_message_view">
+
+            <RelativeLayout
+                android:id="@+id/authenticator_request_activity_enter_code_one_content_view"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <org.twinlife.twinme.ui.contacts.PasteEditText
+                    android:id="@+id/authenticator_request_activity_enter_code_one_edit_text_view"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="center"
+                    android:gravity="center"
+                    android:background="@android:color/transparent"
+                    android:inputType="number" />
+
+            </RelativeLayout>
+
+            <RelativeLayout
+                android:id="@+id/authenticator_request_activity_enter_code_two_content_view"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_toEndOf="@+id/authenticator_request_activity_enter_code_one_content_view">
+
+                <org.twinlife.twinme.ui.contacts.PasteEditText
+                    android:id="@+id/authenticator_request_activity_enter_code_two_edit_text_view"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="center"
+                    android:gravity="center"
+                    android:background="@android:color/transparent"
+                    android:inputType="number" />
+
+            </RelativeLayout>
+
+            <RelativeLayout
+                android:id="@+id/authenticator_request_activity_enter_code_three_content_view"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_toEndOf="@+id/authenticator_request_activity_enter_code_two_content_view">
+
+                <org.twinlife.twinme.ui.contacts.PasteEditText
+                    android:id="@+id/authenticator_request_activity_enter_code_three_edit_text_view"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="center"
+                    android:gravity="center"
+                    android:background="@android:color/transparent"
+                    android:inputType="number" />
+
+            </RelativeLayout>
+
+            <RelativeLayout
+                android:id="@+id/authenticator_request_activity_enter_code_four_content_view"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_toEndOf="@+id/authenticator_request_activity_enter_code_three_content_view">
+
+                <org.twinlife.twinme.ui.contacts.PasteEditText
+                    android:id="@+id/authenticator_request_activity_enter_code_four_edit_text_view"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="center"
+                    android:gravity="center"
+                    android:background="@android:color/transparent"
+                    android:inputType="number" />
+
+            </RelativeLayout>
+
+            <RelativeLayout
+                android:id="@+id/authenticator_request_activity_enter_code_five_content_view"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_toEndOf="@+id/authenticator_request_activity_enter_code_four_content_view">
+
+                <org.twinlife.twinme.ui.contacts.PasteEditText
+                    android:id="@+id/authenticator_request_activity_enter_code_five_edit_text_view"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="center"
+                    android:gravity="center"
+                    android:background="@android:color/transparent"
+                    android:inputType="number" />
+
+            </RelativeLayout>
+
+
+            <RelativeLayout
+                android:id="@+id/authenticator_request_activity_enter_code_six_content_view"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_toEndOf="@+id/authenticator_request_activity_enter_code_five_content_view">
+
+                <org.twinlife.twinme.ui.contacts.PasteEditText
+                    android:id="@+id/authenticator_request_activity_enter_code_six_edit_text_view"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="center"
+                    android:gravity="center"
+                    android:background="@android:color/transparent"
+                    android:inputType="textCapCharacters" />
+
+            </RelativeLayout>
+
+        </RelativeLayout>
+
+        <RelativeLayout
+            android:id="@+id/authenticator_request_activity_confirm_view"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_centerHorizontal="true"
+            android:layout_below="@+id/authenticator_request_activity_enter_code_view">
+
+            <TextView
+                android:id="@+id/authenticator_request_activity_confirm_title_view"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_centerInParent="true"
+                android:gravity="center"
+                android:text="@string/application_confirm" />
+
+        </RelativeLayout>
+
+        <TextView
+            android:id="@+id/authenticator_request_activity_enter_message_view"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_centerHorizontal="true"
+            android:layout_below="@+id/authenticator_request_activity_confirm_view"
+            android:gravity="center"
+            android:text="@string/authenticator_view_enter_code_message" />
+
+    </RelativeLayout>
+
+    <View
+        android:id="@+id/authenticator_request_activity_overlay_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clickable="true"
+        android:visibility="invisible" />
+
+    <ProgressBar
+        android:id="@+id/authenticator_request_activity_progress_bar"
+        style="@android:style/Widget.ProgressBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:visibility="gone" />
+
+</RelativeLayout>

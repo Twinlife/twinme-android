@@ -76,7 +76,7 @@ public class OnboardingSpaceFirstPartViewHolder extends RecyclerView.ViewHolder 
         float[] outerRadii = new float[]{radius, radius, radius, radius, radius, radius, radius, radius};
 
         ShapeDrawable spaceViewBackground = new ShapeDrawable(new RoundRectShape(outerRadii, null, null));
-        spaceViewBackground.getPaint().setColor(Design.POPUP_BACKGROUND_COLOR);
+        spaceViewBackground.getPaint().setColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         spaceViewBackground.getPaint().setShadowLayer(DESIGN_SHADOW_RADIUS, 0, DESIGN_SHADOW_OFFSET, DESIGN_SHADOW_COLOR);
         friendsSpaceView.setBackground(spaceViewBackground);
 

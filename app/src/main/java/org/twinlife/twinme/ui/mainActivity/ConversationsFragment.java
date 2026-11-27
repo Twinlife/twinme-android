@@ -459,7 +459,7 @@ public class ConversationsFragment extends TabbarFragment implements ChatService
             UIContact uiContact = new UIContact(mTwinmeActivity.getTwinmeApplication(), group, avatar);
 
             for (UIConversation uiConversation : mUIConversations) {
-                if (uiConversation.getContact().isGroup() && uiConversation.getContact().getId() == group.getId()) {
+                if (uiConversation.getContact().isGroup() && group.getId().equals(uiConversation.getContact().getId())) {
                     uiConversation.setUIContact(uiContact);
                     notifyConversationListChanged();
                     break;
@@ -479,9 +479,10 @@ public class ConversationsFragment extends TabbarFragment implements ChatService
         mUIGroups.remove(groupId);
 
         for (UIConversation uiConversation : mUIConversations) {
-            if (uiConversation.getContact().getId() == groupId) {
+            if (groupId.equals(uiConversation.getContact().getId())) {
                 uiConversation.resetUIConversation();
                 mUIConversations.remove(uiConversation);
+                mUIConversationsMap.remove(uiConversation.getConversationId());
                 notifyConversationListChanged();
                 break;
             }
@@ -515,7 +516,7 @@ public class ConversationsFragment extends TabbarFragment implements ChatService
         UIContact uiContact = new UIContact(mTwinmeActivity.getTwinmeApplication(), contact, avatar);
 
         for (UIConversation uiConversation : mUIConversations) {
-            if (uiConversation.getContact().getId() == contact.getId()) {
+            if (contact.getId().equals(uiConversation.getContact().getId())) {
                 uiConversation.setUIContact(uiContact);
                 notifyConversationListChanged();
                 break;
@@ -535,9 +536,10 @@ public class ConversationsFragment extends TabbarFragment implements ChatService
         mUIContacts.remove(contactId);
 
         for (UIConversation uiConversation : mUIConversations) {
-            if (uiConversation.getContact().getId() == contactId) {
+            if (contactId.equals(uiConversation.getContact().getId())) {
                 uiConversation.resetUIConversation();
                 mUIConversations.remove(uiConversation);
+                mUIConversationsMap.remove(uiConversation.getConversationId());
                 notifyConversationListChanged();
                 break;
             }
@@ -647,9 +649,9 @@ public class ConversationsFragment extends TabbarFragment implements ChatService
             mChatService.getGroupMemberImage(member, (Bitmap avatar) -> {
                 conversation.updateVisibleMembers(mGroupMembers, groupMemberTwincodeId, avatar);
                 int indexConversation = -1;
-                for (UIConversation lUIConversation : mUIConversations) {
-                    indexConversation++;
-                    if (lUIConversation.getConversationId().equals(conversation.getConversationId())) {
+                for (int i = 0; i < mUIConversations.size(); i++) {
+                    if (mUIConversations.get(i).getConversationId().equals(conversation.getConversationId())) {
+                        indexConversation = i;
                         break;
                     }
                 }
@@ -692,7 +694,8 @@ public class ConversationsFragment extends TabbarFragment implements ChatService
                 final Map<UUID, UIContact> contacts = conversation.isGroup() ? mUIGroups : mUIContacts;
                 final UIContact uiContact = contacts.get(conversation.getContactId());
                 if (uiContact != null) {
-                    UIConversation uiConversation = uiContact.getUIConversation();
+                    Object savedConversation = uiContact.getUIConversation();
+                    UIConversation uiConversation = savedConversation instanceof UIConversation ? (UIConversation) savedConversation : null;
                     if (uiConversation == null || !uiConversation.getConversationId().equals(conversation.getId())) {
                         if (conversation instanceof ConversationService.GroupConversation) {
                             final ConversationService.GroupConversation group = (ConversationService.GroupConversation) conversation;
@@ -1093,7 +1096,7 @@ public class ConversationsFragment extends TabbarFragment implements ChatService
         menuConversationShortcutView.openMenu(uiConversation, silentMode, notificationReaction, silentExpiration);
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        mTwinmeActivity.setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        mTwinmeActivity.setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     //
@@ -1176,12 +1179,18 @@ public class ConversationsFragment extends TabbarFragment implements ChatService
 
         mGroupsRadioButton.getViewTreeObserver().addOnGlobalLayoutListener(this);
 
+        mConversationsRadioGroup.check(mOnlyGroups ? R.id.conversations_tool_bar_groups_radio : R.id.conversations_tool_bar_all_radio);
         mConversationsRadioGroup.setOnCheckedChangeListener((radioGroup, checkedId) -> {
-            mUIConversationRecyclerView.smoothScrollToPosition(0);
             if (checkedId == R.id.conversations_tool_bar_all_radio) {
                 mOnlyGroups = false;
             } else if (checkedId == R.id.conversations_tool_bar_groups_radio) {
                 mOnlyGroups = true;
+            } else {
+                return;
+            }
+
+            if (mTwinmeActivity != null) {
+                mTwinmeActivity.setOnlyGroups(mOnlyGroups);
             }
 
             updateConversations(true);
@@ -1220,7 +1229,9 @@ public class ConversationsFragment extends TabbarFragment implements ChatService
             @Override
             public void onRightActionClick(int adapterPosition) {
 
-                onUIConversationResetClick(mFilteredConversations.get(adapterPosition));
+                if (adapterPosition >= 0 && adapterPosition < mFilteredConversations.size()) {
+                    onUIConversationResetClick(mFilteredConversations.get(adapterPosition));
+                }
             }
 
             @Override
@@ -1646,7 +1657,8 @@ public class ConversationsFragment extends TabbarFragment implements ChatService
         final Map<UUID, UIContact> contacts = conversation.isGroup() ? mUIGroups : mUIContacts;
         UIContact uiContact = contacts.get(conversation.getContactId());
         if (uiContact != null) {
-            UIConversation uiConversation = uiContact.getUIConversation();
+            Object savedConversation = uiContact.getUIConversation();
+            UIConversation uiConversation = savedConversation instanceof UIConversation ? (UIConversation) savedConversation : null;
             if (uiConversation == null || !uiConversation.getConversationId().equals(conversation.getId())) {
                 if (conversation instanceof ConversationService.GroupConversation) {
                     final ConversationService.GroupConversation group = (ConversationService.GroupConversation) conversation;
@@ -1813,7 +1825,7 @@ public class ConversationsFragment extends TabbarFragment implements ChatService
             resetConversationConfirmView.show();
 
             int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-            mTwinmeActivity.setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+            mTwinmeActivity.setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         });
     }
 
@@ -1881,7 +1893,7 @@ public class ConversationsFragment extends TabbarFragment implements ChatService
         menuSelectValueView.openMenu(MenuSelectValueView.MenuType.SILENT_MODE_DURATION, 0);
 
         int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-        mTwinmeActivity.setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+        mTwinmeActivity.setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void updateConversations(boolean scrollToTop) {
@@ -1907,11 +1919,11 @@ public class ConversationsFragment extends TabbarFragment implements ChatService
             updateRestrictionView();
         }
 
+        mUIConversationListAdapter.notifyDataSetChanged();
+
         if (scrollToTop && !mFilteredConversations.isEmpty()) {
             mUIConversationRecyclerView.scrollToPosition(0);
         }
-
-        mUIConversationListAdapter.notifyDataSetChanged();
     }
 
     private void updateRestrictionView() {
@@ -2089,7 +2101,7 @@ public class ConversationsFragment extends TabbarFragment implements ChatService
 
         List<UICustomTab> customTabs = new ArrayList<>();
         customTabs.add(new UICustomTab(getString(R.string.calls_view_all_call_segmented_control), UICustomTab.CustomTabType.ALL, true));
-        customTabs.add(new UICustomTab(getString(R.string.contacts_view_title), UICustomTab.CustomTabType.CONTACTS, false));
+        customTabs.add(new UICustomTab(getString(org.twinlife.twinme.android.R.string.contacts_view_title), UICustomTab.CustomTabType.CONTACTS, false));
         customTabs.add(new UICustomTab(getString(R.string.share_view_group_list), UICustomTab.CustomTabType.GROUPS, false));
         customTabs.add(new UICustomTab(getString(R.string.settings_view_chat_category_title), UICustomTab.CustomTabType.MESSAGES, false));
 

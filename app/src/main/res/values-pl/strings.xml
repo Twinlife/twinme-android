@@ -22,11 +22,6 @@
     <string name="application_color">Kolor</string>
     <string name="application_configuration">Konfiguracja</string>
     <string name="application_confirm_deletion">Potwierdź usunięcie</string>
-    <string name="application_connected">Bezpieczne połączenie włączone.</string>
-    <string name="application_connection_status_no_network">Brak dostępu do internetu.</string>
-    <string name="application_connection_status_no_network_message">Sprawdź połączenie sieciowe.</string>
-    <string name="application_connection_status_no_services">Brak dostępu do usługi.</string>
-    <string name="application_connection_status_no_services_message">Spróbuj użyć VPN.</string>
     <string name="application_contact_not_found">Ten kontakt usunął tę relację z Tobą i nie jest już dostępny.</string>
     <string name="application_continue_without_premium_services">Kontynuuj bez usług premium</string>
     <string name="application_create_group_no_profile">Musisz uzupełnić profil, który reprezentuje Cię w tej grupie. Kontynuować?</string>
@@ -59,26 +54,15 @@
     <string name="application_name_hint">Imię</string>
     <string name="application_network_connecting">Łączę się z usługą Twinme</string>
     <string name="application_network_connectivity">Istnieje połączenie sieciowe</string>
-    <string name="application_network_status_airplane_message">Tryb samolotowy jest włączony.</string>
-    <string name="application_network_status_airplane_resolution">Wyłącz tryb samolotowy i połącz się z siecią Wi-Fi lub komórkową.</string>
     <string name="application_network_status_connected_no_internet">Brak dostępu sieciowego do usługi Twinme.</string>
-    <string name="application_network_status_connected_resolution">Spróbuj połączyć się z inną siecią.</string>
-    <string name="application_network_status_connection_timeout">Nie można nawiązać połączenia internetowego.</string>
-    <string name="application_network_status_no_internet">Brak połączenia z internetem.</string>
-    <string name="application_network_status_wifi_disabled">Wi-Fi jest wyłączone.</string>
-    <string name="application_network_status_wifi_disabled_no_mobile">Wi-Fi jest wyłączone i nie ma mobilnego połączenia z Internetem.</string>
-    <string name="application_network_status_wifi_disabled_no_mobile_resolution">Włącz Wi-Fi.</string>
-    <string name="application_network_status_wifi_disabled_resolution">Włącz Wi-Fi lub aktywuj mobilne połączenie internetowe.</string>
     <string name="application_new_feature">Nowość!</string>
     <string name="application_no">Nie</string>
     <string name="application_no_network_connectivity">Brak łączności sieciowej</string>
     <string name="application_no_service">Nie ma usługi</string>
     <string name="application_not_authorized_operation">Niedozwolona operacja</string>
     <string name="application_not_authorized_operation_by_your_contact">Operacja nie autoryzowana przez Twój kontakt.</string>
-    <string name="application_not_connected">Trwa bezpieczne połączenie…</string>
     <string name="application_not_signed_in">Brak połączenia z usługą Twinme</string>
     <string name="application_now">Teraz</string>
-    <string name="application_operation_failure">Błąd operacji</string>
     <string name="application_operation_irreversible">Ta operacja jest nieodwracalna</string>
     <string name="application_permission_camera">Aby zrobić nowe zdjęcie lub nagrać film, wymagane jest zezwolenie na dostęp do aparatu.</string>
     <string name="application_permission_scan_code">Aby zeskanować kod QR, konieczne jest zezwolenie na dostęp do kamery.</string>
@@ -308,6 +292,7 @@
     <string name="backup_view_content_info">Kopie zapasowe nie obejmują rozmów, powiadomień ani historii.</string>
     <string name="backup_view_copy_clipboard">Skopiuj do schowka</string>
     <string name="backup_view_error_words">Wprowadzone słowa uniemożliwiają odszyfrowanie kopii zapasowej.</string>
+    <string name="backup_view_empty_database_error">Brak danych do wykonania kopii zapasowej.</string>
     <string name="backup_view_generate_key">Wygeneruj nowy klucz szyfrowania</string>
     <string name="backup_view_generate_word">Spowodować</string>
     <string name="backup_view_last_backup">Ostatnia kopia zapasowa %1$s</string>
@@ -339,6 +324,8 @@
     <string name="calls_view_all_call_segmented_control">Wszystkie</string>
     <string name="calls_view_call_again_message">Chcesz oddzwonić do %1$s?</string>
     <string name="calls_view_call_again_title">Oddzwonić</string>
+    <string name="calls_view_create_call_link_title">Twórz linki do połączeń</string>
+    <string name="calls_view_create_call_link_subtitle">Odbieraj połączenia zewnętrzne lub przenoś rozmowy do przeglądarki.</string>
     <string name="calls_view_create_link">Utwórz łącze „click-to-call”.</string>
     <string name="calls_view_incoming_call">Połączenie przychodzące</string>
     <string name="calls_view_missed_call">Nieodebrane połączenie</string>
@@ -465,7 +452,6 @@
     <string name="contacts_view_add_contact_subtitle">Poproś kogoś o zeskanowanie Twojego kodu zaproszenia lub zeskanuj jego kod...</string>
     <string name="contacts_view_invite_contact_title">Zaproś kontakt</string>
     <string name="contacts_view_scan_contact_title">Skanuj lub wprowadź kod zaproszenia</string>
-    <string name="contacts_view_title">Kontakty</string>
 
     <!-- ConversationActivity -->
     <string name="conversation_view_audio_call">Rozmowa głosowa</string>
@@ -502,7 +488,6 @@
     <string name="conversation_view_menu_item_view_copy_title">Kopiuj</string>
     <string name="conversation_view_menu_item_view_delete_title">Usunąć</string>
     <string name="conversation_view_menu_item_view_forward_title">Do przodu</string>
-    <string name="conversation_view_menu_item_view_info_title">Info</string>
     <string name="conversation_view_menu_item_view_operation_not_allowed">Operacja niedozwolona przez nadawcę</string>
     <string name="conversation_view_menu_item_view_reply_title">Odpowiadać</string>
     <string name="conversation_view_menu_item_view_save_message">Zapisany!</string>
@@ -511,6 +496,7 @@
     <string name="conversation_view_message">Wpisz wiadomość</string>
     <string name="conversation_view_photo_camera">Kamera fotograficzna</string>
     <string name="conversation_view_record_confirm_send_record">Naciśnij ponownie, aby wysłać</string>
+    <string name="conversation_view_record_micro_already_in_use">Nagrywanie niemożliwe; mikrofon jest już używany przez inną usługę lub aplikację.</string>
     <string name="conversation_view_record_start_record">Naciśnij i przytrzymaj, aby nagrać</string>
     <string name="conversation_view_record_title">Rekord</string>
     <string name="conversation_view_reduce_menu_lower">Standard</string>
@@ -557,6 +543,8 @@
     <string name="conversations_view_no_conversation_message">Zaszyfrowane wiadomości od końca do końca są wymieniane w sieci peer-to-peer, bezpośrednio z urządzenia na urządzenie, bez pośredniego serwera dystrybucji = brak śladów w chmurze.</string>
     <string name="conversations_view_no_result_found">Nie znaleziono wyników dla \'%1$s\'.</string>
     <string name="conversations_view_start">Rozpocznij rozmowę</string>
+    <string name="conversations_view_start_subtitle">Rozpocznij rozmowę z jedną z osób na swojej liście kontaktów lub utwórz grupę.</string>
+    <string name="conversations_view_start_title">Rozpocznij rozmowę</string>
     <string name="conversations_view_title">Rozmowy</string>
     <string name="conversations_view_you">Ty</string>
 
@@ -717,6 +705,7 @@
 
     <!-- FatalErrorActivity -->
     <string name="fatal_error_view_error_code_message">Błąd krytyczny, kod %1$d.\nUruchom ponownie aplikację i, jeśli to możliwe, zgłoś problem za feedback wiadomości zwrotnej. Przepraszam za niedogodności.</string>
+    <string name="fatal_error_view_error_database_downgrade">Musisz zaktualizować aplikację, aby uzyskać dostęp do zawartych w niej danych, ponieważ ta wersja ich nie obsługuje.</string>
     <string name="fatal_error_view_error_message">Błąd krytyczny: %1$s&lt;br /&gt;
         Musisz zamknąć aplikację.</string>
 
@@ -846,7 +835,7 @@
     <string name="notification_center_cancel">Usunąć</string>
     <string name="notification_center_cleanup_conversation">Niektóre stare wiadomości zostały usunięte.</string>
     <string name="notification_center_conference_join_call">Do rozmowy dołączył jeden uczestnik.</string>
-    <string name="notification_center_connection_request">Tilkoblingsforespørsel</string>
+    <string name="notification_center_connection_request">Żądanie połączenia</string>
     <string name="notification_center_deleted_contact">Usunięto kontakt</string>
     <string name="notification_center_file_message">Wysłał Ci plik</string>
     <string name="notification_center_file_message_received">Nowy plik</string>
@@ -917,6 +906,7 @@
     <string name="notifications_view_title">Powiadomienia</string>
 
     <!-- PersonalizationActivity -->
+    <string name="personalization_view_customization">Personalizacja</string>
     <string name="personalization_view_font">Czcionki znaków</string>
     <string name="personalization_view_font_extra_large">Bardzo duży</string>
     <string name="personalization_view_font_large">Duże</string>
@@ -1070,6 +1060,7 @@
     <string name="restore_view_content_contact_deleted_message">Danych usuniętych po utworzeniu kopii zapasowej nie można przywrócić.</string>
     <string name="restore_view_content_profile_reset">Zmieniono kod zaproszenia.</string>
     <string name="restore_view_content_profile_reset_message">Kod zaproszenia powiązany z profilem z kopii zapasowej jest nieprawidłowy. Nowy kod zaproszenia zostanie wygenerowany podczas procesu przywracania.</string>
+    <string name="restore_view_empty_database_error">Kopia zapasowa jest pusta, w związku z czym nie można jej przywrócić.</string>
     <string name="restore_view_enter_words">Wprowadź serię 12 słów, które pozwalają odszyfrować kopię zapasową.</string>
     <string name="restore_view_error_message">Błąd przywracania kopii zapasowej.</string>
     <string name="restore_view_error_message_verify_backup">Błąd weryfikacji kopii zapasowej.</string>
@@ -1172,6 +1163,7 @@
     <string name="settings_view_sound_effects_title">Efekty dźwiękowe</string>
     <string name="settings_view_sound_enabled_title">POWIADOMIENIA DŹWIĘKOWE</string>
     <string name="settings_view_sound_vibrations_title">Dźwięki i wibracje</string>
+    <string name="settings_view_sounds_and_effects_title">Dźwięki i efekty</string>
     <string name="settings_view_system_notifications_title">Powiadomienia systemowe</string>
     <string name="settings_view_system_settings_title">Ustawienia systemowe</string>
     <string name="settings_view_turn_off_notification_sounds">Wyłącz dźwięki powiadomień</string>
@@ -1237,9 +1229,7 @@
     <string name="show_contact_view_identity_title">Zna mnie jako</string>
     <string name="show_contact_view_last_calls">Ostatnie telefony</string>
     <string name="show_contact_view_cleanup">Czyszczenie</string>
-    <string name="show_contact_view_pending">Nierozstrzygnięty</string>
     <string name="show_contact_view_pending_message">Ten związek jest tworzony. Proszę czekać.</string>
-    <string name="show_contact_view_revoked">Usunięto</string>
     <string name="show_contact_view_settings_coach_mark">Określ, co Twój kontakt może robić w tej relacji z Tobą.</string>
     <string name="show_contact_view_share_contact">Udostępnij ten kontakt</string>
     <string name="show_contact_view_video">Wideo</string>

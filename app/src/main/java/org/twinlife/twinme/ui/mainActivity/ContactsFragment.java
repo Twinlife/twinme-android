@@ -320,7 +320,7 @@ public class ContactsFragment extends TabbarFragment implements OnContactTouchLi
             Log.d(LOG_TAG, "onUIContactClick position=" + position);
         }
 
-        if (position >= 2 && (position - 2) < mUIContacts.size() && mTwinmeActivity != null) {
+        if (position >= 3 && (position - 3) < mUIContacts.size() && mTwinmeActivity != null) {
 
             InputMethodManager inputMethodManager = (InputMethodManager) mTwinmeActivity.getSystemService(Context.INPUT_METHOD_SERVICE);
             if (inputMethodManager != null && mSearchView != null) {
@@ -328,7 +328,7 @@ public class ContactsFragment extends TabbarFragment implements OnContactTouchLi
                 inputMethodManager.hideSoftInputFromWindow(mSearchView.getWindowToken(), 0);
             }
 
-            final UIContact uiContact = mUIContacts.get(position - 2);
+            final UIContact uiContact = mUIContacts.get(position - 3);
 
             showContactActivity(uiContact.getContact());
             return true;
@@ -377,6 +377,7 @@ public class ContactsFragment extends TabbarFragment implements OnContactTouchLi
             return;
         }
 
+
         LinearLayoutManager uiContactLinearLayoutManager = new LinearLayoutManager(mTwinmeActivity, RecyclerView.VERTICAL, false);
         mUIContactRecyclerView = view.findViewById(R.id.contacts_fragment_list_view);
         mUIContactRecyclerView.setLayoutManager(uiContactLinearLayoutManager);
@@ -417,7 +418,7 @@ public class ContactsFragment extends TabbarFragment implements OnContactTouchLi
         // Setup the service after the view is initialized but before the adapter.
         mContactsService = new ContactsService(mTwinmeActivity, mTwinmeActivity.getTwinmeContext(), this);
 
-        mUIContactListAdapter = new UIContactListAdapter(mTwinmeActivity, mContactsService, Design.ITEM_VIEW_HEIGHT, mUIContacts, R.layout.contacts_fragment_contact_item, R.id.contacts_fragment_contact_item_name_view, R.id.contacts_fragment_contact_item_avatar_view, R.id.contacts_fragment_contact_item_tag_view, R.id.contacts_fragment_contact_item_tag_title_view, R.id.contacts_fragment_contact_item_certified_image_view, R.id.contacts_fragment_contact_item_separator_view);
+        mUIContactListAdapter = new UIContactListAdapter(mTwinmeActivity, mContactsService, Design.ITEM_VIEW_HEIGHT, mUIContacts, org.twinlife.twinme.android.R.layout.contacts_fragment_contact_item, org.twinlife.twinme.android.R.id.contacts_fragment_contact_item_name_view, org.twinlife.twinme.android.R.id.contacts_fragment_contact_item_avatar_view, org.twinlife.twinme.android.R.id.contacts_fragment_contact_item_tag_view, org.twinlife.twinme.android.R.id.contacts_fragment_contact_item_tag_title_view, org.twinlife.twinme.android.R.id.contacts_fragment_contact_item_certified_image_view, org.twinlife.twinme.android.R.id.contacts_fragment_contact_item_separator_view);
         mUIContactListAdapter.setAddContact(true);
         mUIContactRecyclerView.setAdapter(mUIContactListAdapter);
 
@@ -522,7 +523,7 @@ public class ContactsFragment extends TabbarFragment implements OnContactTouchLi
             menuAddContactView.openMenu(false);
 
             int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-            mTwinmeActivity.setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+            mTwinmeActivity.setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         } else {
             Intent intent = new Intent();
             intent.putExtra(Intents.INTENT_FIRST_PROFILE, true);
@@ -574,11 +575,17 @@ public class ContactsFragment extends TabbarFragment implements OnContactTouchLi
                 mTransferView.setVisibility(View.VISIBLE);
                 mNoResultFoundView.setVisibility(View.GONE);
                 mUIContactRecyclerView.setVisibility(View.GONE);
+
+                if (getView() != null) {
+                    getView().setBackgroundColor(Design.WHITE_COLOR);
+                }
+
             } else if (mOnGetContactDone) {
                 if (mMenu != null) {
                     MenuItem searchMenuItem = mMenu.findItem(R.id.search_action);
                     setEnabled(searchMenuItem, true);
                 }
+
                 mNoContactImageView.setVisibility(View.GONE);
                 mNoContactTextView.setVisibility(View.GONE);
                 mInviteContactView.setVisibility(View.GONE);
@@ -589,6 +596,10 @@ public class ContactsFragment extends TabbarFragment implements OnContactTouchLi
                     mNoResultFoundView.setVisibility(View.VISIBLE);
                 } else {
                     mNoResultFoundView.setVisibility(View.GONE);
+                }
+
+                if (getView() != null) {
+                    getView().setBackgroundColor(Design.WHITE_COLOR);
                 }
             }
         }

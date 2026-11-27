@@ -23,11 +23,6 @@
     <string name="application_color">Color</string>
     <string name="application_configuration">Configuración</string>
     <string name="application_confirm_deletion">Confirme la eliminación</string>
-    <string name="application_connected">Conexión segura habilitada.</string>
-    <string name="application_connection_status_no_network">Sin acceso a Internet.</string>
-    <string name="application_connection_status_no_network_message">Verifique su conexión de red.</string>
-    <string name="application_connection_status_no_services">No hay acceso al servicio.</string>
-    <string name="application_connection_status_no_services_message">Intente usar una VPN.</string>
     <string name="application_contact_not_found">Este contacto ha eliminado esta relación contigo y ya no está disponible.</string>
     <string name="application_continue_without_premium_services">Continuar sin servicios premium</string>
     <string name="application_create_group_no_profile">Debes completar un perfil que te represente en este grupo. ¿Proceder?</string>
@@ -60,26 +55,15 @@
     <string name="application_name_hint">Nombre</string>
     <string name="application_network_connecting">Conectando al servicio twinme</string>
     <string name="application_network_connectivity">Existe conectividad de red</string>
-    <string name="application_network_status_airplane_message">Modo avión activado.</string>
-    <string name="application_network_status_airplane_resolution">Por favor, desactiva el modo avión y conéctate a Wi-Fi o a una red móvil.</string>
     <string name="application_network_status_connected_no_internet">No hay acceso de red al servicio twinme.</string>
-    <string name="application_network_status_connected_resolution">Intenta conectarte a otra red.</string>
-    <string name="application_network_status_connection_timeout">No se puede establecer la conexión a Internet.</string>
-    <string name="application_network_status_no_internet">Sin conexión a Internet.</string>
-    <string name="application_network_status_wifi_disabled">Red Wi-Fi desactivada.</string>
-    <string name="application_network_status_wifi_disabled_no_mobile">La red Wi-Fi está desactivada y no hay conexión móvil a Internet.</string>
-    <string name="application_network_status_wifi_disabled_no_mobile_resolution">Por favor, enciende la función Wi-Fi.</string>
-    <string name="application_network_status_wifi_disabled_resolution">Por favor, enciende la función Wi-Fi o una conexión móvil a Internet.</string>
     <string name="application_new_feature">¡Nuevo!</string>
     <string name="application_no">No</string>
     <string name="application_no_network_connectivity">Sin conectividad de red</string>
     <string name="application_no_service">Sin servicio</string>
     <string name="application_not_authorized_operation">Operación no autorizada</string>
     <string name="application_not_authorized_operation_by_your_contact">Operación no autorizada por su contacto.</string>
-    <string name="application_not_connected">Conexión segura en curso…</string>
     <string name="application_not_signed_in">No conectado al servicio twinme</string>
     <string name="application_now">Ahora</string>
-    <string name="application_operation_failure">Error en la operación</string>
     <string name="application_operation_irreversible">Esta operación es irreversible</string>
     <string name="application_permission_camera">Se requiere permiso para acceder a la cámara para tomar una nueva foto o video.</string>
     <string name="application_permission_scan_code">Se necesita permiso para acceder a la cámara para escanear un código QR.</string>
@@ -309,6 +293,7 @@
     <string name="backup_view_content_info">Las copias de seguridad no incluyen conversaciones, notificaciones ni historial.</string>
     <string name="backup_view_copy_clipboard">Copiar al portapapeles</string>
     <string name="backup_view_error_words">Las palabras ingresadas no permiten descifrar la copia de seguridad.</string>
+    <string name="backup_view_empty_database_error">No hay datos que respaldar.</string>
     <string name="backup_view_generate_key">Generar una nueva clave de cifrado</string>
     <string name="backup_view_generate_word">Generar</string>
     <string name="backup_view_last_backup">Última copia de seguridad en %1$s</string>
@@ -340,6 +325,8 @@
     <string name="calls_view_all_call_segmented_control">Todas</string>
     <string name="calls_view_call_again_message">¿Quieres volver a llamar a %1$s?</string>
     <string name="calls_view_call_again_title">Llamar de vuelta</string>
+    <string name="calls_view_create_call_link_title">Crear enlaces de llamada</string>
+    <string name="calls_view_create_call_link_subtitle">Recibir llamadas externas o transferir una llamada a un navegador.</string>
     <string name="calls_view_create_link">Crear un enlace de \"click-to-call\"</string>
     <string name="calls_view_incoming_call">Llamada entrante</string>
     <string name="calls_view_missed_call">Llamada perdida</string>
@@ -466,7 +453,6 @@
     <string name="contacts_view_add_contact_subtitle">Invita a alguien a escanear tu código de invitación, o bien, escanea el suyo...</string>
     <string name="contacts_view_invite_contact_title">Invitar contactos</string>
     <string name="contacts_view_scan_contact_title">Escanea o introduce un código de invitación</string>
-    <string name="contacts_view_title">Contactos</string>
 
     <!-- ConversationActivity -->
     <string name="conversation_view_audio_call">Llamada de voz</string>
@@ -503,7 +489,6 @@
     <string name="conversation_view_menu_item_view_copy_title">Copiar</string>
     <string name="conversation_view_menu_item_view_delete_title">Eliminar</string>
     <string name="conversation_view_menu_item_view_forward_title">Reenviar</string>
-    <string name="conversation_view_menu_item_view_info_title">Info</string>
     <string name="conversation_view_menu_item_view_operation_not_allowed">Operación no autorizada por el remitente</string>
     <string name="conversation_view_menu_item_view_reply_title">Respuesta</string>
     <string name="conversation_view_menu_item_view_save_message">¡Salvado!</string>
@@ -512,6 +497,7 @@
     <string name="conversation_view_message">Escribe un mensaje</string>
     <string name="conversation_view_photo_camera">Cámara fotográfica</string>
     <string name="conversation_view_record_confirm_send_record">¡Presiona de nuevo para enviar</string>
+    <string name="conversation_view_record_micro_already_in_use">No es posible grabar; el micrófono ya está siendo utilizado por otro servicio o aplicación.</string>
     <string name="conversation_view_record_start_record">¡Mantén presionado para grabar</string>
     <string name="conversation_view_record_title">Grabar</string>
     <string name="conversation_view_reduce_menu_lower">Estándar</string>
@@ -558,6 +544,8 @@
     <string name="conversations_view_no_conversation_message">Los mensajes cifrados de extremo a extremo se intercambian de igual a igual, directamente de un dispositivo a otro, sin un servidor de distribución intermedio = sin rastros en la nube.</string>
     <string name="conversations_view_no_result_found">No se encontraron resultados para \'%1$s\'.</string>
     <string name="conversations_view_start">Inicia una conversación</string>
+    <string name="conversations_view_start_subtitle">Inicia una conversación con uno de tus contactos o crea un grupo.</string>
+    <string name="conversations_view_start_title">Iniciar una conversación</string>
     <string name="conversations_view_title">Conversaciones</string>
     <string name="conversations_view_you">Tú</string>
 
@@ -718,6 +706,7 @@
 
     <!-- FatalErrorActivity -->
     <string name="fatal_error_view_error_code_message">Error fatal, código %1$d.\nReinicie la aplicación e informe el problema mediante un mensaje de comentarios, si puede. Lo siento por los inconvenientes ocasionados.</string>
+    <string name="fatal_error_view_error_database_downgrade">Debes actualizar la aplicación para acceder a sus datos, ya que esta versión no es compatible.</string>
     <string name="fatal_error_view_error_message">Error fatal: %1$s&lt;br /&gt;
         Debes cerrar la aplicación.</string>
 
@@ -847,7 +836,7 @@
     <string name="notification_center_cancel">Desechar</string>
     <string name="notification_center_cleanup_conversation">Se eliminaron algunos mensajes antiguos.</string>
     <string name="notification_center_conference_join_call">Un participante se unió a la llamada.</string>
-    <string name="notification_center_connection_request">Žiadosť o pripojenie</string>
+    <string name="notification_center_connection_request">Solicitud de conexión</string>
     <string name="notification_center_deleted_contact">Contacto eliminado</string>
     <string name="notification_center_file_message">Te ha enviado un archivo</string>
     <string name="notification_center_file_message_received">Archivo nuevo</string>
@@ -918,6 +907,7 @@
     <string name="notifications_view_title">Notificaciones</string>
 
     <!-- PersonalizationActivity -->
+    <string name="personalization_view_customization">Personalización</string>
     <string name="personalization_view_font">Fuentes de caracteres</string>
     <string name="personalization_view_font_extra_large">Muy grande</string>
     <string name="personalization_view_font_large">Grande</string>
@@ -1071,6 +1061,7 @@
     <string name="restore_view_content_contact_deleted_message">Los datos eliminados tras la copia de seguridad no se pueden restaurar.</string>
     <string name="restore_view_content_profile_reset">Código de invitación modificado.</string>
     <string name="restore_view_content_profile_reset_message">El código de invitación asociado al perfil respaldado no es válido. Se generará un nuevo código de invitación durante el proceso de restauración.</string>
+    <string name="restore_view_empty_database_error">La copia de seguridad está vacía y, por tanto, no se puede restaurar.</string>
     <string name="restore_view_enter_words">Ingrese la serie de 12 palabras que permiten descifrar la copia de seguridad.</string>
     <string name="restore_view_error_message">Error al restaurar la copia de seguridad.</string>
     <string name="restore_view_error_message_verify_backup">Error al verificar la copia de seguridad.</string>
@@ -1173,6 +1164,7 @@
     <string name="settings_view_sound_effects_title">Efectos de sonido</string>
     <string name="settings_view_sound_enabled_title">SONIDOS DE NOTIFICACIÓN</string>
     <string name="settings_view_sound_vibrations_title">Sonidos y vibraciones</string>
+    <string name="settings_view_sounds_and_effects_title">Sonidos y efectos</string>
     <string name="settings_view_system_notifications_title">Notificaciones del sistema</string>
     <string name="settings_view_system_settings_title">Ajustes del sistema</string>
     <string name="settings_view_turn_off_notification_sounds">Desactivar sonidos de notificación</string>
@@ -1238,9 +1230,7 @@
     <string name="show_contact_view_identity_title">Me conoce como</string>
     <string name="show_contact_view_last_calls">Últimas llamadas</string>
     <string name="show_contact_view_cleanup">Limpieza</string>
-    <string name="show_contact_view_pending">En curso</string>
     <string name="show_contact_view_pending_message">Esta relación está en proceso de ser establecida. Espere por favor.</string>
-    <string name="show_contact_view_revoked">Eliminado</string>
     <string name="show_contact_view_settings_coach_mark">Defina lo que su contacto puede hacer en esta relación con usted.</string>
     <string name="show_contact_view_share_contact">Compartir este contacto</string>
     <string name="show_contact_view_video">Vídeo</string>

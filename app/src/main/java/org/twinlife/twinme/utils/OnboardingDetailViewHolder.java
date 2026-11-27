@@ -74,7 +74,7 @@ public class OnboardingDetailViewHolder extends RecyclerView.ViewHolder {
             Log.d(LOG_TAG, "onBind: " + premiumFeatureDetail);
         }
 
-        itemView.setBackgroundColor(Design.POPUP_BACKGROUND_COLOR);
+        itemView.setBackgroundColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         mTitleView.setTextColor(Design.FONT_COLOR_DEFAULT);
         mTitleView.setText(premiumFeatureDetail.getMessage());
         mIconView.setImageDrawable(ResourcesCompat.getDrawable(itemView.getResources(), premiumFeatureDetail.getImageId(), null));

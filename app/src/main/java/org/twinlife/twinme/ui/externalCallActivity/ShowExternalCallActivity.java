@@ -22,7 +22,6 @@ import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
-import android.view.Window;
 import android.widget.ImageView;
 import android.widget.RelativeLayout;
 import android.widget.ScrollView;
@@ -273,8 +272,7 @@ public class ShowExternalCallActivity extends AbstractTwinmeActivity implements 
         mMenuCapabilitiesView.setVisibility(View.INVISIBLE);
         mOverlayMenuView.setVisibility(View.INVISIBLE);
 
-        Window window = getWindow();
-        window.setNavigationBarColor(Design.WHITE_COLOR);
+        setNavigationBarColor(Design.WHITE_COLOR);
 
         saveCapabilities();
     }
@@ -860,8 +858,7 @@ public class ShowExternalCallActivity extends AbstractTwinmeActivity implements 
             mOverlayMenuView.setVisibility(View.VISIBLE);
             mMenuCapabilitiesView.openMenu(mCallReceiver.getCapabilities());
 
-            Window window = getWindow();
-            window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+            setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         }
     }
 
@@ -889,8 +886,7 @@ public class ShowExternalCallActivity extends AbstractTwinmeActivity implements 
 
                 viewGroup.removeView(menuSelectValueView);
 
-                Window window = getWindow();
-                window.setNavigationBarColor(Design.WHITE_COLOR);
+                setNavigationBarColor(Design.WHITE_COLOR);
             }
 
             @Override
@@ -917,8 +913,7 @@ public class ShowExternalCallActivity extends AbstractTwinmeActivity implements 
         viewGroup.addView(menuSelectValueView);
         menuSelectValueView.openMenu(menuType, selectedValue);
 
-        Window window = getWindow();
-        window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+        setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
     }
 
     private void updateAvatarSize(float deltaY) {

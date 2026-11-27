@@ -364,7 +364,7 @@ public class CallMenuView extends PercentRelativeLayout {
 
         ViewGroup.LayoutParams layoutParams = mPauseImageView.getLayoutParams();
         if (mIsInPause) {
-            mPauseImageView.setImageDrawable(ResourcesCompat.getDrawable(getResources(), R.drawable.call_resume_icon, null));
+            mPauseImageView.setImageDrawable(ResourcesCompat.getDrawable(getResources(), org.twinlife.twinme.android.R.drawable.call_resume_icon, null));
             layoutParams.height = (int) (DESIGN_ICON_RESUME_CALL_HEIGHT * Design.HEIGHT_RATIO);
             layoutParams.width = (int) (DESIGN_ICON_RESUME_CALL_HEIGHT * Design.HEIGHT_RATIO);
         } else {

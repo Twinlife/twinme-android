@@ -25,7 +25,6 @@ public class Configuration extends TwinmeConfiguration {
     private static final String APPLICATION_NAME = "twinme";
 
     public Configuration() {
-        super(false); // There is no space but multiple profiles on the space are allowed.
 
         applicationName = APPLICATION_NAME;
         applicationVersion = BuildConfig.VERSION_NAME;

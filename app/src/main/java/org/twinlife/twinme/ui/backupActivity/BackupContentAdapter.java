@@ -46,8 +46,8 @@ public class BackupContentAdapter extends RecyclerView.Adapter<RecyclerView.View
         }
 
         mUIRestoreItems.clear();
-        mUIRestoreItems.add(new UIRestoreItem(UIRestoreItem.UIRestoreItemType.CONTENT, mBackupContentConfirmView.getContext().getString(R.string.contacts_view_title), R.drawable.contacts_icon, backupStats.contacts, Design.BLACK_COLOR));
-        mUIRestoreItems.add(new UIRestoreItem(UIRestoreItem.UIRestoreItemType.CONTENT, mBackupContentConfirmView.getContext().getString(R.string.share_view_group_list), R.drawable.groups_icon, backupStats.groups, Design.BLACK_COLOR));
+        mUIRestoreItems.add(new UIRestoreItem(UIRestoreItem.UIRestoreItemType.CONTENT, mBackupContentConfirmView.getContext().getString(org.twinlife.twinme.android.R.string.contacts_view_title), R.drawable.contacts_icon, backupStats.contacts, Design.BLACK_COLOR));
+        mUIRestoreItems.add(new UIRestoreItem(UIRestoreItem.UIRestoreItemType.CONTENT, mBackupContentConfirmView.getContext().getString(R.string.share_view_group_list), org.twinlife.twinme.android.R.drawable.groups_icon, backupStats.groups, Design.BLACK_COLOR));
         notifyItemRangeChanged(0, mUIRestoreItems.size());
     }
 
@@ -67,7 +67,7 @@ public class BackupContentAdapter extends RecyclerView.Adapter<RecyclerView.View
             }
 
             if (!restoreReport.contacts.isStatsUpToDate()) {
-                mUIRestoreItems.add(new UIRestoreItem(UIRestoreItem.UIRestoreItemType.SECTION, mBackupContentConfirmView.getContext().getString(R.string.contacts_view_title), -1, -1, -1));
+                mUIRestoreItems.add(new UIRestoreItem(UIRestoreItem.UIRestoreItemType.SECTION, mBackupContentConfirmView.getContext().getString(org.twinlife.twinme.android.R.string.contacts_view_title), -1, -1, -1));
 
                 if (restoreReport.contacts.added != 0) {
                     mUIRestoreItems.add(new UIRestoreItem(UIRestoreItem.UIRestoreItemType.CONTENT, mBackupContentConfirmView.getContext().getString(R.string.backup_view_content_diff_added), R.drawable.contacts_icon, restoreReport.contacts.added, Design.BLACK_COLOR));
@@ -87,7 +87,7 @@ public class BackupContentAdapter extends RecyclerView.Adapter<RecyclerView.View
                 mUIRestoreItems.add(new UIRestoreItem(UIRestoreItem.UIRestoreItemType.SECTION, mBackupContentConfirmView.getContext().getString(R.string.share_view_group_list), -1, -1, -1));
 
                 if (restoreReport.groups.added != 0) {
-                    mUIRestoreItems.add(new UIRestoreItem(UIRestoreItem.UIRestoreItemType.CONTENT, mBackupContentConfirmView.getContext().getString(R.string.backup_view_content_diff_added), R.drawable.groups_icon, restoreReport.groups.added, Design.BLACK_COLOR));
+                    mUIRestoreItems.add(new UIRestoreItem(UIRestoreItem.UIRestoreItemType.CONTENT, mBackupContentConfirmView.getContext().getString(R.string.backup_view_content_diff_added), org.twinlife.twinme.android.R.drawable.groups_icon, restoreReport.groups.added, Design.BLACK_COLOR));
                 }
 
                 if (restoreReport.groups.modified != 0) {
@@ -100,8 +100,8 @@ public class BackupContentAdapter extends RecyclerView.Adapter<RecyclerView.View
                 }
             }
         } else {
-            mUIRestoreItems.add(new UIRestoreItem(UIRestoreItem.UIRestoreItemType.CONTENT, mBackupContentConfirmView.getContext().getString(R.string.contacts_view_title), R.drawable.contacts_icon, restoreReport.contacts.upToDate, Design.BLACK_COLOR));
-            mUIRestoreItems.add(new UIRestoreItem(UIRestoreItem.UIRestoreItemType.CONTENT, mBackupContentConfirmView.getContext().getString(R.string.share_view_group_list), R.drawable.groups_icon, restoreReport.groups.upToDate, Design.BLACK_COLOR));
+            mUIRestoreItems.add(new UIRestoreItem(UIRestoreItem.UIRestoreItemType.CONTENT, mBackupContentConfirmView.getContext().getString(org.twinlife.twinme.android.R.string.contacts_view_title), R.drawable.contacts_icon, restoreReport.contacts.upToDate, Design.BLACK_COLOR));
+            mUIRestoreItems.add(new UIRestoreItem(UIRestoreItem.UIRestoreItemType.CONTENT, mBackupContentConfirmView.getContext().getString(R.string.share_view_group_list), org.twinlife.twinme.android.R.drawable.groups_icon, restoreReport.groups.upToDate, Design.BLACK_COLOR));
         }
 
         notifyItemRangeChanged(0, mUIRestoreItems.size());
@@ -135,19 +135,19 @@ public class BackupContentAdapter extends RecyclerView.Adapter<RecyclerView.View
         switch (restoreItem.getType()) {
             case SECTION: {
                 SectionTitleViewHolder sectionTitleViewHolder = (SectionTitleViewHolder) viewHolder;
-                sectionTitleViewHolder.onBind(restoreItem.getText(), Design.POPUP_BACKGROUND_COLOR, false);
+                sectionTitleViewHolder.onBind(restoreItem.getText(), Design.BOTTOM_SHEET_BACKGROUND_COLOR, false);
                 break;
             }
 
             case CONTENT: {
                 BackupContentViewHolder backupContentViewHolder = (BackupContentViewHolder) viewHolder;
-                backupContentViewHolder.onBind(restoreItem, Design.POPUP_BACKGROUND_COLOR, false);
+                backupContentViewHolder.onBind(restoreItem, Design.BOTTOM_SHEET_BACKGROUND_COLOR, false);
                 break;
             }
 
             case INFO: {
                 InformationViewHolder informationViewHolder = (InformationViewHolder) viewHolder;
-                informationViewHolder.onBind(restoreItem.getText(), false, Design.POPUP_BACKGROUND_COLOR);
+                informationViewHolder.onBind(restoreItem.getText(), false, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
                 break;
             }
 

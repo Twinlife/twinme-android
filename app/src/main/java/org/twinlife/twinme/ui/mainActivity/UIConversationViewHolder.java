@@ -22,6 +22,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.twinlife.device.android.twinme.R;
@@ -72,6 +73,8 @@ class UIConversationViewHolder extends RecyclerView.ViewHolder {
     private final View mCertifiedView;
     private final ImageView mIconView;
     private final View mSeparatorView;
+    @Nullable
+    private UIConversation mUIConversation;
 
     UIConversationViewHolder(@NonNull AbstractTwinmeService service, View view, int infoTopMargin) {
 
@@ -222,6 +225,8 @@ class UIConversationViewHolder extends RecyclerView.ViewHolder {
 
     void onBind(@NonNull Context context, @NonNull UIConversation uiConversation, boolean hideSeparator) {
 
+        mUIConversation = uiConversation;
+
         mNoAvatarView.setVisibility(View.GONE);
         mTagView.setVisibility(View.GONE);
         mInformationView.setVisibility(View.VISIBLE);
@@ -340,10 +345,15 @@ class UIConversationViewHolder extends RecyclerView.ViewHolder {
             mMoreView.setVisibility(View.GONE);
 
             mService.getImage(subject, (Bitmap avatar) -> {
+                uiConversation.getUIContact().setAvatar(avatar);
+
+                // The view holder could have been recycled and bound to another conversation.
+                if (mUIConversation != uiConversation) {
+                    return;
+                }
                 mAvatarView.setImage(context, null,
                         new CircularImageDescriptor(avatar, 0.5f, 0.5f, 0.5f));
                 mAvatarView.setVisibility(View.VISIBLE);
-                uiConversation.getUIContact().setAvatar(avatar);
             });
 
             if (uiConversation.isCertified()) {
@@ -399,6 +409,7 @@ class UIConversationViewHolder extends RecyclerView.ViewHolder {
 
     void onViewRecycled() {
 
+        mUIConversation = null;
         mAvatarView.dispose();
 
         mMemberOneAvatarView.setVisibility(View.GONE);

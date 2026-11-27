@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2022 twinlife SA.
+ *  Copyright (c) 2022-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -14,24 +14,25 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
 
 import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinme.skin.Design;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 
-public class SettingSectionViewHolder extends RecyclerView.ViewHolder {
+public class SettingSectionViewHolder extends AbstractViewHolder {
 
     private final TextView mTextView;
     private final ImageView mAccessoryView;
 
     public SettingSectionViewHolder(@NonNull View view) {
 
-        super(view);
+        super(view, R.id.settings_activity_item_section_container_view,
+                R.id.settings_activity_item_section_separator_view);
 
         ViewGroup.LayoutParams layoutParams = view.getLayoutParams();
         layoutParams.height = Design.SECTION_HEIGHT;
         view.setLayoutParams(layoutParams);
-        view.setBackgroundColor(Design.WHITE_COLOR);
+        setContainerBackgroundColor(Design.WHITE_COLOR);
 
         mTextView = view.findViewById(R.id.settings_activity_item_section_title_view);
         Design.updateTextFont(mTextView, Design.FONT_REGULAR32);
@@ -81,6 +82,5 @@ public class SettingSectionViewHolder extends RecyclerView.ViewHolder {
 
     private void updateColor() {
 
-        itemView.setBackgroundColor(Design.WHITE_COLOR);
     }
 }

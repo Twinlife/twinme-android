@@ -52,6 +52,7 @@ public class LastCallViewHolder extends RecyclerView.ViewHolder {
     private final TextView mTypeView;
     private final TextView mDurationView;
     private final TextView mDateView;
+    private final TextView mTimeView;
     private final View mSeparatorView;
 
     LastCallViewHolder(View view) {
@@ -66,6 +67,7 @@ public class LastCallViewHolder extends RecyclerView.ViewHolder {
 
         ViewGroup.MarginLayoutParams marginLayoutParams = (ViewGroup.MarginLayoutParams) informationView.getLayoutParams();
         marginLayoutParams.leftMargin = Design.NAME_TRAILING;
+        marginLayoutParams.rightMargin = Design.NAME_TRAILING + (int) (Design.WIDTH_RATIO * DESIGN_DATE_WIDTH);
 
         mTypeImageView = view.findViewById(R.id.last_calls_activity_item_type_image_view);
         mTypeImageView.setColorFilter(Design.BLACK_COLOR);
@@ -86,13 +88,21 @@ public class LastCallViewHolder extends RecyclerView.ViewHolder {
         mDurationView.setTextColor(TEXT_VIEW_COLOR);
 
         mDateView = view.findViewById(R.id.last_calls_activity_item_date_view);
-        Design.updateTextFont(mDateView, Design.FONT_MEDIUM26);
+        Design.updateTextFont(mDateView, Design.FONT_MEDIUM28);
         mDateView.setTextColor(TEXT_VIEW_COLOR);
 
         marginLayoutParams = (ViewGroup.MarginLayoutParams) mDateView.getLayoutParams();
         marginLayoutParams.rightMargin = Design.NAME_TRAILING;
 
         mDateView.setMaxWidth((int)(DESIGN_DATE_WIDTH * Design.WIDTH_RATIO));
+
+        mTimeView = view.findViewById(R.id.last_calls_activity_item_time_view);
+        Design.updateTextFont(mTimeView, Design.FONT_MEDIUM28);
+        mTimeView.setTextColor(TEXT_VIEW_COLOR);
+
+        marginLayoutParams = (ViewGroup.MarginLayoutParams) mTimeView.getLayoutParams();
+        marginLayoutParams.rightMargin = Design.NAME_TRAILING;
+        mTimeView.setMaxWidth((int)(DESIGN_DATE_WIDTH * Design.WIDTH_RATIO));
 
         mSeparatorView = view.findViewById(R.id.last_calls_activity_item_separator_view);
         mSeparatorView.setBackgroundColor(Design.SEPARATOR_COLOR);
@@ -139,7 +149,8 @@ public class LastCallViewHolder extends RecyclerView.ViewHolder {
             mDurationView.setTextColor(TEXT_VIEW_COLOR);
         }
 
-        mDateView.setText(Utils.formatCallTimeInterval(mDateView.getContext(), callDescriptor.getCreatedTimestamp()));
+        mDateView.setText(Utils.formatCallDate(callDescriptor.getCreatedTimestamp()));
+        mTimeView.setText(Utils.formatCallTime(context, callDescriptor.getCreatedTimestamp()));
 
         if (hideSeparator) {
             mSeparatorView.setVisibility(View.GONE);
@@ -166,5 +177,6 @@ public class LastCallViewHolder extends RecyclerView.ViewHolder {
         Design.updateTextFont(mDurationView, Design.FONT_MEDIUM28);
         Design.updateTextFont(mTypeView, Design.FONT_MEDIUM34);
         Design.updateTextFont(mDateView, Design.FONT_MEDIUM28);
+        Design.updateTextFont(mTimeView, Design.FONT_MEDIUM28);
     }
 }

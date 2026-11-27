@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2025 twinlife SA.
+ *  Copyright (c) 2025-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -18,28 +18,26 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
 
 import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinme.skin.Design;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 
-public class BackupViewHolder extends RecyclerView.ViewHolder {
+public class BackupViewHolder extends AbstractViewHolder {
     private static final String LOG_TAG = "BackupViewHolder";
     private static final boolean DEBUG = false;
 
     private static final int DESIGN_INFO_MARGIN = 34;
 
     private final TextView mInfoView;
-    private final View mSeparatorView;
 
     BackupViewHolder(@NonNull View view) {
 
-        super(view);
+        super(view, R.id.backup_item_container_view, R.id.backup_item_separator_view);
 
         ViewGroup.LayoutParams layoutParams = view.getLayoutParams();
         layoutParams.height = Design.ITEM_VIEW_HEIGHT;
         view.setLayoutParams(layoutParams);
-        view.setBackgroundColor(Design.WHITE_COLOR);
 
         mInfoView = view.findViewById(R.id.backup_item_info_view);
         mInfoView.setTypeface(Design.FONT_REGULAR32.typeface);
@@ -50,11 +48,10 @@ public class BackupViewHolder extends RecyclerView.ViewHolder {
         marginLayoutParams.leftMargin = (int) (DESIGN_INFO_MARGIN * Design.WIDTH_RATIO);
         marginLayoutParams.rightMargin = (int) (DESIGN_INFO_MARGIN * Design.WIDTH_RATIO);
 
-        mSeparatorView  = view.findViewById(R.id.backup_item_separator_view);
-        mSeparatorView.setBackgroundColor(Design.SEPARATOR_COLOR);
+        view.findViewById(R.id.backup_item_separator_view).setBackgroundColor(Design.SEPARATOR_COLOR);
     }
 
-    public void onBind(UIBackupInfo backupInfo, boolean hideSeparator) {
+    public void onBind(@NonNull final UIBackupInfo backupInfo) {
         if (DEBUG) {
             Log.d(LOG_TAG, "onBind");
         }
@@ -68,11 +65,5 @@ public class BackupViewHolder extends RecyclerView.ViewHolder {
         spannableStringBuilder.append(backupInfo.formatDate(itemView.getContext()));
         spannableStringBuilder.setSpan(new ForegroundColorSpan(Design.FONT_COLOR_GREY), startDate, spannableStringBuilder.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
         mInfoView.setText(spannableStringBuilder);
-
-        if (hideSeparator) {
-            mSeparatorView.setVisibility(View.GONE);
-        } else {
-            mSeparatorView.setVisibility(View.VISIBLE);
-        }
     }
 }

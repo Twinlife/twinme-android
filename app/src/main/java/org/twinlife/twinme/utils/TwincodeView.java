@@ -85,7 +85,7 @@ public class TwincodeView extends PercentRelativeLayout {
         setBackgroundColor(Color.WHITE);
 
         RoundedView avatarRoundedView = findViewById(R.id.fullscreen_qrcode_twincode_view_avatar_rounded_view);
-        avatarRoundedView.setColor(Design.POPUP_BACKGROUND_COLOR);
+        avatarRoundedView.setColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
 
         mAvatarView = findViewById(R.id.fullscreen_qrcode_twincode_view_avatar_view);
 

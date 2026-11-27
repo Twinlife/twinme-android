@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2013-2025 twinlife SA.
+ *  Copyright (c) 2013-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -234,7 +234,10 @@ public class TwinmeActivityImpl extends AppCompatActivity implements TwinmeActiv
                 mProbeTimer.cancel(false);
                 mProbeTimer = null;
             }
-            mNetworkStatus = null;
+            if (mNetworkStatus != null) {
+                mNetworkStatus.stopMonitoring(this);
+                mNetworkStatus = null;
+            }
             mResumed = false;
             mPaused = true;
         }
@@ -439,7 +442,7 @@ public class TwinmeActivityImpl extends AppCompatActivity implements TwinmeActiv
 
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(show);
-            getSupportActionBar().setHomeAsUpIndicator(R.drawable.arrow_back);
+            getSupportActionBar().setHomeAsUpIndicator(org.twinlife.twinme.android.R.drawable.arrow_back);
             getSupportActionBar().setHomeActionContentDescription(getString(org.twinlife.twinme.android.R.string.application_back));
         }
     }
@@ -458,13 +461,31 @@ public class TwinmeActivityImpl extends AppCompatActivity implements TwinmeActiv
         }
     }
 
+    /**
+     * Set the color displayed behind the system navigation bar.
+     * <p>
+     * This is the only place where Window.setNavigationBarColor() is called.  It is deprecated since
+     * Android 15: with the edge-to-edge enforcement it is ignored by the gesture navigation and only
+     * used by the 3-button navigation.
+     *
+     * @param color the navigation bar background color.
+     */
+    @SuppressWarnings("deprecation")
+    protected void setNavigationBarColor(int color) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "setNavigationBarColor: color=" + color);
+        }
+
+        final Window window = getWindow();
+        window.setNavigationBarColor(color);
+    }
+
     protected void setStatusBarColor(int color) {
         if (DEBUG) {
             Log.d(LOG_TAG, "setStatusBarColor");
         }
 
-        Window window = getWindow();
-        window.setNavigationBarColor(mBackgroundColor);
+        setNavigationBarColor(mBackgroundColor);
 
         updateStatusBarColor(color);
     }
@@ -474,8 +495,7 @@ public class TwinmeActivityImpl extends AppCompatActivity implements TwinmeActiv
             Log.d(LOG_TAG, "setStatusBarColor");
         }
 
-        Window window = getWindow();
-        window.setNavigationBarColor(navigationBarColor);
+        setNavigationBarColor(navigationBarColor);
         updateStatusBarColor(statusBarColor);
     }
 
@@ -484,8 +504,7 @@ public class TwinmeActivityImpl extends AppCompatActivity implements TwinmeActiv
             Log.d(LOG_TAG, "setStatusBarDrawable");
         }
 
-        Window window = getWindow();
-        window.setNavigationBarColor(navigationBarColor);
+        setNavigationBarColor(navigationBarColor);
 
         updateStatusBar(drawable);
     }
@@ -495,8 +514,7 @@ public class TwinmeActivityImpl extends AppCompatActivity implements TwinmeActiv
             Log.d(LOG_TAG, "setStatusBarColor");
         }
 
-        Window window = getWindow();
-        window.setNavigationBarColor(mBackgroundColor);
+        setNavigationBarColor(mBackgroundColor);
 
         updateStatusBarColor(Design.TOOLBAR_COLOR);
     }
@@ -506,8 +524,7 @@ public class TwinmeActivityImpl extends AppCompatActivity implements TwinmeActiv
             Log.d(LOG_TAG, "openMenuColor");
         }
 
-        Window window = getWindow();
-        window.setNavigationBarColor(Design.OVERLAY_VIEW_COLOR);
+        setNavigationBarColor(Design.OVERLAY_VIEW_COLOR);
 
         boolean darkMode = false;
         int currentNightMode = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
@@ -529,7 +546,7 @@ public class TwinmeActivityImpl extends AppCompatActivity implements TwinmeActiv
         }
 
         Window window = getWindow();
-        return window.getDecorView().getSystemUiVisibility() == View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN;
+        return (window.getDecorView().getSystemUiVisibility() & View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN) != 0;
     }
 
     private void updateStatusBarColor(int color) {
@@ -639,7 +656,7 @@ public class TwinmeActivityImpl extends AppCompatActivity implements TwinmeActiv
             float radius = DESIGN_TOAST_RADIUS * Resources.getSystem().getDisplayMetrics().density;
             float[] outerRadii = new float[]{radius, radius, radius, radius, radius, radius, radius, radius};
             ShapeDrawable popupViewBackground = new ShapeDrawable(new RoundRectShape(outerRadii, null, null));
-            popupViewBackground.getPaint().setColor(Design.POPUP_BACKGROUND_COLOR);
+            popupViewBackground.getPaint().setColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
             roundedView.setBackground(popupViewBackground);
 
             TextView toastTextView = toastLayout.findViewById(R.id.toast_text);
@@ -680,7 +697,7 @@ public class TwinmeActivityImpl extends AppCompatActivity implements TwinmeActiv
             alertMessageView.setForceDarkMode(true);
         }
 
-        alertMessageView.setTitle(getString(R.string.conversation_view_menu_item_view_info_title));
+        alertMessageView.setTitle(getString(org.twinlife.twinme.android.R.string.application_info));
         alertMessageView.setMessage(Html.fromHtml(message).toString());
 
         AlertMessageView.Observer observer = new AlertMessageView.Observer() {
@@ -716,11 +733,10 @@ public class TwinmeActivityImpl extends AppCompatActivity implements TwinmeActiv
         alertMessageView.show();
 
         if (isFullScreen()) {
-            Window window = getWindow();
-            window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+            setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         } else {
             int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-            setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+            setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         }
     }
 
@@ -782,11 +798,10 @@ public class TwinmeActivityImpl extends AppCompatActivity implements TwinmeActiv
         defaultConfirmView.show();
 
         if (isFullScreen()) {
-            Window window = getWindow();
-            window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+            setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         } else {
             int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-            setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+            setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         }
     }
 
@@ -798,11 +813,22 @@ public class TwinmeActivityImpl extends AppCompatActivity implements TwinmeActiv
             Log.d(LOG_TAG, "setFullscreen");
         }
 
+        boolean darkMode = false;
+        int currentNightMode = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        int displayMode = Settings.displayMode.getInt();
+        if ((currentNightMode == Configuration.UI_MODE_NIGHT_YES && displayMode == DisplayMode.SYSTEM.ordinal())  || displayMode == DisplayMode.DARK.ordinal()) {
+            darkMode = true;
+        }
+
         final Window window = getWindow();
-        window.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
+        int systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !darkMode) {
+            systemUiVisibility |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        }
+        window.getDecorView().setSystemUiVisibility(systemUiVisibility);
         window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
         window.setStatusBarColor(Color.TRANSPARENT);
-        window.setNavigationBarColor(Design.WHITE_COLOR);
+        setNavigationBarColor(Design.WHITE_COLOR);
     }
 
     @Override
@@ -862,11 +888,10 @@ public class TwinmeActivityImpl extends AppCompatActivity implements TwinmeActiv
         alertMessageView.show();
 
         if (isFullScreen()) {
-            Window window = getWindow();
-            window.setNavigationBarColor(Design.POPUP_BACKGROUND_COLOR);
+            setNavigationBarColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         } else {
             int color = ColorUtils.compositeColors(Design.OVERLAY_VIEW_COLOR, Design.TOOLBAR_COLOR);
-            setStatusBarColor(color, Design.POPUP_BACKGROUND_COLOR);
+            setStatusBarColor(color, Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         }
     }
 
@@ -1220,8 +1245,8 @@ public class TwinmeActivityImpl extends AppCompatActivity implements TwinmeActiv
                 mToast.cancel();
                 mToast = null;
             }
-            messageText = mAlertDialog.findViewById(R.id.alert_dialog_title);
-            resolutionText = mAlertDialog.findViewById(R.id.alert_dialog_message);
+            messageText = mAlertDialog.findViewById(org.twinlife.twinme.android.R.id.alert_dialog_title);
+            resolutionText = mAlertDialog.findViewById(org.twinlife.twinme.android.R.id.alert_dialog_message);
         }
         messageText.setText(status.getMessage());
         if (status.getResolution() != 0) {

@@ -253,7 +253,7 @@ public class MenuSendOptionView extends RelativeLayout {
         if (mForceDarkMode) {
             scrollIndicatorBackground.getPaint().setColor(Color.rgb(72,72,72));
         } else {
-            scrollIndicatorBackground.getPaint().setColor(Design.POPUP_BACKGROUND_COLOR);
+            scrollIndicatorBackground.getPaint().setColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         }
 
         mActionView.setBackground(scrollIndicatorBackground);
@@ -297,7 +297,7 @@ public class MenuSendOptionView extends RelativeLayout {
         float[] outerRadii = new float[]{radius, radius, radius, radius, 0, 0, 0, 0};
 
         ShapeDrawable scrollIndicatorBackground = new ShapeDrawable(new RoundRectShape(outerRadii, null, null));
-        scrollIndicatorBackground.getPaint().setColor(Design.POPUP_BACKGROUND_COLOR);
+        scrollIndicatorBackground.getPaint().setColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
         mActionView.setBackground(scrollIndicatorBackground);
 
         View slideMarkView = findViewById(R.id.menu_send_option_slide_mark_view);

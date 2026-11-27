@@ -4,8 +4,17 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
 
+    <ImageView
+        android:id="@+id/about_activity_item_logo_view"
+        android:layout_width="288dp"
+        android:layout_height="288dp"
+        android:layout_centerHorizontal="true"
+        android:contentDescription="@null"
+        android:src="@drawable/splashscreen_icon" />
+
     <TextView
         android:id="@+id/about_activity_item_text_view"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:layout_height="wrap_content"
+        android:layout_below="@id/about_activity_item_logo_view" />
 </RelativeLayout>

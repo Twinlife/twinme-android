@@ -1,0 +1,13 @@
+# Accept the incoming video call from the system CallStyle notification.
+# Run with the notification shade open (run_call_test.sh expands it with adb).
+# The answer button is drawn by Android, labelled "Video" ("Vidéo" in French).
+appId: org.twinlife.device.android.twinme.debug
+---
+- extendedWaitUntil:
+    visible: "(Video|Vidéo)"
+    timeout: 30000
+- tapOn: "(Video|Vidéo)"
+- extendedWaitUntil:
+    visible:
+      id: ".*:id/call_activity_hangup_view"
+    timeout: 10000

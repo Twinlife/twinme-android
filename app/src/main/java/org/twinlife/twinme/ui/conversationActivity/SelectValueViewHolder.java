@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2025 twinlife SA.
+ *  Copyright (c) 2025-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -19,12 +19,12 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.res.ResourcesCompat;
-import androidx.recyclerview.widget.RecyclerView;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 
 import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinme.skin.Design;
 
-public class SelectValueViewHolder extends RecyclerView.ViewHolder {
+public class SelectValueViewHolder extends AbstractViewHolder {
 
     private static final int DESIGN_MARGIN = 34;
     private static final int DESIGN_ACCESSORY_WIDTH = 22;
@@ -38,12 +38,12 @@ public class SelectValueViewHolder extends RecyclerView.ViewHolder {
 
     public SelectValueViewHolder(@NonNull View view) {
 
-        super(view);
+        super(view, R.id.select_value_item_container_view, R.id.select_value_item_separator_view);
 
         ViewGroup.LayoutParams layoutParams = view.getLayoutParams();
         layoutParams.height = Design.SECTION_HEIGHT;
         view.setLayoutParams(layoutParams);
-        view.setBackgroundColor(Design.POPUP_BACKGROUND_COLOR);
+        setContainerBackgroundColor(Design.BOTTOM_SHEET_BACKGROUND_COLOR);
 
         mIconView = view.findViewById(R.id.select_value_item_icon_view);
         mIconView.setVisibility(View.GONE);
@@ -120,7 +120,7 @@ public class SelectValueViewHolder extends RecyclerView.ViewHolder {
             mTextView.setAlpha(0.5f);
         }
 
-        itemView.setBackgroundColor(backgroundColor);
+        setContainerBackgroundColor(backgroundColor);
 
         updateFont();
         updateColor();

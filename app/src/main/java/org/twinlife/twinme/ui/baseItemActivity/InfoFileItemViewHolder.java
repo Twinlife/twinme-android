@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2019-2020 twinlife SA.
+ *  Copyright (c) 2019-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -18,8 +18,10 @@ import androidx.core.content.res.ResourcesCompat;
 
 import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinme.skin.Design;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
+import androidx.annotation.NonNull;
 
-class InfoFileItemViewHolder extends BaseItemViewHolder {
+class InfoFileItemViewHolder extends AbstractViewHolder {
 
     private static final float DESIGN_MINIMUM_HEIGHT = 120f;
     private static final float DESIGN_ICON_SIZE = 36f;
@@ -31,11 +33,15 @@ class InfoFileItemViewHolder extends BaseItemViewHolder {
         TEXT_TOP_MARGIN = (int) (DESIGN_TEXT_TOP_MARGIN * Design.HEIGHT_RATIO);
     }
 
+    private final BaseItemActivity mBaseItemActivity;
+
     private final ImageView mIconView;
     private final TextView mInfoFileTextView;
 
     InfoFileItemViewHolder(BaseItemActivity baseItemActivity, View view) {
-        super(baseItemActivity, view);
+        super(view, R.id.base_info_date_item_container_view);
+
+        mBaseItemActivity = baseItemActivity;
 
         view.setMinimumHeight((int)(DESIGN_MINIMUM_HEIGHT * Design.HEIGHT_RATIO));
 
@@ -58,8 +64,7 @@ class InfoFileItemViewHolder extends BaseItemViewHolder {
         marginLayoutParams.rightMargin = (int) (DESIGN_ICON_MARGIN * Design.WIDTH_RATIO);
     }
 
-    @Override
-    void onBind(Item item) {
+    void onBind(@NonNull Item item) {
 
         if (!(item instanceof InfoFileItem)) {
             return;
@@ -71,19 +76,19 @@ class InfoFileItemViewHolder extends BaseItemViewHolder {
             CallItem callItem = (CallItem) infoItem.getItem();
             int iconName = callItem.getCallDescriptor().isVideo() ? R.drawable.video_call : R.drawable.audio_call;
             mIconView.setImageDrawable(ResourcesCompat.getDrawable(itemView.getResources(), iconName, null));
-            if (getBaseItemActivity().getContact() != null) {
-                mInfoFileTextView.setText(callItem.getInformation(getBaseItemActivity(), getBaseItemActivity().getContact().getName()));
+            if (mBaseItemActivity.getContact() != null) {
+                mInfoFileTextView.setText(callItem.getInformation(mBaseItemActivity, mBaseItemActivity.getContact().getName()));
             }
         } else if (infoItem.getItem().getType() == Item.ItemType.PEER_CALL) {
             PeerCallItem peerCallItem = (PeerCallItem) infoItem.getItem();
             int iconName = peerCallItem.getCallDescriptor().isVideo() ? R.drawable.video_call : R.drawable.audio_call;
             mIconView.setImageDrawable(ResourcesCompat.getDrawable(itemView.getResources(), iconName, null));
-            if (getBaseItemActivity().getContact() != null) {
-                mInfoFileTextView.setText(peerCallItem.getInformation(getBaseItemActivity(), getBaseItemActivity().getContact().getName()));
+            if (mBaseItemActivity.getContact() != null) {
+                mInfoFileTextView.setText(peerCallItem.getInformation(mBaseItemActivity, mBaseItemActivity.getContact().getName()));
             }
         } else {
             mIconView.setImageDrawable(ResourcesCompat.getDrawable(itemView.getResources(), R.drawable.notification_file_message, null));
-            mInfoFileTextView.setText(infoItem.getItem().getInformation(getBaseItemActivity()));
+            mInfoFileTextView.setText(infoItem.getItem().getInformation(mBaseItemActivity));
         }
     }
 }

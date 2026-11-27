@@ -1,0 +1,9 @@
+# Wait until the call is over on this device: CallActivity closes itself 3s after the call ends
+# (CLOSE_ACTIVITY_TIMEOUT). Checks the activity's root view, not the controls, which also
+# disappear when they auto-hide during the call.
+appId: org.twinlife.device.android.twinme.debug
+---
+- extendedWaitUntil:
+    notVisible:
+      id: ".*:id/call_activity_view"
+    timeout: 15000

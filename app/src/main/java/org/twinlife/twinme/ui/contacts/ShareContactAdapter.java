@@ -193,7 +193,9 @@ public class ShareContactAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
             ViewGroup.LayoutParams layoutParams = convertView.getLayoutParams();
             layoutParams.height = mItemHeight;
             convertView.setLayoutParams(layoutParams);
-            return new UIContactViewHolder<UIContact>(mService, convertView, mNameId, mAvatarId, mTagId, mTagTitleId, 0, 0, mCertifiedId, mSeparatorId, Design.FONT_REGULAR34);
+            return new UIContactViewHolder<UIContact>(mService, convertView,
+                    org.twinlife.twinme.android.R.id.contacts_fragment_contact_item_container_view, mNameId, mAvatarId, mTagId,
+                    mTagTitleId, 0, 0, mCertifiedId, mSeparatorId, Design.FONT_REGULAR34);
         }
     }
 

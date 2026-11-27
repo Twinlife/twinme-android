@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2020-2021 twinlife SA.
+ *  Copyright (c) 2020-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -13,6 +13,9 @@ import android.media.Ringtone;
 import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Build;
+
+import java.util.ArrayList;
+import java.util.List;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -23,6 +26,8 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.twinlife.device.android.twinme.R;
+import org.twinlife.twinme.skin.Design;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 import org.twinlife.twinme.ui.Settings;
 import org.twinlife.twinme.utils.SectionTitleViewHolder;
 
@@ -33,38 +38,19 @@ public class SoundsSettingsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
     @NonNull
     private final SoundsSettingsActivity mListActivity;
 
-    private static final int ITEM_COUNT;
-
-    private static final int SECTION_NOTIFICATION_SOUND;
-    private static final int SECTION_MESSAGES;
-    private static final int SECTION_AUDIO_CALL;
-    private static final int SECTION_VIDEO_CALL;
-
     private static final int TITLE = 0;
     private static final int SETTING = 1;
     private static final int CHECKBOX = 2;
     private static final int RINGTONE = 3;
 
-    static {
-        if (Build.VERSION.SDK_INT > Build.VERSION_CODES.O) {
-            ITEM_COUNT = 13;
-            SECTION_NOTIFICATION_SOUND = 0;
-            SECTION_MESSAGES = 3;
-            SECTION_AUDIO_CALL = 5;
-            SECTION_VIDEO_CALL = 9;
-        } else {
-            ITEM_COUNT = 12;
-            SECTION_NOTIFICATION_SOUND = -1;
-            SECTION_MESSAGES = 0;
-            SECTION_AUDIO_CALL = 4;
-            SECTION_VIDEO_CALL = 8;
-        }
-    }
+    @NonNull
+    private final List<UISettingItem> mItems = new ArrayList<>();
 
-    SoundsSettingsAdapter(@NonNull SoundsSettingsActivity listActivity) {
+    SoundsSettingsAdapter(@NonNull final SoundsSettingsActivity listActivity) {
 
         mListActivity = listActivity;
-        setHasStableIds(true);
+        setHasStableIds(false);
+        initItems();
     }
 
     @Override
@@ -73,7 +59,7 @@ public class SoundsSettingsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
             Log.d(LOG_TAG, "getItemCount");
         }
 
-        return ITEM_COUNT;
+        return mItems.size();
     }
 
     @Override
@@ -82,14 +68,20 @@ public class SoundsSettingsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
             Log.d(LOG_TAG, "getItemViewType: " + position);
         }
 
-        if (position == SECTION_NOTIFICATION_SOUND || position == SECTION_MESSAGES || position == SECTION_AUDIO_CALL || position == SECTION_VIDEO_CALL) {
-            return TITLE;
-        } else if ((position == SECTION_NOTIFICATION_SOUND + 1 || position == SECTION_NOTIFICATION_SOUND + 2 || position == SECTION_MESSAGES + 1) && SECTION_NOTIFICATION_SOUND != -1) {
-            return SETTING;
-        } else if (position == SECTION_AUDIO_CALL - 1 || position == SECTION_VIDEO_CALL - 1 || position == ITEM_COUNT - 1) {
-            return RINGTONE;
-        } else {
-            return CHECKBOX;
+        final UISettingItem item = mItems.get(position);
+
+        switch (item.getType()) {
+            case TITLE:
+                return TITLE;
+
+            case SETTING:
+                return SETTING;
+
+            case RINGTONE:
+                return RINGTONE;
+
+            default:
+                return CHECKBOX;
         }
     }
 
@@ -99,79 +91,41 @@ public class SoundsSettingsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
             Log.d(LOG_TAG, "onBindViewHolder: viewHolder=" + viewHolder + " position=" + position);
         }
 
-        int viewType = getItemViewType(position);
+        final UISettingItem item = mItems.get(position);
+        final int viewType = getItemViewType(position);
 
         if (viewType == TITLE && viewHolder instanceof SectionTitleViewHolder) {
             SectionTitleViewHolder sectionTitleViewHolder = (SectionTitleViewHolder) viewHolder;
-            String title;
-            if (position == SECTION_NOTIFICATION_SOUND) {
-                title = mListActivity.getString(R.string.settings_view_application_notifications);
-            } else if (position == SECTION_MESSAGES) {
-                title = mListActivity.getString(R.string.settings_view_chat_category_title);
-            } else if (position == SECTION_AUDIO_CALL) {
-                title = mListActivity.getString(R.string.settings_view_audio_call_category_title);
-            } else {
-                title = mListActivity.getString(R.string.settings_view_video_call_category_title);
-            }
-            sectionTitleViewHolder.onBind(title, false);
-        } else if (viewType == SETTING && viewHolder instanceof SettingViewHolder) {
-            SettingViewHolder settingsViewHolder = (SettingViewHolder) viewHolder;
-
-            UISetting<?> uiSetting = null;
-
-            if (position == SECTION_NOTIFICATION_SOUND + 1) {
-                uiSetting = new UISetting<>(UISetting.TypeSetting.SYSTEM, mListActivity.getString(R.string.settings_view_system_settings_title));
-            } else if (position == SECTION_MESSAGES + 1) {
-                uiSetting = new UISetting<>(UISetting.TypeSetting.SYSTEM_MESSAGE, mListActivity.getString(R.string.settings_view_system_settings_title));
-            } else if (position == SECTION_NOTIFICATION_SOUND + 2) {
-                uiSetting = new UISetting<>(UISetting.TypeSetting.RESET, mListActivity.getString(R.string.settings_view_reset_preferences_button_title));
-            }
-
-            if (uiSetting != null) {
-                settingsViewHolder.onBind(uiSetting);
-            }
-        } else if (viewType == RINGTONE && viewHolder instanceof RingtoneViewHolder) {
+            sectionTitleViewHolder.onBind(item.getTitle(), true);
+        } else if (viewType == SETTING  && item.getSettingType() != null && viewHolder instanceof SettingViewHolder) {
+            SettingViewHolder settingViewHolder = (SettingViewHolder) viewHolder;
+            settingViewHolder.onBind(new UISetting<>(item.getSettingType(), item.getTitle()));
+        } else if (viewType == RINGTONE && item.getRingtoneSetting() != null && viewHolder instanceof RingtoneViewHolder) {
             RingtoneViewHolder ringtoneViewHolder = (RingtoneViewHolder) viewHolder;
-
-            UISetting<String> uiSetting = null;
-            if (position == SECTION_MESSAGES + 3) {
-                uiSetting = new UISetting<>(UISetting.TypeSetting.RINGTONE, mListActivity.getString(R.string.settings_view_chat_ringtone_title), Settings.notificatonRingtone);
-            } else if (position == SECTION_AUDIO_CALL + 3) {
-                uiSetting = new UISetting<>(UISetting.TypeSetting.RINGTONE, mListActivity.getString(R.string.settings_view_audio_call_notification_ringtone_title), Settings.audioCallRingtone);
-            } else if (position == SECTION_VIDEO_CALL + 3) {
-                uiSetting = new UISetting<>(UISetting.TypeSetting.RINGTONE, mListActivity.getString(R.string.settings_view_video_call_notification_ringtone_title), Settings.videoCallRingtone);
-            }
-
-            if (uiSetting != null) {
-                ringtoneViewHolder.onBind(uiSetting, getRingtoneName(uiSetting));
-            }
-        } else if (viewType == CHECKBOX && viewHolder instanceof SettingSwitchViewHolder) {
-            SettingSwitchViewHolder settingsSwitchViewHolder = (SettingSwitchViewHolder) viewHolder;
-
-            UISetting<Boolean> uiSetting;
-
-            if (position == SECTION_MESSAGES + 1) {
-                uiSetting = new UISetting<>(UISetting.TypeSetting.CHECKBOX, mListActivity.getString(R.string.settings_view_chat_vibration_title), Settings.notificationVibration);
-            } else if (position == SECTION_MESSAGES + 2) {
-                uiSetting = new UISetting<>(UISetting.TypeSetting.CHECKBOX, mListActivity.getString(R.string.settings_view_chat_title), Settings.notificationRingEnabled);
-            } else if (position == SECTION_AUDIO_CALL + 1) {
-                uiSetting = new UISetting<>(UISetting.TypeSetting.CHECKBOX, mListActivity.getString(R.string.settings_view_audio_call_vibration_title), Settings.audioVibration);
-            } else if (position == SECTION_AUDIO_CALL + 2) {
-                uiSetting = new UISetting<>(UISetting.TypeSetting.CHECKBOX, mListActivity.getString(R.string.settings_view_audio_call_notification_title), Settings.audioRingEnabled);
-            } else if (position == SECTION_VIDEO_CALL + 1) {
-                uiSetting = new UISetting<>(UISetting.TypeSetting.CHECKBOX, mListActivity.getString(R.string.settings_view_video_call_vibration_title), Settings.videoVibration);
-            } else if (position == SECTION_VIDEO_CALL + 2) {
-                uiSetting = new UISetting<>(UISetting.TypeSetting.CHECKBOX, mListActivity.getString(R.string.settings_view_video_call_notification_title), Settings.videoRingEnabled);
-            } else {
-                uiSetting = null;
-            }
-
-            if (uiSetting != null) {
-                boolean isSelected = uiSetting.getBoolean();
-                CompoundButton.OnCheckedChangeListener onCheckedChangeListener = (compoundButton, value) -> mListActivity.onSettingChangeValue(uiSetting, value);
-                settingsSwitchViewHolder.onBind(uiSetting, isSelected, true, onCheckedChangeListener);
-            }
+            final UISetting<String> setting = new UISetting<>(UISetting.TypeSetting.RINGTONE, item.getTitle(), item.getRingtoneSetting());
+            ringtoneViewHolder.onBind(setting, getRingtoneName(setting));
+        } else if (viewType == CHECKBOX && item.getBooleanSetting() != null && viewHolder instanceof SettingSwitchViewHolder) {
+            SettingSwitchViewHolder settingSwitchViewHolder = (SettingSwitchViewHolder) viewHolder;
+            final UISetting<Boolean> setting = new UISetting<>(UISetting.TypeSetting.CHECKBOX, item.getTitle(), item.getSubTitle(), item.getBooleanSetting());
+            final CompoundButton.OnCheckedChangeListener listener = (compoundButton, value) -> mListActivity.onSettingChangeValue(setting, value);
+            settingSwitchViewHolder.onBind(setting, setting.getBoolean(), true, listener);
         }
+
+        if (viewHolder instanceof AbstractViewHolder) {
+            final AbstractViewHolder containerHolder = (AbstractViewHolder) viewHolder;
+            final boolean hasPrevious = position > 0 && isContainerItem(position - 1);
+            final boolean hasNext = position + 1 < mItems.size() && isContainerItem(position + 1);
+            containerHolder.configureContainer(Design.BOTTOM_SHEET_BACKGROUND_COLOR, AbstractViewHolder.DisplayMode.INSET, hasPrevious, hasNext);
+        }
+    }
+
+    private boolean isContainerItem(int position) {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "isContainerItem: position=" + position);
+        }
+
+        final int viewType = getItemViewType(position);
+        return viewType != TITLE;
     }
 
     @Override
@@ -256,5 +210,31 @@ public class SoundsSettingsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
         }
 
         return mListActivity.getString(R.string.settings_view_default_sound);
+    }
+
+    private void initItems() {
+        if (DEBUG) {
+            Log.d(LOG_TAG, "initItems");
+        }
+
+        mItems.add(UISettingItem.titleItem(mListActivity.getString(R.string.settings_view_sound_vibrations_title)));
+        mItems.add(UISettingItem.checkboxItem(mListActivity.getString(R.string.personalization_view_haptic_feedback), mListActivity.getString(R.string.personalization_view_haptic_feedback_message), Settings.hapticFeedbackEnable));
+        mItems.add(UISettingItem.checkboxItem(mListActivity.getString(R.string.settings_view_sound_effects_title), mListActivity.getString(R.string.settings_view_sound_effects_info), Settings.soundEffectsEnable));
+
+        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.O) {
+            mItems.add(UISettingItem.titleItem(mListActivity.getString(R.string.settings_view_chat_category_title)));
+            mItems.add(UISettingItem.checkboxItem(mListActivity.getString(R.string.settings_view_chat_vibration_title), Settings.notificationVibration));
+            mItems.add(UISettingItem.checkboxItem(mListActivity.getString(R.string.settings_view_chat_title), Settings.notificationRingEnabled));
+            mItems.add(UISettingItem.ringtoneItem(mListActivity.getString(R.string.settings_view_chat_ringtone_title), Settings.notificatonRingtone));
+        }
+        
+        mItems.add(UISettingItem.titleItem(mListActivity.getString(R.string.settings_view_audio_call_category_title)));
+        mItems.add(UISettingItem.checkboxItem(mListActivity.getString(R.string.settings_view_audio_call_vibration_title), Settings.audioVibration));
+        mItems.add(UISettingItem.checkboxItem(mListActivity.getString(R.string.settings_view_audio_call_notification_title), Settings.audioRingEnabled));
+        mItems.add(UISettingItem.ringtoneItem(mListActivity.getString(R.string.settings_view_audio_call_notification_ringtone_title), Settings.audioCallRingtone));
+        mItems.add(UISettingItem.titleItem(mListActivity.getString(R.string.settings_view_video_call_category_title)));
+        mItems.add(UISettingItem.checkboxItem(mListActivity.getString(R.string.settings_view_video_call_vibration_title), Settings.videoVibration));
+        mItems.add(UISettingItem.checkboxItem(mListActivity.getString(R.string.settings_view_video_call_notification_title), Settings.videoRingEnabled));
+        mItems.add(UISettingItem.ringtoneItem(mListActivity.getString(R.string.settings_view_video_call_notification_ringtone_title), Settings.videoCallRingtone));
     }
 }

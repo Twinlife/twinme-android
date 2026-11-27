@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.percentlayout.widget.PercentRelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <androidx.percentlayout.widget.PercentRelativeLayout
+    <RelativeLayout
         android:id="@+id/preview_media_item_container"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -18,16 +18,14 @@
             android:layout_centerInParent="true"
             android:padding="2dp"
             app:strokeColor="@null"
-            app:shapeAppearanceOverlay="@style/ThumbnailImageView"
-            app:layout_aspectRatio="100%" />
+            app:shapeAppearanceOverlay="@style/ThumbnailImageView" />
 
         <ImageView
             android:id="@+id/preview_media_item_icon"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:scaleType="fitCenter"
-            android:layout_centerInParent="true"
-            app:layout_aspectRatio="100%" />
+            android:layout_centerInParent="true" />
 
         <View
             android:id="@+id/preview_media_item_overlay_view"
@@ -42,9 +40,8 @@
             android:scaleType="fitCenter"
             android:layout_centerInParent="true"
             android:src="@drawable/delete_icon"
-            app:layout_aspectRatio="100%"
             app:tint="#FFFFFF" />
 
-    </androidx.percentlayout.widget.PercentRelativeLayout>
+    </RelativeLayout>
 
-</androidx.percentlayout.widget.PercentRelativeLayout>
+</RelativeLayout>

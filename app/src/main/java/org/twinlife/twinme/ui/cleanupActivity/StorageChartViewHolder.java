@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2023-2025 twinlife SA.
+ *  Copyright (c) 2023-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -16,14 +16,14 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
 
 import org.twinlife.device.android.twinme.R;
 import org.twinlife.twinme.skin.Design;
+import org.twinlife.twinme.ui.viewHolders.AbstractViewHolder;
 
 import java.util.List;
 
-public class StorageChartViewHolder extends RecyclerView.ViewHolder {
+public class StorageChartViewHolder extends AbstractViewHolder {
 
     private static final float DESIGN_VIEW_HEIGHT = 190f;
 
@@ -35,12 +35,11 @@ public class StorageChartViewHolder extends RecyclerView.ViewHolder {
 
     public StorageChartViewHolder(@NonNull View view) {
 
-        super(view);
+        super(view, R.id.cleanup_activity_storage_chart_item_container_view);
 
         ViewGroup.LayoutParams layoutParams = view.getLayoutParams();
         layoutParams.height = (int) (DESIGN_VIEW_HEIGHT * Design.HEIGHT_RATIO);
         view.setLayoutParams(layoutParams);
-        view.setBackgroundColor(Design.WHITE_COLOR);
 
         mStorageView = view.findViewById(R.id.cleanup_activity_storage_chart_item_chart_view);
 
@@ -85,7 +84,7 @@ public class StorageChartViewHolder extends RecyclerView.ViewHolder {
             storageViewBackground.getPaint().setColor(totalStorage.getBackgroundColor());
             mStorageView.setBackground(storageViewBackground);
 
-            float storageViewWidth = Design.DISPLAY_WIDTH - (0.0467f * Design.DISPLAY_WIDTH * 2);
+            float storageViewWidth = getContainerWidth() * (1 - 0.0467f * 2);
             float storageUsedViewWidth = 0;
             float storageAppViewWidth = 0;
 
@@ -112,12 +111,5 @@ public class StorageChartViewHolder extends RecyclerView.ViewHolder {
             appViewBackground.getPaint().setColor(appStorage.getBackgroundColor());
             mStorageAppView.setBackground(appViewBackground);
         }
-
-        updateColor();
-    }
-
-    private void updateColor() {
-
-        itemView.setBackgroundColor(Design.WHITE_COLOR);
     }
 }
